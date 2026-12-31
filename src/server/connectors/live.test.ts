@@ -31,5 +31,6 @@ test("only connectors that are set up go live; the rest stay as they were", () =
   expect(some.live).toEqual(["GitHub", "Claude"]);
   expect(some.connectors.github).not.toBe(base.github);
   expect(some.connectors.calendar).toBe(base.calendar);
+  expect(withLiveConnectors(base, { env: { OPENROUTER_GATEWAY_URL: "http://gw/c4", CLAUDE_GATEWAY_URL: "http://gw/c2" }, repo }).live).toEqual(["Claude through OpenRouter"]);
   expect(() => withLiveConnectors(base, { env: { DISCORD_GATEWAY_URL: "http://gw/c3" }, repo })).toThrow(/DISCORD_CHANNEL_ID/);
 });

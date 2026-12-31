@@ -37,7 +37,7 @@ The elf reaches other services through Sprites connectors, so no keys are kept o
 
 | Connector | What it's for |
 |---|---|
-| Claude | Judging proof, reading rules, spotting look-alike dishes and writing code fixes |
+| Claude, directly or through OpenRouter | Judging proof, reading rules, spotting look-alike dishes and writing code fixes |
 | GitHub | Reading the chosen repo and opening pull requests |
 | Discord | Pinging about questions that can't wait until morning |
 
