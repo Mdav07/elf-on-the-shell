@@ -24,7 +24,7 @@ test("the scheduled night waits until someone has picked a trust level", async (
 
 test("after that it runs once per date", async () => {
   const db = openDb(join(folder, "elf.db"));
-  saveSettings(db, { onboarded: true, trustLevel: "helper", bouncerRules: null });
+  saveSettings(db, { onboarded: true, trustLevel: "helper", inviteRules: null });
   db.close();
   await night();
   const first = report();

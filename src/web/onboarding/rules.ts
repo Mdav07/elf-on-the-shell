@@ -1,5 +1,5 @@
 import { RULE_PRESETS, type RulePresetId } from "../../shared/rule-presets.ts";
-import type { BouncerRules } from "../../shared/types.ts";
+import type { InviteRules } from "../../shared/types.ts";
 
 export const FREE_TEXT_MAX = 500;
 
@@ -20,7 +20,7 @@ export function splitRulesText(text: string): { pickedIds: RulePresetId[]; freeT
 }
 
 /** Drops blank lines. Throws when nothing is left, because there would be nothing to confirm. */
-export function readableRules(rules: BouncerRules): BouncerRules {
+export function readableRules(rules: InviteRules): InviteRules {
   const interpretation = rules.interpretation.map((line) => line.trim()).filter(Boolean);
   if (interpretation.length === 0) throw new Error("I couldn't make sense of those rules.");
   return { ...rules, interpretation };

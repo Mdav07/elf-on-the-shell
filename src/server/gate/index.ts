@@ -11,14 +11,14 @@ export const MIN_CONFIDENCE = 0.75;
  * "ask" always needs permission.
  */
 const POLICY: Record<ActionKind, { need: "solo" | "routine" | "ask"; chore?: ChoreId; templateId?: string }> = {
-  "sheet.suggest": { need: "solo", chore: "potluck" },
-  "calendar.admit": { need: "solo", chore: "bouncer" },
-  "calendar.move": { need: "solo", chore: "crash" },
-  "task.complete": { need: "solo", chore: "coroner" },
-  "task.shrink": { need: "solo", chore: "coroner" },
-  "repo.open-pr": { need: "solo", chore: "repo-fixer" },
-  "calendar.decline": { need: "routine", chore: "bouncer", templateId: "event-decline" },
-  "message.template": { need: "routine", chore: "potluck", templateId: "potluck-nudge" },
+  "sheet.suggest": { need: "solo", chore: "signups" },
+  "calendar.admit": { need: "solo", chore: "invites" },
+  "calendar.move": { need: "solo", chore: "calendar" },
+  "task.complete": { need: "solo", chore: "todos" },
+  "task.shrink": { need: "solo", chore: "todos" },
+  "repo.open-pr": { need: "solo", chore: "code" },
+  "calendar.decline": { need: "routine", chore: "invites", templateId: "event-decline" },
+  "message.template": { need: "routine", chore: "signups", templateId: "signup-nudge" },
   "message.freeform": { need: "ask" },
 };
 

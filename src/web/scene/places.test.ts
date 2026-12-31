@@ -47,10 +47,10 @@ test("it works through the night and looks sorry after a failed one", () => {
 });
 
 test("the scene resets for a new night, not for progress within one", () => {
-  expect(sceneKey({ ...running, currentChore: "crash" })).toBe(sceneKey(running));
+  expect(sceneKey({ ...running, currentChore: "calendar" })).toBe(sceneKey(running));
   expect(sceneKey(morning)).not.toBe(sceneKey(running));
 });
 
 test("internal chore names never show", () => {
-  for (const id of CHORE_IDS) expect(BUSY_WITH[id]).not.toMatch(/bouncer|coroner|dummy|balancer|potluck|fixer/i);
+  for (const id of CHORE_IDS) expect(BUSY_WITH[id]).not.toMatch(/\b(invites|todos|signups)\b/i);
 });

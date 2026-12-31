@@ -4,7 +4,7 @@ import type { ProposedAction } from "../../../shared/types.ts";
 import { createFakes } from "../../connectors/fakes.ts";
 import { ConflictError, type CalendarEvent } from "../../connectors/types.ts";
 import type { ChoreContext } from "../types.ts";
-import { crash } from "./index.ts";
+import { calendarClashes } from "./index.ts";
 import { dayOf, iso } from "./time.ts";
 
 const ME = "holly@example.com";
@@ -28,11 +28,11 @@ function setup(events: CalendarEvent[], options: { timeZone?: string; now?: stri
   const clock = { now: options.now ?? "2026-12-31T08:00:00Z" };
   const ctx: ChoreContext = {
     runId: "r1", nightId: "n1", now: () => new Date(clock.now), timeZone: options.timeZone ?? "UTC",
-    settings: { onboarded: true, trustLevel: "helper", bouncerRules: null },
-    config: { potluckSheetId: "", potluckRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
+    settings: { onboarded: true, trustLevel: "helper", inviteRules: null },
+    config: { signupSheetId: "", signupRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
     connectors: fakes.connectors,
   };
-  const plan = async () => crash.decide(await crash.gather(ctx), ctx);
+  const plan = async () => calendarClashes.decide(await calendarClashes.gather(ctx), ctx);
   const only = async () => {
     const { actions } = await plan();
     expect(actions).toHaveLength(1);
@@ -103,7 +103,7 @@ describe("planning", () => {
     const t = setup([event("a", "09:00", "10:00"), event("b", "09:30", "10:30", invited()), event("c", "10:00", "11:00")]);
     const { actions } = await t.plan();
     expect(times(actions)).toEqual({ c: "10:30-11:30", a: "08:30-09:30" });
-    for (const action of [...actions].reverse()) await crash.act(action, t.ctx);
+    for (const action of [...actions].reverse()) await calendarClashes.act(action, t.ctx);
     expect((await t.plan())).toEqual({ actions: [], skipped: [] });
   });
 
@@ -160,7 +160,7 @@ describe("planning", () => {
     const events = [event("a", "09:00", "10:00"), event("b", "09:30", "10:30", invited()), event("c", "10:00", "11:00")];
     const first = await setup(events).plan();
     expect(await setup([...events].reverse()).plan()).toEqual(first);
-    expect(first.actions.map((a) => a.idempotencyKey)).toEqual(["n1:crash:move:c", "n1:crash:move:a"]);
+    expect(first.actions.map((a) => a.idempotencyKey)).toEqual(["n1:calendar:move:c", "n1:calendar:move:a"]);
   });
 });
 
@@ -183,7 +183,7 @@ describe("clock changes", () => {
     const action = await t.only();
     expect(action.payload).toMatchObject({ start: "2027-03-15T01:00:00Z", end: "2027-03-15T02:00:00Z" });
     expect(action.plain).toContain("from Sun 8 AM to Sun 9 PM");
-    await crash.act(action, t.ctx);
+    await calendarClashes.act(action, t.ctx);
   });
 });
 
@@ -193,31 +193,31 @@ describe("act and undo", () => {
   test("moves, records both times, and undoes", async () => {
     const t = solo();
     const action = await t.only();
-    const { undo } = await crash.act(action, t.ctx);
+    const { undo } = await calendarClashes.act(action, t.ctx);
     expect(undo).toEqual({
       eventId: "a", oldStart: jan1("15:00"), oldEnd: jan1("16:00"), newStart: jan1("16:30"), newEnd: jan1("17:30"), newEtag: t.live("a").etag,
     });
-    await crash.undo(action, JSON.parse(JSON.stringify(undo)), t.ctx);
+    await calendarClashes.undo(action, JSON.parse(JSON.stringify(undo)), t.ctx);
     expect(t.live("a")).toMatchObject({ start: jan1("15:00"), end: jan1("16:00") });
   });
 
   test("undo leaves an event the user edited or deleted", async () => {
     const t = solo();
     const action = await t.only();
-    const { undo } = await crash.act(action, t.ctx);
+    const { undo } = await calendarClashes.act(action, t.ctx);
     Object.assign(t.live("a"), { title: "My edit", etag: "edited" });
-    await expect(crash.undo(action, undo!, t.ctx)).rejects.toThrow(ConflictError);
+    await expect(calendarClashes.undo(action, undo!, t.ctx)).rejects.toThrow(ConflictError);
     expect(t.live("a").start).toBe(jan1("16:30"));
     t.world.events = [];
-    await expect(crash.undo(action, undo!, t.ctx)).rejects.toThrow(ConflictError);
+    await expect(calendarClashes.undo(action, undo!, t.ctx)).rejects.toThrow(ConflictError);
   });
 
   test("an approved question moves the shared event and can be undone", async () => {
     const t = setup([event("a", "15:00", "16:00", withGuest), event("b", "15:30", "16:30", invited())]);
     const action = await t.only();
-    const { undo } = await crash.act(action, t.ctx);
+    const { undo } = await calendarClashes.act(action, t.ctx);
     expect(t.live("a").start).toBe(jan1("16:30"));
-    await crash.undo(action, undo!, t.ctx);
+    await calendarClashes.undo(action, undo!, t.ctx);
     expect(t.live("a").start).toBe(jan1("15:00"));
   });
 
@@ -232,7 +232,7 @@ describe("act and undo", () => {
     const t = solo();
     const action = await t.only();
     change(t);
-    await expect(crash.act(action, t.ctx)).rejects.toThrow(ConflictError);
+    await expect(calendarClashes.act(action, t.ctx)).rejects.toThrow(ConflictError);
     expect(t.world.events.find((e) => e.id === "a")?.start ?? jan1("15:00")).toBe(jan1("15:00"));
   });
 
@@ -241,7 +241,7 @@ describe("act and undo", () => {
     const action = await t.only();
     const list = t.calendar.list;
     t.calendar.list = async (range) => { const found = await list(range); t.live("a").etag = "edited"; return found; };
-    await expect(crash.act(action, t.ctx)).rejects.toThrow(ConflictError);
+    await expect(calendarClashes.act(action, t.ctx)).rejects.toThrow(ConflictError);
     expect(t.live("a").start).toBe(jan1("15:00"));
   });
 });

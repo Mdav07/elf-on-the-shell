@@ -12,7 +12,7 @@ Everything here is [VERIFY] until the build is final. If a shot does not work, c
 | 0:10-0:20 | Quick cuts of building and naming an elf. Caption: "Elf on the Shell, running on a Fly.io Sprite". [VERIFY] | "You build your own elf and name it. It lives in a Fly.io Sprite, and handles your life admin overnight." |
 | 0:20-0:32 | Click "make it night". The room goes dark. Switch tabs. Caption: "Demo house. Calendar, sheet and to-dos are sample data; GitHub is real". If the wait is cut, caption "Sped up". | "Normally it runs on a nightly schedule. For the demo, I'll press 'make it night' and politely look elsewhere." |
 | 0:32-0:40 | Return to the tab. Morning, new hiding spot, note open. | "Morning. New hiding spot, and a note about what it did." |
-| 0:40-0:49 | Potluck item: the gap and the suggested swap. | "The potluck had too many desserts. It suggests a swap, but never edits anyone's entry." |
+| 0:40-0:49 | Potluck item: the gap and the suggested swap. | "The signups had too many desserts. It suggests a swap, but never edits anyone's entry." |
 | 0:49-0:57 | Event item beside the plain-English rule. | "It checked my events against rules I wrote in plain English." |
 | 0:57-1:07 | Two to-dos: one closed with evidence open, one shrunk. | "It closed this to-do because it found proof. This one had no proof, so it made it smaller instead." |
 | 1:07-1:15 | Calendar item, before and after. | "It fixed a calendar clash by moving my solo event. Anything with other people stays put." |

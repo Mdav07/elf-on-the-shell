@@ -3,9 +3,9 @@ import type { Connectors } from "../connectors/types.ts";
 import type { Settings } from "../../shared/types.ts";
 
 export interface ChoreConfig {
-  potluckSheetId: string;
-  potluckRange: string;
-  /** The only repo the Repo Fixer may touch, as owner/name. */
+  signupSheetId: string;
+  signupRange: string;
+  /** The only repo the code fixes may touch, as owner/name. */
   repo: string;
   repoTestCommand: string;
   repoMaxFiles: number;

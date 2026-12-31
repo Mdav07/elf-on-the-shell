@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { BouncerRules } from "../../../shared/types.ts";
+import type { InviteRules } from "../../../shared/types.ts";
 import { RULE_PRESETS, type RulePresetId } from "../../../shared/rule-presets.ts";
 import type { ModelClient } from "../../connectors/types.ts";
 import { DAYS, ruleToSentence, sentenceToRule, unsupportedSentence, type Rule } from "./rules.ts";
@@ -47,7 +47,7 @@ Example: "No meetings Friday afternoon. Keep Mondays free unless it's Ana." beco
 const normal = (s: string) => s.trim().toLowerCase().replace(/[.!]+$/, "").replace(/\s+/g, " ");
 
 /** Shows how the elf reads the rules. Never confirmed here: the person has to do that. */
-export async function interpretRules(text: string, model: ModelClient): Promise<BouncerRules> {
+export async function interpretRules(text: string, model: ModelClient): Promise<InviteRules> {
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) throw new Error("Write at least one rule first");
   if (text.length > 1000) throw new Error("Keep the rules under 1,000 characters");
@@ -56,7 +56,7 @@ export async function interpretRules(text: string, model: ModelClient): Promise<
     return { text, interpretation: [...new Set(presets.map((p) => ruleToSentence(PRESET_RULES[p.id])))] };
   }
   const interpretation = await model.json({
-    name: "bouncer.interpret", system: SYSTEM, prompt: "Turn these rules into JSON.", untrusted: { rules: text },
+    name: "invites.interpret", system: SYSTEM, prompt: "Turn these rules into JSON.", untrusted: { rules: text },
     parse: (value) => Answer.parse(value).rules.map((r) => {
       if ("unsupported" in r) return unsupportedSentence(r.unsupported);
       const sentence = ruleToSentence(r);

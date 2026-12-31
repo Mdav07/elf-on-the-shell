@@ -1,31 +1,31 @@
 import { expect, test } from "vitest";
 import { demoWorld } from "../../../../fixtures/world.ts";
-import type { BouncerRules } from "../../../shared/types.ts";
+import type { InviteRules } from "../../../shared/types.ts";
 import type { RulePresetId } from "../../../shared/rule-presets.ts";
 import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type CalendarEvent } from "../../connectors/types.ts";
 import { decideAll } from "../../gate/index.ts";
 import type { ChoreContext } from "../types.ts";
-import { RHYMES, bouncer, interpretRules, PRESET_RULES } from "./index.ts";
+import { RHYMES, invites, interpretRules, PRESET_RULES } from "./index.ts";
 import { matches, ruleToSentence, sentenceToRule, type Rule } from "./rules.ts";
 
 const NOW = "2026-12-31T08:00:00Z";
 const sent = (to: string) => ({ id: to, from: "Holly <holly@example.com>", to, date: NOW, subject: "Hi", body: "", url: "" });
-const rulesFor = (...ids: RulePresetId[]): BouncerRules => ({
+const rulesFor = (...ids: RulePresetId[]): InviteRules => ({
   text: "", confirmedAt: NOW, interpretation: ids.map((id) => ruleToSentence(PRESET_RULES[id])),
 });
-function setup(bouncerRules: BouncerRules | null, change: (world: FakeWorld) => void = () => {}) {
+function setup(inviteRules: InviteRules | null, change: (world: FakeWorld) => void = () => {}) {
   const seed = demoWorld();
   seed.emails.push(sent("robotics@example.com"), sent("mixer@example.com"));
   change(seed);
   const fakes = createFakes(seed);
   const ctx: ChoreContext = {
     runId: "r1", nightId: "n1", now: () => new Date(NOW), timeZone: "UTC",
-    settings: { onboarded: true, trustLevel: "helper", bouncerRules },
-    config: { potluckSheetId: "", potluckRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
+    settings: { onboarded: true, trustLevel: "helper", inviteRules },
+    config: { signupSheetId: "", signupRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
     connectors: fakes.connectors,
   };
-  const plan = async () => bouncer.decide(await bouncer.gather(ctx), ctx);
+  const plan = async () => invites.decide(await invites.gather(ctx), ctx);
   const find = async (id: string) => (await plan()).actions.find((a) => "eventId" in a.payload && a.payload.eventId === id)!;
   const response = (id: string) => fakes.world.events.find((e) => e.id === id)!.attendees.find((a) => a.self)!.response;
   return { ...fakes, ctx, plan, find, response };
@@ -76,11 +76,11 @@ test("skips answered, cancelled and own events", async () => {
 test("act answers once, undo restores it, and a rerun of an answered event does nothing", async () => {
   const { find, ctx, response, plan } = setup(rulesFor("robotics", "no-mornings"));
   const action = await find("early");
-  const { undo } = await bouncer.act(action, ctx);
+  const { undo } = await invites.act(action, ctx);
   expect(response("early")).toBe("declined");
-  await bouncer.act(action, ctx);
+  await invites.act(action, ctx);
   expect((await plan()).actions).toHaveLength(1);
-  await bouncer.undo(action, undo!, ctx);
+  await invites.undo(action, undo!, ctx);
   expect(response("early")).toBe("needsAction");
 });
 
@@ -90,11 +90,11 @@ test("won't act on a moved event, or override or undo your own answer", async ()
   const event = world.events.find((e) => e.id === "robotics")!;
   const self = event.attendees[1]!;
   self.response = "tentative";
-  await expect(bouncer.act(action, ctx)).rejects.toThrow(ConflictError);
-  await expect(bouncer.undo(action, { set: "accepted" }, ctx)).rejects.toThrow(ConflictError);
+  await expect(invites.act(action, ctx)).rejects.toThrow(ConflictError);
+  await expect(invites.undo(action, { set: "accepted" }, ctx)).rejects.toThrow(ConflictError);
   self.response = "needsAction";
   event.start = "2027-01-01T17:00:00Z";
-  await expect(bouncer.act(action, ctx)).rejects.toThrow(ConflictError);
+  await expect(invites.act(action, ctx)).rejects.toThrow(ConflictError);
 });
 
 test("exams and medical events are marked sensitive, and soon ones urgent", async () => {
@@ -140,7 +140,7 @@ test("every kind of rule survives being written as a sentence and read back", ()
 });
 
 test("presets need no model; other text goes through it and stays unconfirmed", async () => {
-  const { connectors } = createFakes({}, { model: { "bouncer.interpret": { rules: [
+  const { connectors } = createFakes({}, { model: { "invites.interpret": { rules: [
     { effect: "no", conditions: [{ type: "days", days: ["Friday"] }, { type: "startsAfter", minutes: 900 }] }, { unsupported: "unless I'm in a good mood" },
   ] } } });
   const preset = await interpretRules("nothing before 10 am.\nAlways say yes to robotics", createFakes().connectors.model);

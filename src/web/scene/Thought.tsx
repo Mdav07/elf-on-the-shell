@@ -8,14 +8,14 @@ const thin = { stroke: c.ink, strokeWidth: 4 };
 
 /** Each picture fits a 60 x 60 box around (0, 0). */
 const PICTURES: Record<ChoreId, ReactNode> = {
-  bouncer: (
+  invites: (
     <g>
       <rect x={-27} y={-19} width={54} height={38} rx={6} fill={c.white} {...thin} />
       <path d="M-25 -16 L0 5 L25 -16" fill={c.paperDeep} {...thin} />
       <circle cy={5} r={7} fill={c.berry} {...thin} />
     </g>
   ),
-  crash: (
+  calendar: (
     <g>
       <rect x={-25} y={-22} width={50} height={46} rx={7} fill={c.white} {...thin} />
       <path d="M-25 -8 V-15 Q-25 -22 -18 -22 H18 Q25 -22 25 -15 V-8Z" fill={c.berry} {...thin} />
@@ -24,21 +24,21 @@ const PICTURES: Record<ChoreId, ReactNode> = {
       <rect x={2} y={8} width={15} height={9} rx={3} fill={c.mustard} stroke={c.ink} strokeWidth={3} />
     </g>
   ),
-  coroner: (
+  todos: (
     <g>
       <rect x={-21} y={-26} width={42} height={52} rx={7} fill={c.paper} {...thin} />
       <path d="M-12 -12 l4 4 l7 -8 M-12 3 l4 4 l7 -8" stroke={c.mossDark} strokeWidth={5} />
       <path d="M6 -11 H13 M6 4 H13 M-10 17 H10" stroke={c.inkSoft} strokeWidth={4} />
     </g>
   ),
-  potluck: (
+  signups: (
     <g>
       <path d="M-26 4 H26 L19 20 Q18 23 14 23 H-14 Q-18 23 -19 20Z" fill={c.sky} {...thin} />
       <path d="M-28 4 C-26 -16 26 -16 28 4 Q21 11 14 4 Q7 11 0 4 Q-7 11 -14 4 Q-21 11 -28 4Z" fill={c.mustard} {...thin} />
       <path d="M-9 -20 q-4 -5 0 -9 M7 -20 q-4 -5 0 -9" stroke={c.inkSoft} strokeWidth={3.5} />
     </g>
   ),
-  "repo-fixer": (
+  code: (
     <g>
       <rect x={-28} y={-22} width={56} height={40} rx={7} fill={c.plum} {...thin} />
       <path d="M-12 -10 L-20 -2 L-12 6 M12 -10 L20 -2 L12 6" stroke={c.mossLight} strokeWidth={5} />
