@@ -13,6 +13,7 @@ export const POKES = {
   clock: { name: "The clock", says: "Cuckoo! Did you jump? I heard the thump." },
   stockingRed: { name: "The red stocking", says: "A cane for a snack! Now please put it back." },
   stockingGreen: { name: "The green stocking", says: "Oh look, some coal. Who's been naughty, poor soul?" },
+  planner: { name: "The planner", says: "My planner! It's bare. I've no plans to share." },
   globe: { name: "The snow globe", says: "Shake, shake, it snows! Right up his nose." },
   window: { name: "The window", says: "A snowball! Duck! You're all out of luck." },
 } as const;
@@ -21,7 +22,7 @@ export type Poke = keyof typeof POKES;
 /** Poking right beside a hidden elf gets a nervous fib instead: a hint, but the elf doesn't budge. */
 const NEAR: Partial<Record<Poke, HidingSpot>> = {
   jar: "cookie-jar", giftSmall: "gift-pile", giftBig: "gift-pile", giftTiny: "gift-pile", tree: "christmas-tree",
-  lamp: "lamp", fire: "fireplace", stockingRed: "stocking", globe: "bookshelf", window: "window",
+  lamp: "lamp", fire: "fireplace", stockingRed: "stocking", globe: "bookshelf", planner: "bookshelf", window: "window",
 };
 const PRANKED: Partial<Record<Poke, readonly [PrankId, string]>> = {
   fridge: ["snowman-in-fridge", "He's shy, so he hides. It's cozy insides!"],
@@ -40,15 +41,21 @@ export function fridgeNews(report: NightReport | null): FridgeNews | null {
   if (notes) return { kind: "note", many: notes > 1 };
   return letters ? { kind: "letter", many: letters > 1 } : null;
 }
+/** How many plans last night really changed: invitations, events and to-dos, by the same strict count as the fridge. */
+export const plansDone = (report: NightReport | null): number =>
+  (report?.chores ?? []).filter((c) => ["invites", "calendar", "todos"].includes(c.chore)).flatMap((c) => c.actions)
+    .filter((a) => a.status === "done" && !a.action.sensitive).length;
+
 const NEWS_LINES: Record<FridgeNews["kind"], readonly [one: string, many: string]> = {
   note: ["One note I wrote, on the food they'll tote.", "Some notes I wrote, on the food they'll tote."],
   letter: ["One letter I sent. To a guest it went.", "Some letters I sent. To your guests they went."],
 };
 
-export function pokeLine(poke: Poke, hiding: HidingSpot | null, prank: PrankId | null, news: FridgeNews | null = null): string {
+export function pokeLine(poke: Poke, hiding: HidingSpot | null, prank: PrankId | null, news: FridgeNews | null = null, plans = 0): string {
   if (hiding && NEAR[poke] === hiding) return "Nobody's here! (Did you see an ear?)";
   const pranked = PRANKED[poke];
   if (pranked && pranked[0] === prank) return pranked[1];
   if (poke === "fridge" && news) return NEWS_LINES[news.kind][news.many ? 1 : 0];
+  if (poke === "planner" && plans) return `${plans > 1 ? "Some plans" : "One plan"} I set straight while the night grew late.`;
   return POKES[poke].says;
 }

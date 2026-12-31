@@ -108,7 +108,10 @@ input:where(.ob-level *, .ob-rule *):checked::before {
 .ob-level strong { display: block; font: 600 1.75rem/1.2 var(--font-display); }
 
 .ob-always { width: fit-content; max-width: min(100%, 640px); border: 3px solid var(--c-ink); border-radius: 20px; background: var(--c-paper); }
-.ob-always summary { padding: 0.75rem 1.1rem; border-radius: 17px; font: 600 1rem/1.35 var(--font-display); cursor: pointer; }
+.ob-always summary { list-style: none; padding: 0.75rem 1.1rem; border-radius: 17px; font: 600 1rem/1.35 var(--font-display); cursor: pointer; }
+.ob-always summary::-webkit-details-marker { display: none; }
+.ob-always summary::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.6em; border: solid var(--c-ink); border-width: 0 3px 3px 0; border-radius: 2px; rotate: 45deg; translate: 0 -0.2em; }
+.ob-always[open] summary::after { rotate: 225deg; translate: 0 0.1em; }
 .ob-always summary:focus-visible { outline: 4px solid var(--c-plum); outline-offset: 3px; }
 .ob-always > :not(summary) { margin: 0 1.2rem 0.8rem; }
 .ob-always dl { display: grid; gap: 0.4rem; }

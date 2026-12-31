@@ -10,10 +10,10 @@ Start from a reset house, so the elf greets you first and there is no letter yet
 | 0:04 | Three framed elves | Choose **Helper**, press **Next** | You decide how much it may do. |
 | 0:07 | Four rule cards | Two are already ticked. Press **Next**, then **Yes!** | |
 | 0:10 | Living room, elf whispering | Press the moon | Make it night. |
-| 0:11 | Lights go out. The thought bubble goes through invitations, to-dos, calendar, code and party food | Don't touch anything | It works while you sleep. |
+| 0:11 | Lights go out. The thought bubble goes through invitations, to-dos, calendar and party food (and code, once GitHub is connected) | Don't touch anything | It works while you sleep. |
 | 0:17 | Morning. The letter drops onto the rug | Open the letter | |
-| 0:19 | A question card, above the letter | Press **Approve** | It asks before anything it can't take back. |
-| 0:23 | The letter | Scroll to one finished item and point at its **Undo** | It tells you exactly what it did. |
+| 0:19 | The Questions tab, which opens first | Press **Approve** | It asks before anything it can't take back. |
+| 0:23 | The **Done** tab | Press **Done** and point at one **Undo** | It tells you exactly what it did. |
 | 0:26 | Back in the room | Switch to another tab, then come back. The elf has moved | It only moves when you're not looking. |
 | 0:29 | Elf in its new hiding spot | Click it | Elf on the Shell, running on a Fly.io Sprite. |
 
@@ -22,6 +22,7 @@ Start from a reset house, so the elf greets you first and there is no letter yet
 - Do one full practice night first and choose the item and card you'll show. The made-up week changes each night, in a cycle of three, so film on a reset database (night 1) or on night 4, 7 and so on.
 - The moon rests between nights. Reset the house, or wait for its timer, before the real take.
 - The "Sample data" tag must stay in the shot whenever the house is using sample data.
+- Use a new private window, so setup shows first. Each browser sees it only once.
 - For the tab switch, keep one plain tab open next to the house and change tabs with the keyboard.
 - If the live house uses real connectors, show one real result, such as the pull request, for a second after the letter.
 

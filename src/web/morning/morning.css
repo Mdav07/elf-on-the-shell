@@ -186,3 +186,11 @@
 }
 /* Short screens, such as a phone on its side: the words matter more than the elf */
 @media (max-height: 480px) { .m-cards__elf { display: none; } }
+/* On its side a phone is wide but short, so the buttons stand beside the words. Nobody should approve words they can't see. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .m-card { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; align-items: start; gap: 0.5rem 1.2rem; padding-block: 0.2rem; }
+  .m-card > * { grid-column: 2; }
+  .m-card > .m-card__words, .m-card > h2 { grid-column: 1; grid-row: 1 / span 6; max-height: calc(100dvh - 8.6rem); }
+  .m-cards { padding-block: 0.7rem; }
+  .m-answers .t-button { min-height: 44px; }
+}

@@ -13,7 +13,7 @@ interface MoreButtonProps { open: boolean; controls: string; onToggle: () => voi
 export function MoreButton({ open, controls, onToggle, about }: MoreButtonProps) {
   return (
     <button type="button" className="m-more" aria-expanded={open} aria-controls={controls} onClick={onToggle}>
-      {open ? <Arrow kind="up" /> : <span aria-hidden="true">⋯</span>}<span className="m-hidden">{open ? "Less" : "More"} about {about}</span>
+      {open ? <Arrow kind="up" /> : <Arrow kind="more" />}<span className="m-hidden">{open ? "Less" : "More"} about {about}</span>
     </button>
   );
 }
