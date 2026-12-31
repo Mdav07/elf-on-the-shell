@@ -152,8 +152,6 @@ function Question({ item, position, heading, announce, onTight, onAnswer, onLate
     });
     if (result === "error") announce("I couldn't confirm your answer. You can try again.");
     if (result === "conflict") announce("This changed or was already answered, so your answer wasn't used.");
-    // The retry button unmounts while sending, so put focus back on the card.
-    if ((result === "error" || result === "conflict") && document.activeElement === document.body) heading.current?.focus();
   }
 
   return (
@@ -167,17 +165,14 @@ function Question({ item, position, heading, announce, onTight, onAnswer, onLate
         {(why || !warning) && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why || "I can't decide this one alone."}</p>}
         <div className="m-panel" {...more.panel}>
           {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
-          <EvidenceList evidence={action.evidence} />
+          <EvidenceList action={action} />
         </div>
       </div>
       {state.phase === "conflict" && (
         <p className="m-problem"><b>Your answer wasn't used.</b> This changed or was already answered. Reload the page to see how it stands.</p>
       )}
       {state.phase === "error" && (
-        <div className="m-problem">
-          <p><b>I couldn't confirm your answer.</b> {state.message}</p>
-          <Button tone="plain" onClick={() => answer(choice)}>{choice ? "Try approving again" : "Try denying again"}</Button>
-        </div>
+        <p className="m-problem">{state.message || "I couldn't confirm your answer."}</p>
       )}
       <div className="m-answers">
         <Button tone="yes" aria-disabled={pending} onClick={() => answer(true)}>{pending && choice ? "Approving…" : "Approve"}</Button>
