@@ -71,6 +71,8 @@ Everyone runs their own copy, on their own private [Sprite](https://sprites.dev)
 
 4. Run `scripts/deploy/schedule.sh` to have it work every night. It starts paused, so you can try one night first.
 
+The elf only picks up issues labeled `elf`. Before each night it closes its old pull requests, meaning any open one on a branch starting with `elf/`, so merge the ones you like first.
+
 The address stays private unless you add `--public`.
 
 **Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
