@@ -5,33 +5,40 @@ import type { HouseState, ReportedAction, TrustLevel } from "../shared/types.ts"
 import { createApp, type AppDeps } from "../server/app.ts";
 import { bouncer, interpretRules } from "../server/chores/bouncer/index.ts";
 import { coroner } from "../server/chores/coroner/index.ts";
+import { crash } from "../server/chores/crash/index.ts";
 import { potluck } from "../server/chores/potluck/index.ts";
+import { repoFixer } from "../server/chores/repo-fixer/index.ts";
 import type { Chore } from "../server/chores/types.ts";
 import { createFakes, type FakeWorld, type ModelScript } from "../server/connectors/fakes.ts";
 import { openDb } from "../server/db/index.ts";
 
 export const NOW = new Date("2026-12-31T08:00:00Z");
-export const CHORES = [potluck, bouncer, coroner] as Chore[];
+export const CHORES = [potluck, bouncer, coroner, crash, repoFixer] as Chore[];
 
 /** A sensible judge: only the housing form is done, and only the essay is big. */
 export const judge = ({ untrusted }: { untrusted?: Record<string, string> }) => {
   const { title } = JSON.parse(untrusted!.todo!) as { title: string };
   const none = { verdict: "not-done", evidenceKey: null, quote: null, confidence: 0.9, firstStep: null, sensitive: false };
-  if (title.startsWith("Send housing form")) return { ...none, verdict: "done", evidenceKey: "email:m1", quote: "the signed housing form is attached" };
+  if (title.startsWith("Send housing form")) return { ...none, verdict: "done", evidenceKey: untrusted!.evidence!.includes("email:m1") ? "email:m1" : "email:form-sent", quote: "the signed housing form is attached" };
   if (title.includes("essay")) return { ...none, firstStep: "Write one sentence about the topic" };
   return none;
 };
 
-export interface HouseOptions { change?: (world: FakeWorld) => void; model?: ModelScript; deps?: Partial<AppDeps> }
+export const typoFix = { fix: {
+  kind: "typo", summary: "Fixed the spelling of Welcome in the README.", confidence: 0.95,
+  edits: [{ path: "README.md", find: "Wecome to Snow Counter", replace: "Welcome to Snow Counter" }],
+} };
+
+export interface HouseOptions { seed?: FakeWorld;  change?: (world: FakeWorld) => void; model?: ModelScript; deps?: Partial<AppDeps> }
 
 /** The whole server on in-memory accounts, driven only through its HTTP API. */
-export function openHouse({ change, model, deps: extra }: HouseOptions = {}) {
-  const seed = demoWorld();
-  for (const to of ["robotics@example.com", "mixer@example.com"]) {
+export function openHouse({ seed: given, change, model, deps: extra }: HouseOptions = {}) {
+  const seed = given ?? demoWorld();
+  if (!given) for (const to of ["robotics@example.com", "mixer@example.com"]) {
     seed.emails.push({ id: `hi-${to}`, from: seed.myEmail, to, date: "2026-11-01T09:00:00Z", subject: "Hello", body: "Nice to meet you.", url: "https://mail.example.com/hi" });
   }
   change?.(seed);
-  const fakes = createFakes(seed, { now: () => NOW, model: { "coroner.judge": judge, ...model } });
+  const fakes = createFakes(seed, { now: () => NOW, model: { "coroner.judge": judge, "repo-fix": typoFix, ...model } });
   const logs: string[] = [];
   let ticks = 0;
   const now = () => new Date(NOW.getTime() + ticks++);
@@ -72,7 +79,7 @@ export const byStatus = (state: HouseState, status: ReportedAction["status"]) =>
 
 /** The person's accounts without version stamps, which change even when a change is undone. */
 export const accounts = (world: FakeWorld) => JSON.parse(JSON.stringify(world, (key, value: unknown) =>
-  key === "etag" || key === "updated" || value === "" ? undefined : value)) as unknown;
+  key === "etag" || key === "updated" || key === "branches" || value === "" ? undefined : value)) as unknown;
 
 /** Every string the page could show. Leaves out IDs and other fields meant for code. */
 const CODE_FIELDS = new Set(["chore", "currentChore", "id", "runId", "nightId", "idempotencyKey", "sourceId", "kind", "code", "rule", "templateId", "sheetId"]);
