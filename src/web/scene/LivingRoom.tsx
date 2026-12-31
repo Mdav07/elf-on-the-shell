@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { HouseState } from "../../shared/types.ts";
-import { Bubble, Button, Tag } from "../theme/index.ts";
+import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, SPOT_NAMES, type Place } from "./places.ts";
 import { FLOOR_X, FloorElf, NightShade, Room, ROOM } from "./Room.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
@@ -17,7 +17,7 @@ export interface LivingRoomProps {
 }
 
 export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, error }: LivingRoomProps) {
-  const { place, shown, lightsOut, moves } = useElfPlace(house);
+  const { place, shown, lightsOut } = useElfPlace(house);
   const [found, setFound] = useState(false);
   const spotKey = `${place.kind}:${place.spot}`;
   useEffect(() => setFound(false), [spotKey]);
@@ -26,25 +26,34 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const pan = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = pan.current;
-    if (el && place.kind === "floor") el.scrollLeft = (FLOOR_X[place.spot] / ROOM.width) * el.scrollWidth - el.clientWidth / 2;
+    if (el && place.kind === "floor") el.scrollLeft = (FLOOR_X[place.spot] / ROOM.width) * el.scrollWidth - el.clientWidth * 0.4;
   }, [spotKey]);
+  // Start in the middle of the room when it is wider than the screen.
+  useLayoutEffect(() => {
+    const el = pan.current;
+    if (!el) return;
+    // Watching the size also covers a page that is still being laid out, a resized window and a turned phone.
+    const center = () => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; };
+    center();
+    const observer = new ResizeObserver(center);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const night = shown.status === "running";
   const wrapElf = (elf: ReactNode) => <ElfButton place={place} onFind={() => setFound(true)}>{elf}</ElfButton>;
 
   return (
     <section className="room" aria-label="The elf's living room">
-      <div className="room__frame">
-        <div className="room__pan" ref={pan}>
-          <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <Room night={night} prank={night ? null : (shown.report?.prank.id ?? null)} hiding={place.kind === "hidden" ? place.spot : null} wrapElf={wrapElf} />
-            {night && <NightShade />}
-            {place.kind === "floor" && wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}
-          </svg>
-        </div>
-        {lightsOut && <div className="room__dark" />}
+      <div className="room__pan" ref={pan}>
+        <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
+          <Room night={night} prank={night ? null : (shown.report?.prank.id ?? null)} hiding={place.kind === "hidden" ? place.spot : null} wrapElf={wrapElf} />
+          {night && <NightShade />}
+          {place.kind === "floor" && wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}
+        </svg>
       </div>
-      <Shelf house={shown} pending={house.status === "running" && !night} place={place} found={found} moves={moves} startedHere={startedHere} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
+      {lightsOut && <div className="room__dark" />}
+      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
     </section>
   );
 }
@@ -63,20 +72,16 @@ function ElfButton({ place, onFind, children }: { place: Place; onFind: () => vo
   );
 }
 
-const FOUND_LINES: Record<Place["kind"], string> = {
-  hidden: "You found me! Well spotted, you've sharp little eyes. Now look away quickly, I'll plan a surprise.",
-  floor: "I wasn't moving. I'm part of the floor. You didn't see tiptoes. Look somewhere else more!",
-};
-
-function speech(house: HouseState, place: Place, found: boolean, moves: number): string {
-  if (house.status === "running") return "Hush now, the house is all snuggled and deep. I'm doing your chores while you're meant to be asleep.";
-  if (house.status === "failed") return "I'm sorry. The night stopped before I was done.";
-  if (found) return FOUND_LINES[place.kind];
-  if (moves > 0) return "Did something just scurry? It couldn't be me. I've been here all day, quite as still as a tree.";
-  if (!house.report) return "Your chores look so lonely, your lists look so long. Go make it night-time and I'll hum them a song.";
-  return "I only move when nobody's peeking. Try switching tabs, then come back and go seeking.";
+/** The only words in the room: one short line, and only when there is something to say. */
+function speech(house: HouseState, place: Place, found: boolean): string | null {
+  if (house.status === "running") return null;
+  if (found) return place.kind === "hidden" ? "You found me! Now blink, and I'm gone in a wink." : "I'm only a statue. Look away, I dare you!";
+  if (house.status === "failed") return "Oh, crumbs. I got stuck.";
+  if (!house.report) return "Psst! Turn out the light. I work best at night.";
+  return null;
 }
 
+/** The full story, for screen readers. */
 function status(house: HouseState, found: boolean, place: Place, startedHere: boolean): string {
   if (house.status === "running") {
     const busy = house.currentChore ? `The elf is ${BUSY_WITH[house.currentChore]}.` : "The elf is getting started.";
@@ -89,41 +94,65 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
   return "The elf is hiding somewhere in this room. It moves when you switch to another tab.";
 }
 
-interface ShelfProps extends Omit<LivingRoomProps, "startedHere"> {
+interface ThingsProps extends Omit<LivingRoomProps, "startedHere"> {
   pending: boolean;
   place: Place;
   found: boolean;
-  moves: number;
   startedHere: boolean;
 }
 
-function Shelf({ house, pending, place, found, moves, startedHere, error, onMakeNight, onOpenNote }: ShelfProps) {
+/** Things you can pick up in the room. Each has a full name for screen readers and as few printed words as possible. */
+function Things({ house, pending, place, found, startedHere, error, onMakeNight, onOpenNote }: ThingsProps) {
   const running = house.status === "running" || pending;
   const wait = useSecondsUntil(house.demo.nextRunAt);
   const questions = openQuestions(house);
   const spent = house.demo.runsLeftToday <= 0;
+  const line = error ?? (pending ? null : speech(house, place, found));
+  const resting = spent ? "Tomorrow" : wait > 0 ? formatWait(wait) : null;
+  const moonName = running ? "It's night" : spent ? "No more live nights today" : wait > 0 ? `Make it night. Ready again in ${formatWait(wait)}` : "Make it night";
   return (
-    <div className="room__shelf">
-      <div className="room__words">
-        <Bubble tail="right">{speech(house, place, found, moves)}</Bubble>
-        <p className="room__status" role="status">
-          {house.isReplay && <Tag color="mustard">Replay</Tag>} {status(house, found, place, startedHere)}
-        </p>
-        {error && <p className="room__error" role="alert">{error}</p>}
-      </div>
-      <div className="room__actions">
-        {house.report && !running && (
-          <Button tone={questions > 0 ? "main" : "plain"} onClick={onOpenNote}>
-            Read the note{questions > 0 && ` (${questions} ${questions === 1 ? "question" : "questions"})`}
-          </Button>
-        )}
-        <Button tone="yes" onClick={onMakeNight} disabled={running || spent || wait > 0}>
-          {running ? "It's night" : "Make it night"}
-        </Button>
-        {!running && spent && <p className="room__hint">No more live nights today.</p>}
-        {!running && !spent && wait > 0 && <p className="room__hint">Ready again in {formatWait(wait)}</p>}
-      </div>
-    </div>
+    <>
+      <p className="sr-only" role="status">{status(house, found, place, startedHere)}</p>
+      {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>{line}</Bubble>}
+      {house.report && !running && (
+        <button type="button" className="room__thing room__letter" onClick={onOpenNote}
+          aria-label={`Read the elf's letter${questions > 0 ? `, ${questions} ${questions === 1 ? "question" : "questions"} for you` : ""}`}>
+          <LetterArt />
+          {questions > 0 && <span className="room__badge" aria-hidden="true">{questions}</span>}
+          {house.isReplay && <span className="room__caption"><Tag color="mustard">Replay</Tag></span>}
+        </button>
+      )}
+      {!running && (
+        <button type="button" className="room__thing room__moon" onClick={onMakeNight} disabled={resting !== null} aria-label={moonName}>
+          <MoonArt />
+          <span className="room__caption" aria-hidden="true">{resting ?? "Make it night"}</span>
+        </button>
+      )}
+    </>
+  );
+}
+
+function MoonArt() {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" stroke={c.ink} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round">
+      <circle cx={50} cy={50} r={45} fill={c.plum} />
+      <path d="M62 20 A32 32 0 1 0 80 62 A26 26 0 0 1 62 20Z" fill={c.mustard} />
+      <path d="M36 52 q4 4 8 0" fill="none" strokeWidth={4} />
+      <path d="M46 65 q6 3 10 -2" fill="none" strokeWidth={4} />
+      <path d="M74 28 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z" fill={c.white} strokeWidth={3} />
+    </svg>
+  );
+}
+
+function LetterArt() {
+  return (
+    <svg viewBox="0 0 120 100" aria-hidden="true" stroke={c.ink} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round">
+      <rect x={6} y={14} width={108} height={76} rx={9} fill={c.white} />
+      <path d="M9 84 L46 52 M111 84 L74 52" fill="none" strokeWidth={4} />
+      <path d="M9 19 L60 60 L111 19" fill={c.paperDeep} />
+      <circle cx={60} cy={56} r={14} fill={c.berry} />
+      <path d="M53 59 q1 -10 8 -11 q6 1 7 8 M52 60 h16" fill="none" stroke={c.white} strokeWidth={4} />
+    </svg>
   );
 }
 
