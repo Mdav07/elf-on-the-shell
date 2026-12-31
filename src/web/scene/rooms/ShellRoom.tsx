@@ -7,7 +7,7 @@ const DEEP = "#0f2a20";
 const mono = { fontFamily: "ui-monospace, Menlo, Consolas, monospace", fontWeight: 700 } as const;
 
 /** What falls down the walls: snow, shell bits and a few festive words, read downward. */
-const FALLING = ["*HOHOHO$*01", "❄1ELF0*>_01", "$SNOW*01❄10", "01*JOLLY❄>_", ">_NICE*0110", "*10SLEIGH❄0", "❄NAUGHTY?01"];
+const FALLING = ["*HOHOHO$*01", "✻1ELF0*>_01", "$SNOW*01✻10", "01*JOLLY✻>_", ">_NICE*0110", "*10SLEIGH✻0", "✻NAUGHTY?01"];
 /** Each column has two trails, half a fall apart. */
 const COLUMNS = Array.from({ length: 27 }, (_, i) => ({ x: 8 + i * 46, trails: [FALLING[(i * 3) % FALLING.length]!, FALLING[(i * 3 + 4) % FALLING.length]!], seconds: 9 + ((i * 5) % 8), start: (i * 7) % 17, rest: ((i * 131) % 420) - 60 }));
 
