@@ -1,4 +1,4 @@
-import type { Evidence, ReportedAction } from "../../shared/types";
+import type { ActionPayload, Evidence } from "../../shared/types";
 import { payloadDetails, safeLink } from "./note";
 
 const EVIDENCE_NAMES: Record<Evidence["type"], string> = {
@@ -29,9 +29,9 @@ function EvidenceItems({ items }: { items: Evidence[] }) {
 
 export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
   const rest = evidence.slice(SHOWN);
-  if (!evidence.length) return <p className="m-small">I have no proof to show for this one.</p>;
+  if (!evidence.length) return <p>I have no proof to show for this one.</p>;
   return (
-    <div className="m-small">
+    <div>
       <p>What I saw:</p>
       <EvidenceItems items={evidence.slice(0, SHOWN)} />
       {rest.length > 0 && <details><summary>{rest.length} more</summary><EvidenceItems items={rest} /></details>}
@@ -40,8 +40,8 @@ export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
 }
 
 /** The exact words or files involved, when the plain sentence can't hold them all. */
-export function ExactWords({ item }: { item: ReportedAction }) {
-  const details = payloadDetails(item.action.payload);
+export function ExactWords({ payload }: { payload: ActionPayload }) {
+  const details = payloadDetails(payload);
   if (!details.length) return null;
   return (
     <dl className="m-words">
