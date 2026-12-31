@@ -1,0 +1,138 @@
+/* The morning letter and question cards. Nothing here moves: the elf holds still while watched. */
+.m-screen {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.2rem;
+  min-height: 100dvh;
+  padding: 1rem clamp(0.6rem, 3vw, 2rem) 3rem;
+  /* A wooden table top */
+  background: repeating-linear-gradient(#c79566 0 116px, #a87549 116px 119px);
+}
+.m-close { width: 100%; max-width: 760px; margin-inline: auto; }
+.m-letter {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.m-letter, .m-cards { overflow-wrap: anywhere; }
+:where(.m-letter, .m-cards) :where(p, ul, dl, dd) { margin: 0; padding: 0; }
+.m-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.m-letter a, .m-cards a { color: var(--c-plum); text-underline-offset: 3px; }
+.m-letter [aria-disabled="true"], .m-cards [aria-disabled="true"] { background: var(--c-paper-deep); cursor: progress; }
+
+/* Words */
+.m-rhyme { color: var(--c-berry-dark); font: 500 1.1875rem/1.4 var(--font-display); text-wrap: pretty; }
+.m-plain { font-weight: 700; }
+.m-small, .m-why { font-size: 1rem; }
+.m-date { color: var(--c-ink-soft); font: 500 1rem/1.4 var(--font-display); }
+.m-host { font-size: 0.875rem; }
+
+/* Top of the letter */
+.m-head { display: flow-root; }
+.m-head h1 { margin-block: 0.35rem 0.6rem; font-size: clamp(2rem, 7vw, 2.9rem); }
+.m-greeting { font-size: clamp(1.25rem, 4vw, 1.5rem); }
+.m-head .m-tally { margin-top: 0.8rem; }
+.m-replay {
+  width: fit-content;
+  padding: 0.35rem 0.8rem;
+  border: 2.5px dashed var(--c-ink);
+  border-radius: 10px;
+  background: var(--c-sky);
+}
+.m-stamp {
+  position: relative;
+  float: right;
+  width: 104px;
+  height: 118px;
+  margin: 0 0 0.75rem 2.2rem;
+  border: 7px dotted var(--c-paper);
+  outline: 2.5px solid var(--c-ink);
+  outline-offset: -1px;
+  background: var(--c-sky);
+  rotate: 4deg;
+}
+.m-stamp .elf { position: absolute; inset: 14px 0 auto; clip-path: inset(-14px 0 20px); }
+.m-postmark { position: absolute; bottom: -2px; left: -30px; width: 84px; opacity: 0.7; rotate: -10deg; }
+@media (max-width: 480px) {
+  .m-stamp { width: 78px; height: 90px; margin-left: 1.6rem; border-width: 5px; }
+  .m-stamp .elf { inset-block-start: 11px; }
+  .m-postmark { left: -22px; width: 64px; }
+}
+
+/* One section per thing that changed */
+.m-area { margin-top: 2.2rem; }
+.m-area h2 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; font-size: 1.6rem; }
+.m-sticker { flex: none; width: 58px; height: 58px; margin-left: -6px; overflow: visible; rotate: -8deg; filter: drop-shadow(0 2px 1px rgb(74 43 42 / 0.3)); }
+.m-area:nth-of-type(even) .m-sticker { rotate: 9deg; }
+.m-sticker__edge * { fill: var(--c-white); stroke: var(--c-white); stroke-width: 15px; stroke-dasharray: none; }
+.m-part + .m-part { margin-top: 1.6rem; }
+
+/* Each item is a line on a hand-ticked list */
+.m-entries { list-style: none; }
+.m-entry { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 0.75rem; margin-top: 1rem; }
+.m-entry__body { display: grid; justify-items: start; gap: 0.3rem; min-width: 0; }
+.m-mark { width: 34px; height: 34px; }
+.m-status { font: 600 1.0625rem/1.5 var(--font-display); }
+.m-entry[data-status="undone"] .m-plain { text-decoration: line-through; text-decoration-thickness: 2px; }
+.m-evidence, .m-skipped { padding-left: 1.2rem; }
+.m-small summary { width: fit-content; padding-block: 0.4rem; cursor: pointer; }
+.m-words { display: grid; gap: 0.3rem; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 0.5rem 0.8rem; border-radius: 8px; background: var(--c-paper-deep); font-size: 1rem; }
+.m-words dt { font-weight: 800; }
+.m-words dd { white-space: pre-wrap; }
+.m-problem { width: fit-content; padding: 0.6rem 0.9rem; border: 2.5px solid var(--c-ink); border-radius: 10px; background: #fbd9d2; }
+.m-problem .t-button { margin-top: 0.6rem; }
+.m-undo { margin-block: 0.3rem 0.4rem; font-size: 1rem; }
+
+/* The prank is a separate scrap taped on */
+.m-prank {
+  position: relative;
+  margin: 3rem 0 0;
+  padding: 1.6rem 1.2rem 1.1rem;
+  background: var(--c-white);
+  box-shadow: 0 2px 5px rgb(74 43 42 / 0.28);
+  rotate: -1deg;
+}
+.m-prank::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: calc(50% - 55px);
+  width: 110px;
+  height: 27px;
+  background: repeating-linear-gradient(90deg, var(--c-moss-light) 0 9px, #bcd890 9px 18px);
+  opacity: 0.92;
+  rotate: 2deg;
+}
+.m-prank h2 { margin-bottom: 0.5rem; font-size: 1.3rem; }
+.m-prank .m-plain { margin-block: 0.3rem; }
+
+.m-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
+.m-foot .t-seal { flex: none; rotate: 8deg; }
+.m-sign { font: 600 clamp(1.3rem, 5vw, 1.7rem)/1.25 var(--font-display); rotate: -2deg; }
+
+/* Question cards: the elf stands on the card on phones and beside it on wide screens */
+.m-cards { position: relative; box-sizing: border-box; width: 100%; max-width: 860px; margin-inline: auto; }
+.m-cards__elf { position: relative; width: 170px; margin: 0 auto -14px; }
+.m-card { box-sizing: border-box; display: grid; gap: 0.8rem; min-width: 0; }
+.m-card h2 { font-size: clamp(1.4rem, 5vw, 1.8rem); text-wrap: pretty; }
+.m-urgent { margin-left: 0.7rem; padding: 0.1rem 0.6rem; border: 2px solid var(--c-ink); border-radius: 6px; background: var(--c-mustard); color: var(--c-ink); }
+.m-why { display: grid; gap: 0.3rem; }
+.m-cards .m-outcome { padding-bottom: 0.7rem; border-bottom: 2.5px dashed var(--c-ink-soft); }
+.m-answers { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 0.3rem; }
+.m-noanswer { font-weight: 800; }
+
+@media (min-width: 720px) {
+  .m-cards { display: grid; grid-template-columns: 230px minmax(0, 1fr); align-items: end; gap: 1.2rem; }
+  .m-cards__elf { width: 100%; margin: 0; }
+  .m-card { padding: 1.7rem 1.9rem; }
+}
