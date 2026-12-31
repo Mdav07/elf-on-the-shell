@@ -65,9 +65,10 @@ function judge({ event, knownSender }: Invitation, rules: { rule: Rule; sentence
   return { verdict, hits };
 }
 
-const RHYMES = {
-  accept: ["Your rule said \"come in!\" so I opened the door, and added one jingle to your list of what's in store.", "It passed every rule on your list, checked it twice. I told them you're coming. I kept it quite nice."],
-  decline: ["Your rule said \"no thank you,\" so that's what I sent, with a small bow of ribbon and kindly intent.", "Not on your list, so I closed up the gate. I told them quite sweetly: \"Not on this date.\""],
+/** The gate may turn an answer into a question, so these must be true both before and after it is sent. */
+export const RHYMES = {
+  accept: ["Your rule says \"come in!\" for this knock at the door: one jingle to add to the fun that's in store.", "It passes each rule on your list, and I checked twice. A yes for this one is both merry and nice."],
+  decline: ["Your rule says \"no thank you,\" as plain as can be: a kindly \"not this time\" from you and from me.", "Not on your list, so it stops at the gate. The answer, said sweetly: \"Not on this date.\""],
   ask: ["I peeked at this invite and scratched at my ear. Should this one come in? Only you know, my dear.", "One invite is waiting out there in the snow. I can't pick for you: is it yes or no?"],
 };
 

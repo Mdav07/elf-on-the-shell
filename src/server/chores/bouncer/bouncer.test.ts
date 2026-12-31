@@ -6,7 +6,7 @@ import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type CalendarEvent } from "../../connectors/types.ts";
 import { decideAll } from "../../gate/index.ts";
 import type { ChoreContext } from "../types.ts";
-import { bouncer, interpretRules, PRESET_RULES } from "./index.ts";
+import { RHYMES, bouncer, interpretRules, PRESET_RULES } from "./index.ts";
 import { matches, ruleToSentence, sentenceToRule, type Rule } from "./rules.ts";
 
 const NOW = "2026-12-31T08:00:00Z";
@@ -161,4 +161,8 @@ test("the gate lets Helper accept, only Trusted decline, and nobody skip a quest
   expect(await verdicts("early")).toEqual(["suggest", "ask", "allow"]);
   const uncovered = await setup(rulesFor("free-sundays")).find("robotics");
   expect(decideAll([uncovered], { trustLevel: "trusted", repo: "" })[0]!.rule).toBe("no-rule");
+});
+
+test("rhymes stay true when the answer is still only a question", () => {
+  for (const line of [...RHYMES.accept, ...RHYMES.decline]) expect(line).not.toMatch(/\b(sent|told|opened|closed|added)\b/i);
 });

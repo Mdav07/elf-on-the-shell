@@ -30,7 +30,7 @@ test("runs every chore, does allowed things and holds questions", async () => {
   const report = await startNight(deps([a, b]), night).finished;
   expect(report.chores.map((c) => c.status)).toEqual(["ok", "ok"]);
   expect(report.chores[0]!.actions.map((x) => x.status)).toEqual(["done", "asked"]);
-  expect(report.chores[0]!.plain).toBe("I checked your to-dos, and I made 1 change, and I have 1 question for you.");
+  expect(report.chores[0]!.plain).toBe("I checked your to-dos, made 1 change and have 1 question for you.");
   expect(a.act).toHaveBeenCalledTimes(1);
   expect(isRunning(db)).toBe(false);
 });
