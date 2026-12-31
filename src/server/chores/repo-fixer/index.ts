@@ -39,7 +39,7 @@ interface Target { slug: string; name: string; issue: Issue | null; prompt: stri
 
 export const repoFixer: Chore<RepoGathered> = {
   id: "repo-fixer",
-  title: "Repo Fixer",
+  title: "Code",
 
   async gather(ctx) {
     const { repo } = ctx.config;
