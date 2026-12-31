@@ -51,7 +51,7 @@ describe("planning", () => {
     expect(action).toMatchObject({
       payload: { kind: "calendar.move", eventId: "study", etag: "study-1", start: jan1("16:30"), end: jan1("17:30") },
       target: "Study block, Fri 3 PM", reversible: true, contactsPeople: false, sensitive: false, urgent: false,
-      plain: 'Move "Study block" from Fri 3 PM to Fri 4:30 PM, keeping its length.',
+      plain: 'Move "Study block" from Fri 3 PM to Fri 4:30 PM.',
       evidence: [{ sourceId: "group" }],
     });
     expect(action.ask).toBeUndefined();

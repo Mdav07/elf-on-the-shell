@@ -44,18 +44,12 @@ Return JSON: {"verdict","evidenceKey","quote","confidence","firstStep","sensitiv
 - sensitive: true if it concerns medical, legal, financial or exam matters.`;
 
 const CLOSE_RHYMES = [
-  "It was finished already, I checked it twice. I tucked it in bed with some sugar and spice.",
-  "This one was done, so I rang the wee bell. Rest now, small to-do. You served very well.",
-  "Signed, sealed and sleighed, with a bow on its head. Off to the land of the finished it sped.",
+  "Done long ago! Off it goes in the snow.",
+  "Already done, so I rang the bell. Rest, little to-do. You served us well.",
+  "Signed, sealed and sleighed. No more to be weighed.",
 ];
-const ASK_RHYMES = [
-  "I found a small clue in the new-fallen snow. Is this one all done? Only you'd really know.",
-  "My candle is dim and the clue is quite small. Is this to-do finished, or not done at all?",
-];
-const SHRINK_RHYMES = [
-  "This chore was a mountain, all snowy and steep. I left you one snowball. The rest will keep.",
-  "Too big for one stocking, so here's what I did: I snipped off a small bit and saved what I hid.",
-];
+const ASK_RHYMES = ["A clue in the snow. Is it done? You'd know.", "The clue is quite small. Is it done, after all?"];
+const SHRINK_RHYMES = ["A mountain, so steep! One snowball's to keep.", "Too big for one night, so I took a small bite."];
 
 const pick = (lines: string[], seed: string) =>
   lines[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % lines.length] ?? "";
@@ -156,7 +150,7 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
     ...base,
     idempotencyKey: `${ctx.nightId}:coroner:${task.id}:shrink`,
     payload: { kind: "task.shrink", taskId: task.id, title: step, notes: shrunkNotes(task) },
-    plain: `Rename "${task.title}" to "${step}" and keep the original in its notes.`,
+    plain: `Rename "${task.title}" to "${step}".`,
     rhyme: say(SHRINK_RHYMES),
     reason: "I found no proof that it's done, and it's a lot to start in one go.",
     evidence: [{ type: "task", sourceId: task.id, url: task.url, summary: task.title, observedAt }],
@@ -178,13 +172,13 @@ function withoutModel(investigations: Investigation[], left: SkippedItem[], ctx:
       rhyme: sensitive ? "" : pick(ASK_RHYMES, `${ctx.nightId}${task.id}`),
       reason: `You sent the email "${match.title}" on ${when}, and its words match this to-do.`,
       evidence: [toEvidence(match, `${match.title}, sent ${when}`, ctx.now().toISOString())],
-      ask: { code: "partial-evidence", detail: "I could only compare words tonight, so please check." },
+      ask: { code: "partial-evidence", detail: "I only matched the words." },
     }];
   });
   const others = investigations.length - actions.length;
   const skipped = others === 0 ? left : [...left, {
     target: actions.length ? "Your other to-dos" : "Your to-dos",
-    reason: "I couldn't read closely tonight, so I left them alone.",
+    reason: "I couldn't read closely tonight.",
   }];
   return { actions, skipped };
 }

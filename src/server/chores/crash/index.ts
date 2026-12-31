@@ -10,16 +10,12 @@ import { clock, dayOf, iso, minutes, type Day } from "./time.ts";
 export interface CrashGathered { day: Day; events: CalendarEvent[] }
 
 const RHYMES = [
-  "Crash, bang, jingle! Two plans in one spot. I found one of them a snug little slot.",
-  "I ran through your day and went bonk on the way, so I scooted one block and now all is okay.",
-  "Two plans, one chimney, and both of them stuck! I wiggled one loose with some peppermint luck.",
-  "I slid down your schedule and landed kersplat. One small jolly nudge took care of that.",
+  "Crash, bang, jingle! Now each plan is single.",
+  "Bonk on the way! I scooted your day.",
+  "Two plans got stuck. I wiggled for luck.",
+  "I landed kersplat. One nudge fixed that.",
 ];
-const ASK_RHYMES = [
-  "Bonk went my hat on two plans in one spot! Shall I slide this one over, or shall I not?",
-  "Two sleighs on one rooftop, and both rather heady! Shall I move one along? I won't unless you're ready.",
-  "I bumped into this one on my midnight ride. May I scoot it along? I'll let you decide.",
-];
+const ASK_RHYMES = ["Two plans in one spot! Shall I move it, or not?", "Two sleighs, one roof. Shall I nudge with a hoof?", "I bumped on my ride. Shall I scoot this aside?"];
 
 /** Same event, same rhyme, so reruns read the same. */
 const pick = (lines: string[], id: string) => lines[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % lines.length] ?? "";
@@ -44,7 +40,7 @@ function toAction(move: Move, ctx: ChoreContext): ProposedAction {
     chore: "crash",
     payload: { kind: "calendar.move", eventId: event.id, etag: event.etag, start: iso(to.start), end: iso(to.end) },
     target: `${name(event)}, ${at(block.start)}`,
-    plain: `Move ${quoted(event)} from ${at(block.start)} to ${at(to.start)}, keeping its length.${shared ? " Other guests would see the new time." : ""}`,
+    plain: `Move ${quoted(event)} from ${at(block.start)} to ${at(to.start)}.${shared ? " Guests will see." : ""}`,
     rhyme: quiet ? "" : pick(shared ? ASK_RHYMES : RHYMES, event.id),
     reason: [
       overlapping ? `It overlaps ${names}.` : `There is no time to travel between it and ${names}.`,

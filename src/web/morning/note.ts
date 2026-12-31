@@ -61,9 +61,21 @@ export function questionRhyme(r: ReportedAction): string {
   return r.status === "asked" && !r.action.sensitive ? r.action.rhyme.trim() : "";
 }
 
+/** Jokes sit only on work that is really done, and never on anything sensitive. */
+export function doneRhyme(r: ReportedAction): string {
+  return r.status === "done" && !r.action.sensitive ? r.action.rhyme.trim() : "";
+}
+
 /** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
 export function friendlyCells(text: string): string {
   return text.replace(/(?:'[^']+'|[\p{L}\p{N}_]+)!\$?[A-Z]{1,3}\$?(\d+)\b/gu, "row $1");
+}
+const PAST: Record<string, string> = {
+  Accept: "Accepted", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Write: "Wrote", Email: "Emailed", Open: "Opened",
+};
+/** The same sentence once it has happened: "Move ..." becomes "Moved ...". */
+export function pastLine(action: ReportedAction["action"]): string {
+  return plainLine(action).replace(/^\w+/, (verb) => PAST[verb] ?? verb).replace("Guests will see.", "Guests can see.");
 }
 /** What happens, in one plain sentence. */
 export function plainLine({ payload, plain }: ReportedAction["action"]): string {
@@ -107,6 +119,7 @@ export function undoNote(r: ReportedAction): string {
       ? "Someone was already told about this. Undo can't unsend that message."
       : "Someone was told about this, and sent messages can't be undone.";
   }
+  if (r.action.payload.kind === "calendar.admit") return "The organizer can see your answer.";
   return r.canUndo ? "" : "This one can't be undone.";
 }
 
@@ -114,6 +127,7 @@ export function undoNote(r: ReportedAction): string {
 export function approvalNote(r: ReportedAction): string {
   if (/can't be undone|undo can't/i.test(r.action.plain)) return "";
   if (sendsMessage(r)) return "A yes tells someone else and can't be unsent.";
+  if (r.action.payload.kind === "calendar.admit") return "The organizer will see your yes.";
   return r.action.reversible ? "" : "A yes can't be undone.";
 }
 
@@ -128,10 +142,7 @@ function rowLabel(range: string): string {
 export function payloadDetails(p: ActionPayload): Detail[] {
   switch (p.kind) {
     case "message.freeform": return [{ label: "To", text: p.to }, { label: "Message", text: p.text }];
-    case "message.template": {
-      const filled = Object.values(p.params).filter((v) => v.trim()).join(", ");
-      return [{ label: "To", text: p.to }, ...(filled ? [{ label: "My usual swap request, filled in with", text: filled }] : [])];
-    }
+    case "message.template": return [{ label: "To", text: p.to }, { label: "Message", text: nudgeText(p.params) }];
     case "sheet.suggest": return p.cells.map((c) => ({ label: rowLabel(c.range), text: c.value }));
     case "task.shrink": return [{ label: "New to-do", text: p.title }, { label: "Notes", text: p.notes }].filter((d) => d.text.trim());
     case "repo.open-pr": return [{ label: "Pull request", text: p.title }, { label: "Files", text: p.files.map((f) => f.path).join(", ") }].filter((d) => d.text);
