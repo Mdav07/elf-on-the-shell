@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { Arrow } from "./Art";
 
 /** State for one small "More" toggle and the panel it opens. */
 export function useMore() {
@@ -12,7 +13,7 @@ interface MoreButtonProps { open: boolean; controls: string; onToggle: () => voi
 export function MoreButton({ open, controls, onToggle, about }: MoreButtonProps) {
   return (
     <button type="button" className="m-more" aria-expanded={open} aria-controls={controls} onClick={onToggle}>
-      <span aria-hidden="true">{open ? "×" : "⋯"}</span><span className="m-hidden">{open ? "Less" : "More"} about {about}</span>
+      {open ? <Arrow kind="up" /> : <span aria-hidden="true">⋯</span>}<span className="m-hidden">{open ? "Less" : "More"} about {about}</span>
     </button>
   );
 }

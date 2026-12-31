@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nightReport } from "../../../fixtures/night-report";
 import type { ActionStatus, NightReport, ReportedAction, Verdict } from "../../shared/types";
 import {
-  answerOutcome, approvalNote, askedActions, doneRhyme, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
+  answerOutcome, approvalNote, askedActions, doneRhyme, freshEvidence, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
   payloadDetails, plainLine, questionRhyme, safeLink, signature, statusText, undoNote, whyAsking,
 } from "./note";
 
@@ -79,7 +79,7 @@ describe("plain words", () => {
     expect(undoNote(item("done"))).toBe("");
     expect(undoNote(item("suggested"))).toBe("");
     expect(approvalNote(item("asked", { reversible: false }))).toBe("A yes can't be undone.");
-    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("be unsent");
+    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("undo can't untell");
     expect(approvalNote(item("asked"))).toBe("");
     expect(approvalNote(item("asked", { contactsPeople: true, plain: "Email Ivy. A sent email can't be undone." }))).toBe("");
   });
@@ -138,4 +138,12 @@ it("recognizes conflicts", () => {
   expect(isConflict(Object.assign(new Error("x"), { status: 409 }))).toBe(true);
   expect(isConflict(Object.assign(new Error("x"), { name: "ConflictError" }))).toBe(true);
   for (const other of [new Error("x"), null, "409", { status: 500 }]) expect(isConflict(other)).toBe(false);
+});
+
+it("doesn't repeat the title or a quoted rule as proof", () => {
+  const action = {
+    ...sample.action, target: "Mixer, Sat 6 AM", reason: 'Your rule: "No mornings."',
+    evidence: [{ type: "event", summary: "Mixer, Sat 6 AM, from ivy@example.com" }, { type: "rule", summary: "No mornings." }] as typeof sample.action.evidence,
+  };
+  expect(freshEvidence(action).map((e) => e.summary)).toEqual(["From ivy@example.com"]);
 });

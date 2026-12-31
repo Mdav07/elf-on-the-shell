@@ -76,7 +76,6 @@
 .m-postmark { position: absolute; bottom: -2px; left: -24px; width: 66px; opacity: 0.7; rotate: -10deg; }
 
 .m-sticker { width: 40px; height: 40px; overflow: visible; rotate: -8deg; filter: drop-shadow(0 2px 1px rgb(74 43 42 / 0.3)); }
-.m-shh { font-size: 1.8rem; line-height: 40px; text-align: center; filter: none; }
 .m-sticker__edge * { fill: var(--c-white); stroke: var(--c-white); stroke-width: 15px; stroke-dasharray: none; }
 
 /* Each item is one line on a hand-ticked list */
@@ -103,6 +102,8 @@
   font: 700 1.6rem/1 var(--font-display);
   cursor: pointer;
 }
+.m-arrow { display: block; width: 26px; height: 26px; margin: auto; }
+.m-undo .m-arrow { display: none; }
 .m-undo { min-height: 40px; padding: 0.25em 1em; font-size: 1rem; }
 .m-final { color: var(--c-ink-soft); font-size: 1rem; }
 .m-panel { display: grid; justify-items: start; gap: 0.35rem; margin-bottom: 0.5rem; font-size: 1rem; }
@@ -161,12 +162,22 @@
   .m-line .m-rhyme + .m-plain { font-size: 0.9rem; }
   .m-entry { grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 0.5rem; }
   .m-sticker { width: 34px; height: 34px; }
-  /* Undo waits behind the dots, so the rhymes get the room */
-  .m-tools { display: contents; }
-  .m-tools .m-undo, .m-tools .m-final { grid-column: 2; justify-self: start; }
-  .m-entry:not([data-open="true"]) :is(.m-undo, .m-final) { display: none; }
+  /* Undo is a round arrow under the dots, so the rhymes keep their room */
+  .m-tools { flex-direction: column; gap: 0; }
+  .m-tools .m-more { height: 36px; }
+  .m-tools .m-undo { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+  .m-undo .m-arrow { display: block; }
+  .m-undo__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The opened row says it in words */
+  .m-final { display: none; }
 }
 /* When the words don't all fit, they get the elf's space */
 @media (max-width: 719px) { .m-cards[data-tight] .m-cards__elf { display: none; } }
+/* Big screens: the card sits near the middle, and the tabs stay put when switching */
+@media (min-width: 720px) and (min-height: 700px) {
+  .m-screen { padding-top: 14dvh; }
+  .m-cards__elf { width: 220px; }
+  .m-cards { align-items: center; }
+}
 /* Short screens, such as a phone on its side: the words matter more than the elf */
 @media (max-height: 480px) { .m-cards__elf { display: none; } }
