@@ -44,7 +44,7 @@ export function AdoptPage({ flow, send }: PageProps) {
 export const TRUST_COPY: Record<TrustLevel, { name: string; line: string; may: string }> = {
   watch: { name: "Watch", line: "Only suggests.", may: "Only suggests. Changes nothing." },
   helper: {
-    name: "Helper", line: "Does what can be undone. Asks about the rest.",
+    name: "Helper", line: "Does what can be undone. Else, asks.",
     may: "Does what can be undone. Asks about the rest, like messaging someone. Organizers can see when it accepts an invitation.",
   },
   trusted: {
@@ -76,7 +76,7 @@ export function TrustPage({ flow, send }: PageProps) {
           ))}
         </fieldset>
         <details className="ob-always">
-          <summary>Big or private things? I always ask first.</summary>
+          <summary>Big or private? I always ask.</summary>
           <dl>
             {TRUST_LEVELS.map((level) => (
               <div key={level}><dt>{TRUST_COPY[level].name}</dt><dd>{TRUST_COPY[level].may}</dd></div>
@@ -128,7 +128,7 @@ export function RulesPage({ flow, send, allowFreeText, onRead }: PageProps & { a
             />
           </div>
         )}
-        <p id="ob-unsure" className="ob-small">Rules clash, or none fits? I'll ask.</p>
+        <p id="ob-unsure" className="ob-small" hidden={flow.needsRule}>Not sure? I'll ask.</p>
         <div role="alert">{flow.needsRule && <p className="ob-problem">Pick at least one.</p>}</div>
       </div>
       <Actions>
