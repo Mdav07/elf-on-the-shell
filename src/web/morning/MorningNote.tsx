@@ -101,6 +101,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
       <header className="m-head">
         <div className="m-stamp" aria-hidden="true"><Elf pose={mood === "failed" ? "sorry" : "proud"} size="100%" label="" /><Postmark /></div>
         {mood === "busy" && <><h2 className="m-hidden">Good morning!</h2>{greeting && <p className="m-rhyme m-greeting">{greeting}</p>}</>}
+        {mood === "ideas" && <><h2 className="m-hidden">Good morning!</h2><p className="m-rhyme m-greeting">I peeked and I pondered. My hands never wandered.</p><p>I changed nothing.</p></>}
         {mood === "quiet" && <><h2>A quiet night</h2><p>I changed nothing.</p></>}
         {mood === "failed" && <><h2>Last night didn't work</h2><p>I'm sorry. Nothing got done.</p></>}
       </header>

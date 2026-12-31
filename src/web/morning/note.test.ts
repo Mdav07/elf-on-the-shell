@@ -43,6 +43,8 @@ describe("mood", () => {
     expect(nightMood(night([part]))).toBe("quiet");
     expect(nightMood(night([part, { ...part, status: "failed" }]))).toBe("failed");
     expect(nightMood(night([{ ...part, actions: [item("failed")] }]))).toBe("failed");
+    expect(nightMood(night([{ ...part, actions: [item("suggested"), item("asked"), item("denied")] }]))).toBe("ideas");
+    expect(nightMood(night([{ ...part, actions: [item("suggested"), item("done")] }]))).toBe("busy");
   });
 });
 

@@ -50,10 +50,12 @@ export function findAction(report: NightReport, id: string): ReportedAction | un
   return allActions(report).find((a) => a.id === id);
 }
 
-/** "quiet" and "failed" nights must not open with a boast about finished chores. */
-export type Mood = "busy" | "quiet" | "failed";
+/** Only a "busy" night, when something really changed, may open with a boast about finished chores. */
+export type Mood = "busy" | "ideas" | "quiet" | "failed";
 export function nightMood(report: NightReport): Mood {
-  if (allActions(report).some((a) => a.status !== "failed")) return "busy";
+  const actions = allActions(report);
+  if (actions.some((a) => a.status === "done" || a.status === "undone")) return "busy";
+  if (actions.some((a) => a.status !== "failed")) return "ideas";
   return report.chores.some((c) => c.status === "failed" || c.actions.length > 0) ? "failed" : "quiet";
 }
 
