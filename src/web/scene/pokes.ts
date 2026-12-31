@@ -1,4 +1,5 @@
-import type { HidingSpot, NightReport, PrankId } from "../../shared/types.ts";
+import type { NightReport, PrankId } from "../../shared/types.ts";
+import type { Spot } from "./places.ts";
 
 /** Things in the room that do something when you click them. It is all the elf's own house, so nothing real changes. */
 export const POKES = {
@@ -16,13 +17,29 @@ export const POKES = {
   planner: { name: "The planner", says: "My planner! It's bare. I've no plans to share." },
   globe: { name: "The snow globe", says: "Shake, shake, it snows! Right up his nose." },
   window: { name: "The window", says: "A snowball! Duck! You're all out of luck." },
+  // The Shell
+  terminal: { name: "The terminal", says: "I typed a command. Now there's cookies on hand." },
+  rack: { name: "The server rack", says: "My servers run hot, so I bake on the lot." },
+  redBauble: { name: "The red bauble", says: "You picked the red! It snows canes now instead." },
+  greenBauble: { name: "The green bauble", says: "Whoa! Time stood still. The snow stopped at will." },
+  cane: { name: "The candy cane", says: "There is no cane. It bends with my brain." },
+  rabbit: { name: "The top hat", says: "Follow the bunny! His antlers look funny." },
+  agent: { name: "The gingerbread agent", says: "Agent Crumb, shades on tight. Guards cookies all night." },
+  // Santa's workshop
+  machine: { name: "The toy machine", says: "Clunk, whir, and quack! It's a duck. Put it back." },
+  train: { name: "The toy train", says: "Choo choo, off it goes! Mind your fingers and toes." },
+  robot: { name: "The robot", says: "Beep boop, big hug! He runs on one mug." },
+  paint: { name: "The paint pots", says: "Oops, what a splat! I was painting the cat." },
+  list: { name: "The nice list", says: "You're nice, it is true. And me? Under review." },
+  sack: { name: "The toy sack", says: "A ball and a bear! Put them back, if you dare." },
 } as const;
 export type Poke = keyof typeof POKES;
 
 /** Poking right beside a hidden elf gets a nervous fib instead: a hint, but the elf doesn't budge. */
-const NEAR: Partial<Record<Poke, HidingSpot>> = {
+const NEAR: Partial<Record<Poke, Spot>> = {
   jar: "cookie-jar", giftSmall: "gift-pile", giftBig: "gift-pile", giftTiny: "gift-pile", tree: "christmas-tree",
   lamp: "lamp", fire: "fireplace", stockingRed: "stocking", globe: "bookshelf", planner: "bookshelf", window: "window",
+  terminal: "terminal", rack: "server-rack", machine: "toy-machine", sack: "toy-sack",
 };
 const PRANKED: Partial<Record<Poke, readonly [PrankId, string]>> = {
   fridge: ["snowman-in-fridge", "He's shy, so he hides. It's cozy insides!"],
@@ -51,7 +68,7 @@ const NEWS_LINES: Record<FridgeNews["kind"], readonly [one: string, many: string
   letter: ["One letter I sent. To a guest it went.", "Some letters I sent. To your guests they went."],
 };
 
-export function pokeLine(poke: Poke, hiding: HidingSpot | null, prank: PrankId | null, news: FridgeNews | null = null, plans = 0): string {
+export function pokeLine(poke: Poke, hiding: Spot | null, prank: PrankId | null, news: FridgeNews | null = null, plans = 0): string {
   if (hiding && NEAR[poke] === hiding) return "Nobody's here! (Did you see an ear?)";
   const pranked = PRANKED[poke];
   if (pranked && pranked[0] === prank) return pranked[1];

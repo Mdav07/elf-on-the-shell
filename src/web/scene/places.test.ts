@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { houseStates } from "../../../fixtures/night-report.ts";
 import type { HouseState } from "../../shared/types.ts";
 import { CHORE_IDS, HIDING_SPOTS } from "../../shared/types.ts";
-import { BUSY_WITH, firstPlace, nextPlace, openQuestions, sceneKey, type Place } from "./places.ts";
+import { BUSY_WITH, firstPlace, nextPlace, openQuestions, sceneKey, type Place, roomOf, SIDE_SPOTS } from "./places.ts";
 
 const { empty, morning, running } = houseStates;
 const failed: HouseState = { ...morning, status: "failed" };
@@ -35,7 +35,7 @@ test("it uses every hiding spot, and only holds up a card when there is a questi
     return seen;
   };
   const poses = (places: Place[]) => new Set(places.flatMap((p) => (p.kind === "floor" ? [p.pose] : [])));
-  expect(new Set(visit(morning).flatMap((p) => (p.kind === "hidden" ? [p.spot] : []))).size).toBe(HIDING_SPOTS.length);
+  expect(new Set(visit(morning).flatMap((p) => (p.kind === "hidden" ? [p.spot] : []))).size).toBe(HIDING_SPOTS.length + Object.keys(SIDE_SPOTS).length);
   expect(openQuestions(morning)).toBe(1);
   expect(poses(visit(morning))).toContain("holding-card");
   expect(poses(visit(empty))).not.toContain("holding-card");
@@ -53,4 +53,20 @@ test("the scene resets for a new night, not for progress within one", () => {
 
 test("internal chore names never show", () => {
   for (const id of CHORE_IDS) expect(BUSY_WITH[id]).not.toMatch(/\b(invites|todos|signups)\b/i);
+});
+
+test("only the side spots are outside the living room", () => {
+  expect(roomOf({ kind: "hidden", spot: "lamp" })).toBe("home");
+  expect(roomOf({ kind: "floor", spot: "left", pose: "caught" })).toBe("home");
+  expect(roomOf({ kind: "hidden", spot: "terminal" })).toBe("shell");
+  expect(roomOf({ kind: "hidden", spot: "toy-sack" })).toBe("workshop");
+});
+
+test("the elf stays in the living room until it is roaming", () => {
+  const random = seeded(7);
+  let place = firstPlace(morning);
+  for (let i = 0; i < 300; i++) {
+    place = nextPlace(place, morning, random, false);
+    expect(roomOf(place)).toBe("home");
+  }
 });

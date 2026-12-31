@@ -3,12 +3,21 @@ import type { HouseState } from "../../shared/types.ts";
 import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { daylightAt, useMinutes } from "./daylight.ts";
-import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
+import { BUSY_WITH, openQuestions, ROOM_NAMES, roomOf, sceneKey, SPOT_NAMES, type Place, type RoomId } from "./places.ts";
 import { fridgeNews, plansDone, pokeLine, type Poke } from "./pokes.ts";
 import { FLOOR_X, FloorElf, NightShade, PokesContext, Room, ROOM, RoomShade } from "./Room.tsx";
+import { RoomSwitch } from "./rooms/RoomSwitch.tsx";
+import { ShellRoom } from "./rooms/ShellRoom.tsx";
+import { Workshop } from "./rooms/Workshop.tsx";
 import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
 import "./scene.css";
+
+const WELCOME: Record<RoomId, string | null> = {
+  home: null,
+  shell: "Welcome inside! In the code, I can hide.",
+  workshop: "Santa's own shop! The toys never stop.",
+};
 
 export interface LivingRoomProps {
   house: HouseState;
@@ -70,7 +79,28 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const [open, setOpen] = useState<ReadonlySet<Poke>>(new Set());
   const [quip, setQuip] = useState<string | null>(null);
   const scene = sceneKey(shown);
-  useEffect(() => { setOpen(new Set()); setQuip(null); }, [scene]);
+  // Nights start and end in the living room.
+  const [room, setRoom] = useState<RoomId>("home");
+  useEffect(() => { setOpen(new Set()); setQuip(null); setRoom("home"); }, [scene]);
+  const elfRoom = roomOf(place);
+  const go = (to: RoomId) => {
+    if (to === room) return;
+    setRoom(to);
+    setFound(false);
+    // The welcome would cover an elf on top of the terminal.
+    setQuip(to === elfRoom && place.spot === "terminal" ? null : WELCOME[to]);
+  };
+  // The other rooms open on the elf, if it is there, or on their middle. Coming home shows the elf again, unless it is hiding.
+  useLayoutEffect(() => {
+    const el = pan.current;
+    if (!el) return;
+    if (room === "home") aim();
+    else {
+      const elf = el.querySelector(".room__elf")?.getBoundingClientRect();
+      const middle = (el.scrollWidth - el.clientWidth) / 2;
+      el.scrollLeft = elf ? el.scrollLeft + elf.left + elf.width / 2 - el.getBoundingClientRect().left - el.clientWidth / 2 : middle;
+    }
+  }, [room]);
   useEffect(() => {
     if (!quip) return;
     const hush = setTimeout(() => setQuip(null), 5000);
@@ -89,21 +119,24 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const wrapElf = (elf: ReactNode) => <ElfButton place={place} onFind={() => { setFound(true); setQuip(null); }}>{elf}</ElfButton>;
 
   return (
-    <section className="room" aria-label="The elf's living room">
+    <section className="room" aria-label={ROOM_NAMES[room]}>
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <PokesContext.Provider value={{ open, poke }}>
-            <Room light={light} minutes={minutes} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />
+            {room === "home" && <Room light={light} minutes={minutes} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
+            {room === "shell" && <ShellRoom hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
+            {room === "workshop" && <Workshop hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
           </PokesContext.Provider>
-          {night ? <NightShade /> : <RoomShade light={light} lamp={open.has("lamp")} tree={open.has("tree")} fire={hiding !== "fireplace" && !open.has("fire")} />}
-          {place.kind === "floor" && <g className="room__floor">
+          {room === "home" && (night ? <NightShade /> : <RoomShade light={light} lamp={open.has("lamp")} tree={open.has("tree")} fire={hiding !== "fireplace" && !open.has("fire")} />)}
+          {room === "home" && place.kind === "floor" && <g className="room__floor">
             {wrapElf(<FloorElf spot={place.spot} pose={place.pose} sheepish={found} />)}
             {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
           </g>}
         </svg>
       </div>
       {lightsOut && <div className="room__dark" />}
-      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} unread={unread} quip={quip} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
+      {!night && !lightsOut && <RoomSwitch room={room} elfIn={elfRoom} onGo={go} />}
+      <Things here={elfRoom === room} house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} unread={unread} quip={quip} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
     </section>
   );
 }
@@ -156,11 +189,13 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
   if (!house.report) return "Nothing has been done yet. Start a night and the elf gets to work.";
   if (house.isReplay) return "This is a replay of an earlier night. Today's live nights are used up.";
   if (unread) return "The night is over. The elf's letter is ready to read.";
-  return "The elf is hiding somewhere in this room. It moves when you switch to another tab.";
+  return "The elf is hiding in one of the rooms. It moves when you switch to another tab.";
 }
 
 interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread" | "wokeUp"> {
   pending: boolean;
+  /** The elf is in the room on screen. */
+  here: boolean;
   place: Place;
   found: boolean;
   startedHere: boolean;
@@ -170,18 +205,18 @@ interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread" | "
 }
 
 /** Things you can pick up in the room. Each has a full name for screen readers and as few printed words as possible. */
-function Things({ house, pending, place, found, startedHere, unread, quip, error, onMakeNight, onOpenNote }: ThingsProps) {
+function Things({ house, here, pending, place, found, startedHere, unread, quip, error, onMakeNight, onOpenNote }: ThingsProps) {
   const running = house.status === "running" || pending;
   const wait = useSecondsUntil(house.demo.nextRunAt);
   const questions = openQuestions(house);
   const spent = house.demo.runsLeftToday <= 0;
-  const line = error ?? quip ?? (pending ? null : speech(house, place, found, unread));
+  const line = error ?? quip ?? (pending || !here ? null : speech(house, place, found, unread));
   const resting = spent ? "Tomorrow" : wait > 0 ? formatWait(wait) : null;
   const moonName = running ? "It's night" : spent ? "No more live nights today" : wait > 0 ? `Make it night. Ready again in ${formatWait(wait)}` : "Make it night";
   return (
     <>
       <p className="sr-only" role="status">{quip ?? status(house, found, place, startedHere, unread)}</p>
-      {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>
+      {line && <Bubble className={found && place.spot === "terminal" ? "room__says room__says--low" : "room__says"} tail="right" role={error ? "alert" : undefined}>
           {/* Tucked away, its face is tiny, so show the guilt up close. */}
           {found && place.kind === "hidden" && !quip && !error && !running && <span className="room__face"><Elf pose="sorry" sheepish label="" size={150} /></span>}
           {line}

@@ -2,24 +2,24 @@ import { createContext, useContext, type KeyboardEvent, type ReactNode } from "r
 import type { HidingSpot, PrankId } from "../../shared/types.ts";
 import { Elf, ELF_FLOOR_Y, ELF_LEDGE_Y } from "../elf/index.ts";
 import { palette as c } from "../theme/index.ts";
-import type { FloorSpot } from "./places.ts";
+import type { FloorSpot, Spot } from "./places.ts";
 import { OUTSIDE, type Daylight } from "./daylight.ts";
 import { POKES, type FridgeNews, type Poke } from "./pokes.ts";
 
 export const ROOM = { width: 1200, height: 720 } as const;
 const FLOOR = 566;
 const LINE = 5;
-const line = { stroke: c.ink, strokeWidth: LINE };
-const thin = { stroke: c.ink, strokeWidth: 3.5 };
+export const line = { stroke: c.ink, strokeWidth: LINE };
+export const thin = { stroke: c.ink, strokeWidth: 3.5 };
 const PINE = "#54865a";
 const PINE_DARK = "#416d4b";
 
 export interface Pokes { open: ReadonlySet<Poke>; poke: (poke: Poke) => void }
 export const PokesContext = createContext<Pokes>({ open: new Set(), poke: () => {} });
-const useOpen = (poke: Poke) => useContext(PokesContext).open.has(poke);
+export const useOpen = (poke: Poke) => useContext(PokesContext).open.has(poke);
 
 /** Something in the room that reacts to a click. Never wrap the elf in one: it is a button itself. */
-function Pokable({ id, children }: { id: Poke; children: ReactNode }) {
+export function Pokable({ id, children }: { id: Poke; children: ReactNode }) {
   const { open, poke } = useContext(PokesContext);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -34,7 +34,7 @@ function Pokable({ id, children }: { id: Poke; children: ReactNode }) {
 }
 
 /** A hiding elf whose mittens rest on the point (x, y). */
-function Peek({ x, y, width, upsideDown = false, sheepish }: { x: number; y: number; width: number; upsideDown?: boolean; sheepish: boolean }) {
+export function Peek({ x, y, width, upsideDown = false, sheepish }: { x: number; y: number; width: number; upsideDown?: boolean; sheepish: boolean }) {
   const s = width / 240;
   return (
     <g transform={upsideDown ? `rotate(180 ${x} ${y})` : undefined}>
@@ -61,12 +61,14 @@ export interface RoomProps {
   news: FridgeNews | null;
   /** How many plans it changed last night. */
   plans: number;
-  hiding: HidingSpot | null;
+  hiding: Spot | null;
   /** The elf has just been found. */
   sheepish: boolean;
   /** Wraps the hidden elf so it can be clicked. */
   wrapElf: (elf: ReactNode) => ReactNode;
 }
+
+export type SideRoomProps = Pick<RoomProps, "hiding" | "sheepish" | "wrapElf">;
 
 export function Room({ light, minutes, prank, news, plans, hiding, sheepish, wrapElf }: RoomProps) {
   const at = (spot: HidingSpot, elf: ReactNode) => (hiding === spot ? wrapElf(elf) : null);
@@ -177,7 +179,7 @@ const TANGLE = wander([
   [790, 24], [900, 46], [1020, 50], [1140, 44], [1280, 10],
 ]);
 
-function StringLights({ tangled }: { tangled: boolean }) {
+export function StringLights({ tangled }: { tangled: boolean }) {
   const swag = "M-10 20 Q190 72 400 24 Q600 74 800 24 Q1010 72 1210 20";
   const bulbs = tangled
     ? TANGLE.mids.slice(1, -1)

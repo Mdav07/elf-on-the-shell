@@ -5,12 +5,25 @@ import type { ElfPose } from "../elf/index.ts";
 export const FLOOR_SPOTS = ["left", "middle", "right"] as const;
 export type FloorSpot = (typeof FLOOR_SPOTS)[number];
 
+export const ROOMS = ["home", "shell", "workshop"] as const;
+export type RoomId = (typeof ROOMS)[number];
+export const ROOM_NAMES: Record<RoomId, string> = { home: "The elf's living room", shell: "The Shell", workshop: "Santa's workshop" };
+
+/** Hiding spots outside the living room. A night always ends in the living room, so the server never needs these. */
+export const SIDE_SPOTS = { "server-rack": "shell", terminal: "shell", "toy-machine": "workshop", "toy-sack": "workshop" } as const;
+export type Spot = HidingSpot | keyof typeof SIDE_SPOTS;
+const ALL_SPOTS: readonly Spot[] = [...HIDING_SPOTS, ...(Object.keys(SIDE_SPOTS) as (keyof typeof SIDE_SPOTS)[])];
+
+/** Which room the elf is in. */
+export const roomOf = (place: Place): RoomId =>
+  place.kind === "hidden" && place.spot in SIDE_SPOTS ? SIDE_SPOTS[place.spot as keyof typeof SIDE_SPOTS] : "home";
+
 /** Where the elf is: tucked into a hiding spot, or out in the open on the floor. */
 export type Place =
-  | { kind: "hidden"; spot: HidingSpot }
+  | { kind: "hidden"; spot: Spot }
   | { kind: "floor"; spot: FloorSpot; pose: ElfPose };
 
-export const SPOT_NAMES: Record<HidingSpot, string> = {
+export const SPOT_NAMES: Record<Spot, string> = {
   bookshelf: "behind the books",
   fireplace: "upside down in the chimney",
   "christmas-tree": "in the Christmas tree",
@@ -19,6 +32,10 @@ export const SPOT_NAMES: Record<HidingSpot, string> = {
   "cookie-jar": "in the cookie jar",
   window: "outside the window",
   "gift-pile": "behind the presents",
+  "server-rack": "behind the server rack",
+  terminal: "on top of the shell",
+  "toy-machine": "in the toy machine",
+  "toy-sack": "in the toy sack",
 };
 
 /** What the elf is busy with right now. Never the internal chore name. */
@@ -49,8 +66,8 @@ export function firstPlace(house: HouseState): Place {
 const pick = <T,>(items: readonly T[], random: () => number): T =>
   items[Math.min(items.length - 1, Math.floor(random() * items.length))]!;
 
-/** Where the elf goes while nobody is looking. Always somewhere other than `now`. */
-export function nextPlace(now: Place, house: HouseState, random: () => number = Math.random): Place {
+/** Where the elf goes while nobody is looking. Always somewhere other than `now`. It leaves the living room only when `roaming`. */
+export function nextPlace(now: Place, house: HouseState, random: () => number = Math.random, roaming = true): Place {
   const floor = FLOOR_SPOTS.filter((s) => now.kind !== "floor" || s !== now.spot);
   if (house.status === "running") return { kind: "floor", spot: pick(floor, random), pose: "working" };
   if (house.status === "failed") return { kind: "floor", spot: pick(floor, random), pose: "sorry" };
@@ -62,5 +79,5 @@ export function nextPlace(now: Place, house: HouseState, random: () => number = 
     if (openQuestions(house) > 0) poses.push("holding-card", "holding-card");
     return { kind: "floor", spot: pick(floor, random), pose: pick(poses, random) };
   }
-  return { kind: "hidden", spot: pick(HIDING_SPOTS.filter((s) => now.kind !== "hidden" || s !== now.spot), random) };
+  return { kind: "hidden", spot: pick((roaming ? ALL_SPOTS : HIDING_SPOTS).filter((s) => now.kind !== "hidden" || s !== now.spot), random) };
 }
