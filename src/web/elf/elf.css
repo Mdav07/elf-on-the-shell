@@ -1,0 +1,42 @@
+.elf {
+  display: block;
+  max-width: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .elf--animated .elf__upper {
+    transform-origin: 120px 236px;
+    animation: elf-breathe 3.2s ease-in-out infinite;
+  }
+  .elf--animated .elf__hat {
+    transform-origin: 120px 88px;
+    animation: elf-hat 3.2s ease-in-out infinite;
+  }
+  .elf--animated .elf__eyes {
+    transform-origin: 120px 130px;
+    animation: elf-blink 4.6s linear infinite;
+  }
+  .elf--animated .elf__sparkles path {
+    animation: elf-twinkle 1.8s ease-in-out infinite;
+  }
+  .elf--animated .elf__sparkles path:nth-child(2) {
+    animation-delay: -0.6s;
+  }
+  .elf--animated .elf__sparkles path:nth-child(3) {
+    animation-delay: -1.2s;
+  }
+}
+
+@keyframes elf-breathe {
+  50% { transform: scale(1.012, 0.985); }
+}
+@keyframes elf-hat {
+  50% { transform: rotate(1.6deg); }
+}
+@keyframes elf-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  97% { transform: scaleY(0.08); }
+}
+@keyframes elf-twinkle {
+  50% { opacity: 0.35; }
+}
