@@ -40,10 +40,10 @@ Opus 5.6 costs $4 per million input tokens and $20 per million output tokens. So
 
 | | One night | 20 nights |
 |---|---|---|
-| Rough guess for a normal night on Opus 5.6 | $0.15 | $3 |
+| One measured sample night on Opus 5.6 | about $0.05 | about $1 |
 | Rough upper limit if every call retries at full length | $7 | $140 |
 
-These are estimates, not measurements. Check the real cost of one night in the Claude Console, then set the cap from it. `CLAUDE_MODEL=claude-sonnet-5-6` halves the price, but test its answers first.
+The measured night is one run, described in the [model check](model.md). It went through the Claude Code command line, not the live connector, and the code fix can cost more on a larger repo. The upper limit is an estimate. Check the first live night in the Claude Console, then set the cap from it. `CLAUDE_MODEL=claude-sonnet-5-6` halves the price, and the model check found its answers slightly more cautious.
 
 ## Before going public
 
