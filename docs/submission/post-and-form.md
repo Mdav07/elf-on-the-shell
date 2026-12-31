@@ -35,11 +35,11 @@ For Bluesky, LinkedIn or Reddit, check how Fly.io is tagged there, and add:
 
 > It asks before anything big, and most of what it does can be undone. The demo uses made-up data, so poke everything. Especially the presents.
 
-Attach the short demo video, or three screenshots: the night scene, the elf hiding, and a question card.
+Attach the demo video, narrated if there is a recording (the `demo-recorder` branch has the page that makes one), or three screenshots: the night scene, the elf hiding, and a question card.
 
 ## Before sending
 
-- [ ] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
+- [x] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
 - [ ] The demo URL opens in a private window on a phone, and a night runs
 - [ ] At least one Sprites connector has made a real call, and only working ones are named
 - [ ] The post includes the demo and tags Fly.io
