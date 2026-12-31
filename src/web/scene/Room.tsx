@@ -3,7 +3,7 @@ import type { HidingSpot, PrankId } from "../../shared/types.ts";
 import { Elf, ELF_FLOOR_Y, ELF_LEDGE_Y } from "../elf/index.ts";
 import { palette as c } from "../theme/index.ts";
 import type { FloorSpot } from "./places.ts";
-import type { Daylight } from "./daylight.ts";
+import { OUTSIDE, type Daylight } from "./daylight.ts";
 import { POKES, type FridgeNews, type Poke } from "./pokes.ts";
 
 export const ROOM = { width: 1200, height: 720 } as const;
@@ -112,14 +112,6 @@ function Walls() {
     </g>
   );
 }
-
-/** Sky, sun and snow outside. */
-const OUTSIDE: Record<Daylight, { sky: string; sun: { y: number; r: number; fill: string } | null; snow: string }> = {
-  dawn: { sky: "#f9c9b4", sun: { y: 206, r: 26, fill: "#ffd978" }, snow: "#fff3ea" },
-  day: { sky: "#bfe3e6", sun: { y: 138, r: 22, fill: c.mustard }, snow: c.white },
-  sunset: { sky: "#ee9a78", sun: { y: 210, r: 28, fill: "#f7c04f" }, snow: "#fbe0d8" },
-  night: { sky: "#3d4a78", sun: null, snow: c.white },
-};
 
 function Window({ light, children }: { light: Daylight; children: ReactNode }) {
   const night = light === "night";
