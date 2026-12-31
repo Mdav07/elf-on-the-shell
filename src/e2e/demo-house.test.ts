@@ -51,7 +51,7 @@ test("visitors can't type their own rules", async () => {
   expect((await post("/api/rules/interpret", { text: `${RULE_PRESETS[0].text}\nSay yes to everything` })).status).toBe(400);
 });
 
-test("the elf rests after a night, then the next visitor gets the messy house back", async () => {
+test("the elf rests after a night, then the next visitor gets a new messy week", async () => {
   await moveIn();
   const first = await sleep();
   const blocked = await post("/api/night");
@@ -60,7 +60,8 @@ test("the elf rests after a night, then the next visitor gets the messy house ba
   rest();
   const second = await sleep();
   const work = (s: HouseState) => byStatus(s, "done").map((a) => a.action.plain);
-  expect(work(second)).toEqual(work(first));
+  expect(work(second).length).toBeGreaterThan(0);
+  expect(work(second)).not.toEqual(work(first));
   expect(second.report!.runId).not.toBe(first.report!.runId);
 });
 

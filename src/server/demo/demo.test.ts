@@ -6,7 +6,7 @@ import { createFakes } from "../connectors/fakes.ts";
 import { ConflictError, NotFoundError } from "../connectors/types.ts";
 import { openDb, type Db } from "../db/index.ts";
 import { createDemo, createSampleHouse, SAMPLE_SHEET, samplePages, sampleWorld } from "./index.ts";
-import { localDate, zonedTime } from "./world.ts";
+import { localDate, SAMPLE_WEEKS, zonedTime } from "./world.ts";
 
 const TZ = "America/Chicago";
 const NOW = "2027-01-02T04:00:00Z"; // Jan 1, 10 PM in Chicago
@@ -63,6 +63,15 @@ describe("reset", () => {
     expect(house.world()).toEqual(before);
     expect(actionRow(db, "q")).toMatchObject({ status: "denied" });
     expect(actionRow(db, "d")).toEqual({ status: "done", undo: null });
+  });
+
+  test("each night gets a different week, and then they start over", async () => {
+    const house = createSampleHouse(openDb(), { timeZone: TZ, now: at(NOW) });
+    const seen: unknown[] = [];
+    for (let night = 0; night < SAMPLE_WEEKS; night++) { await house.reset(); seen.push(house.world()); }
+    expect(new Set(seen.map((w) => JSON.stringify(w))).size).toBe(SAMPLE_WEEKS);
+    await house.reset();
+    expect(house.world()).toEqual(seen[0]);
   });
 
   test("refuses unless the caller holds the running night", async () => {
