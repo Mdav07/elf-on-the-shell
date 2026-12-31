@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_LOOK } from "../shared/elf.ts";
 import type { HouseState } from "../shared/types.ts";
-import { Elf } from "./elf/index.ts";
+import { Elf, ElfLookContext } from "./elf/index.ts";
 import { api } from "./house/api.ts";
 import { useHouse } from "./house/useHouse.ts";
 import { LivingRoom } from "./scene/index.ts";
@@ -53,6 +54,7 @@ export function App() {
   const view: HouseState = nightfall ? { ...house, status: "running" } : house;
 
   return (
+    <ElfLookContext.Provider value={house.settings.elf?.look ?? DEFAULT_LOOK}>
     <div className="page">
       <header className="page__top">
         <div>
@@ -89,6 +91,7 @@ export function App() {
         )}
       </main>
     </div>
+    </ElfLookContext.Provider>
   );
 }
 
