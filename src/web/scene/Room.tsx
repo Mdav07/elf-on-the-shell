@@ -626,7 +626,7 @@ export function LampShade({ tree }: { tree: boolean }) {
 export function NightShade() {
   const pools = LIGHTS.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="url(#room-pool)" />);
   return (
-    <g>
+    <g pointerEvents="none">
       <defs>
         <radialGradient id="room-pool">
           <stop offset="0" stopColor="#000" stopOpacity={0.95} />
