@@ -5,9 +5,9 @@ import { Bubble, palette as c } from "../theme";
 export type Setting = "window" | "chores" | "mailbox" | "door";
 
 /** Pictures are drawn in a 400 x 400 space. The CSS draws the floor from y = 320 across the whole page. */
-const FEET = 348;
+const FEET = 352;
 const GIFT_TOP = 246;
-const ELF_WIDTH = 238;
+const ELF_WIDTH = 280;
 const elfScale = ELF_WIDTH / ELF_VIEWBOX.width;
 
 interface SceneProps { setting: Setting; pose: ElfPose; says: ReactNode; pinned?: number }
@@ -28,7 +28,7 @@ export function Scene({ setting, pose, says, pinned = 0 }: SceneProps) {
           {setting === "mailbox" && <Mailbox />}
           {hiding && <BigGift />}
         </g>
-        <Elf pose={pose} at={{ x: (400 - ELF_WIDTH) / 2, y, width: ELF_WIDTH }} />
+        <Elf pose={pose} at={{ x: (400 - ELF_WIDTH) / 2 - (setting === "mailbox" ? 34 : 0), y, width: ELF_WIDTH }} />
       </svg>
     </div>
   );
@@ -45,7 +45,7 @@ function Rug() {
 
 function Window() {
   return (
-    <g>
+    <g transform="translate(-14 -62)">
       <rect x={18} y={64} width={112} height={138} rx={14} fill={c.plum} />
       <path d="M20 176 C46 158 70 184 128 166 V188 Q128 200 116 200 H32 Q20 200 20 188Z" fill={c.white} strokeWidth={4} />
       <path d="M44 92 h.01 M98 84 h.01 M52 134 h.01 M104 140 h.01 M88 112 h.01" stroke={c.white} strokeWidth={7} />
@@ -68,7 +68,7 @@ function BigGift() {
 
 function ChoreWall() {
   return (
-    <g>
+    <g transform="translate(0 -52)">
       <g transform="rotate(-4 66 130)">
         <rect x={18} y={78} width={92} height={96} rx={9} fill={c.white} />
         <path d="M20 102 V88 Q20 80 28 80 H100 Q108 80 108 88 V102Z" fill={c.berry} />
@@ -107,12 +107,12 @@ const PIN_FILL = [c.blush, c.mustard, c.white];
 function Door({ pinned }: { pinned: number }) {
   return (
     <g>
-      <path d="M94 320 V88 Q94 20 200 20 Q306 20 306 88 V320Z" fill={c.boot} />
-      <path d="M112 320 V94 Q112 38 200 38 Q288 38 288 94 V320Z" fill={c.moss} />
-      <path d="M156 48 V318 M244 48 V318" stroke={c.mossDark} strokeWidth={4} />
+      <path d="M94 320 V68 Q94 0 200 0 Q306 0 306 68 V320Z" fill={c.boot} />
+      <path d="M112 320 V74 Q112 18 200 18 Q288 18 288 74 V320Z" fill={c.moss} />
+      <path d="M156 28 V318 M244 28 V318" stroke={c.mossDark} strokeWidth={4} />
       <circle cx={272} cy={212} r={8} fill={c.mustard} />
       {PIN_TILT.slice(0, pinned).map((tilt, i) => (
-        <g key={i} transform={`translate(${i % 2 === 0 ? 44 : 356} ${92 + Math.floor(i / 2) * 70}) rotate(${tilt})`}>
+        <g key={i} transform={`translate(${i % 2 === 0 ? 40 : 360} ${60 + Math.floor(i / 2) * 70}) rotate(${tilt})`}>
           <path d="M-30 -18 L-20 -26 H20 L30 -18 V24 H-30Z" fill={PIN_FILL[i % 3]} strokeWidth={4} />
           <path d="M-16 0 H16 M-16 12 H8" strokeWidth={3.5} />
           <circle cx={0} cy={-15} r={4} fill={c.berry} strokeWidth={3} />

@@ -35,7 +35,7 @@ export function MeetPage({ send, headingRef }: PageProps) {
 /** Must stay true to src/server/gate. */
 export const TRUST_COPY: Record<TrustLevel, { name: string; may: string }> = {
   watch: { name: "Watch", may: "Only suggests. It changes nothing." },
-  helper: { name: "Helper", may: "Does things that can be undone and that affect only you. Asks about the rest." },
+  helper: { name: "Helper", may: "Does things that can be undone. Asks first about everything else, like messaging someone." },
   trusted: {
     name: "Trusted",
     may: "Does what Helper does, and also sends routine messages without asking: a polite no to invitations your rules turn away, or a set reminder about a signup sheet. Sent messages can't be undone.",
