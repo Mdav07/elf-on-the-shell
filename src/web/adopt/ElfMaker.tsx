@@ -60,12 +60,12 @@ export function ElfMaker({ value, onChange, allowCustomName = false, notice }: E
           <Shelf title="Hair" options={HAIRS} value={look.hair} onPick={(hair) => choose({ hair })} draw={(hair) => <Yarn hair={hair} />} />
           <Shelf title="Extra" options={ACCESSORIES} value={look.accessory} onPick={(accessory) => choose({ accessory })} draw={(accessory) => <Portrait look={{ ...look, accessory }} />} />
         </div>
-      </div>
 
-      <Letter className="adopt__papers">
-        <Names name={name} allowCustomName={allowCustomName} onPick={(next) => change({ ...value, name: next }, "proud")} onDraw={setSaid} />
-        <WaxSeal size={64} />
-      </Letter>
+        <Letter className="adopt__papers">
+          <Names name={name} allowCustomName={allowCustomName} onPick={(next) => change({ ...value, name: next }, "proud")} onDraw={setSaid} />
+          <WaxSeal size={64} />
+        </Letter>
+      </div>
 
       {notice && <p className="adopt__notice">{notice}</p>}
     </div>
