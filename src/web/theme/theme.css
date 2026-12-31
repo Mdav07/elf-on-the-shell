@@ -1,0 +1,146 @@
+/* Storybook theme. Colors mirror palette.ts. */
+@font-face {
+  font-family: "Fredoka";
+  src: url("./fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("./fonts/nunito-latin.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --c-ink: #4a2b2a;
+  --c-ink-soft: #7a5650;
+  --c-paper: #fff6e3;
+  --c-paper-deep: #fbe6c2;
+  --c-white: #fffdf7;
+  --c-moss: #7fa650;
+  --c-moss-dark: #5f8640;
+  --c-moss-light: #a3c56d;
+  --c-mustard: #f6bd4b;
+  --c-mustard-dark: #dd9a30;
+  --c-berry: #d9566b;
+  --c-berry-dark: #b73e58;
+  --c-blush: #f58f86;
+  --c-boot: #9a5f3f;
+  --c-sky: #9ed2d6;
+  --c-plum: #6d4a6b;
+
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body: "Nunito", ui-rounded, system-ui, sans-serif;
+
+  --line: 3px;
+  --round: 22px;
+  --drop: 0 5px 0 var(--c-ink);
+}
+
+body {
+  margin: 0;
+  background: var(--c-paper-deep);
+  color: var(--c-ink);
+  font: 600 1.0625rem/1.5 var(--font-body);
+}
+
+:where(h1, h2, h3) {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 4px solid var(--c-plum);
+  outline-offset: 3px;
+}
+
+/* Button */
+.t-button {
+  min-height: 48px;
+  padding: 0.5em 1.35em;
+  border: var(--line) solid var(--c-ink);
+  border-radius: 999px;
+  background: var(--t-fill, var(--c-mustard));
+  box-shadow: inset 0 -5px 0 rgb(74 43 42 / 0.13), 0 4px 0 var(--c-ink);
+  color: var(--c-ink);
+  font: 600 1.125rem/1.2 var(--font-display);
+  cursor: pointer;
+}
+.t-button[data-tone="yes"] { --t-fill: var(--c-moss-light); }
+.t-button[data-tone="no"] { --t-fill: var(--c-blush); }
+.t-button[data-tone="plain"] { --t-fill: var(--c-white); }
+.t-button:hover:not(:disabled) { filter: brightness(1.06); }
+.t-button:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: inset 0 -5px 0 rgb(74 43 42 / 0.13), 0 0 0 var(--c-ink);
+}
+.t-button:disabled {
+  background: var(--c-paper-deep);
+  color: var(--c-ink-soft);
+  cursor: not-allowed;
+}
+
+/* Card */
+.t-card {
+  padding: 1.25rem 1.4rem;
+  border: var(--line) solid var(--c-ink);
+  border-radius: var(--round);
+  background: var(--c-white);
+  box-shadow: var(--drop);
+}
+
+/* Letter paper with a candy-cane border */
+.t-letter {
+  padding: 13px;
+  border: var(--line) solid var(--c-ink);
+  border-radius: 26px;
+  background: repeating-linear-gradient(-45deg, var(--c-berry) 0 13px, var(--c-white) 13px 26px);
+  box-shadow: 0 7px 0 var(--c-ink);
+}
+.t-letter__sheet {
+  padding: clamp(1.1rem, 4vw, 2.1rem);
+  border: var(--line) solid var(--c-ink);
+  border-radius: 14px;
+  background: var(--c-paper);
+}
+
+/* Speech bubble, tail at the bottom left, or on the right with data-tail="right" */
+.t-bubble {
+  position: relative;
+  width: fit-content;
+  max-width: 34ch;
+  padding: 0.8rem 1.2rem;
+  border: var(--line) solid var(--c-ink);
+  border-radius: 26px;
+  background: var(--c-white);
+  font: 500 1.125rem/1.4 var(--font-display);
+}
+.t-bubble__tail {
+  position: absolute;
+  bottom: -21px;
+  left: 30px;
+  width: 30px;
+  height: 24px;
+  overflow: visible;
+}
+.t-bubble[data-tail="right"] .t-bubble__tail {
+  right: 30px;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+/* Small label */
+.t-tag {
+  display: inline-block;
+  padding: 0.12em 0.75em;
+  border: 2.5px solid var(--c-ink);
+  border-radius: 999px;
+  background: var(--t-fill, var(--c-sky));
+  font: 600 0.9375rem/1.5 var(--font-display);
+}
+
+.t-seal { display: block; }
