@@ -8,6 +8,11 @@
 .room__elf { cursor: pointer; outline: none; }
 .room__elf:focus-visible { filter: drop-shadow(0 0 2px var(--c-white)) drop-shadow(0 0 7px var(--c-white)) drop-shadow(0 0 7px var(--c-plum)); }
 
+/* Everything the elf owns can be poked */
+.room__poke { cursor: pointer; outline: none; }
+.room__poke:hover { filter: brightness(1.06); }
+.room__poke:focus-visible { filter: drop-shadow(0 0 2px var(--c-white)) drop-shadow(0 0 6px var(--c-white)) drop-shadow(0 0 6px var(--c-plum)); }
+
 /* Things lying around in the room */
 .room__thing {
   position: absolute;
@@ -63,6 +68,7 @@
   position: absolute;
   top: clamp(3.6rem, 9svh, 5.5rem);
   left: 50%;
+  box-sizing: border-box;
   width: max-content;
   max-width: min(26rem, calc(100% - 2rem));
   translate: -50%;
@@ -83,6 +89,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .room__pop { transform-box: fill-box; transform-origin: 50% 100%; animation: room-pop 320ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+  .room__shake { transform-box: fill-box; transform-origin: 50% 100%; animation: room-shake 500ms ease-in-out; }
+  .room__twinkle { animation: room-bulb 1.4s ease-in-out infinite; }
   .room__thought { animation: room-pop 260ms cubic-bezier(0.3, 1.5, 0.6, 1) both; }
   .room__letter { animation: room-drop 700ms cubic-bezier(0.3, 1.35, 0.6, 1) 500ms both; }
   .room__letter:has(.room__badge) svg { animation: room-wiggle 4s ease-in-out infinite; }
@@ -94,5 +103,6 @@
 @keyframes room-bulb { 50% { opacity: 0.55; } }
 @keyframes room-snow { from { transform: translate(-5px, -8px); } to { transform: translate(6px, 16px); } }
 @keyframes room-wiggle { 0%, 88%, 100% { rotate: 0deg; } 91%, 97% { rotate: -5deg; } 94% { rotate: 5deg; } }
+@keyframes room-shake { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
 @keyframes room-pop { from { transform: scale(0.4); opacity: 0; } }
 @keyframes room-drop { from { transform: translateY(-70svh) rotate(-24deg); opacity: 0; } }

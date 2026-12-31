@@ -85,6 +85,16 @@ function Eye({ x, kind }: { x: number; kind: Exclude<Eyes, "happy" | "wink"> }) 
       </g>
     );
   }
+  if (kind === "sheepish") {
+    // Big eyes that can't quite meet yours
+    return (
+      <g transform={`translate(${x} 129)`}>
+        <ellipse rx={15} ry={16.5} fill={c.white} stroke={c.ink} strokeWidth={4.5} />
+        <circle cx={6} cy={-6} r={7} fill={c.ink} />
+        <circle cx={4} cy={-8.5} r={2.4} fill={c.white} />
+      </g>
+    );
+  }
   const shift = kind === "side" ? 5 : 0;
   const drop = kind === "focus" ? 2 : 0;
   return (
@@ -116,6 +126,13 @@ function MouthShape({ kind }: { kind: Mouth }) {
       return <path d="M112 158 Q116 153 120 156 Q124 159 128 156" {...line} />;
     case "eep":
       return <path d="M108 157 Q111 152 114 156 Q117 160 120 156 Q123 152 126 156 Q129 160 132 155" {...line} />;
+    case "oops":
+      return (
+        <>
+          <path d="M102 151 Q120 145 138 151 Q140 163 130 163 Q120 158 110 163 Q100 163 102 151Z" fill={c.white} stroke={c.ink} strokeWidth={4} />
+          <path d="M103 156 Q120 151 137 156 M111 150 V161 M120 148 V158 M129 150 V161" stroke={c.ink} strokeWidth={2.2} />
+        </>
+      );
     case "tongue":
       return (
         <>

@@ -48,6 +48,15 @@ export function App() {
     before.current = shown;
   }, [shown]);
 
+  // Escape goes back to the room, except during the first setup.
+  const canLeave = shown === "note" || (shown === "rules" && house?.settings.onboarded === true);
+  useEffect(() => {
+    if (!canLeave) return;
+    const leave = (e: KeyboardEvent) => { if (e.key === "Escape") setScreen("room"); };
+    addEventListener("keydown", leave);
+    return () => removeEventListener("keydown", leave);
+  }, [canLeave]);
+
   if (!house) return <Waiting problem={offline} onRetry={() => void refresh()} />;
 
   const makeNight = async () => {

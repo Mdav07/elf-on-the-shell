@@ -4,7 +4,7 @@ import { ArmSleeve, Leg, Mitten, Torso } from "./Body";
 import { Accessory, Ears, Face, HatPiece } from "./Head";
 import { CheckCard, Clipboard, Cookie, Pencil, Sparkles, SweatDrops } from "./Props";
 import { ElfLookContext, lookStyle, type ElfLook } from "./look";
-import { ELF_LEDGE_Y, ELF_VIEWBOX, POSES, type ElfPose } from "./poses";
+import { ELF_LEDGE_Y, ELF_VIEWBOX, POSES, SHEEPISH, type ElfPose } from "./poses";
 import "./elf.css";
 
 export interface ElfProps {
@@ -17,6 +17,8 @@ export interface ElfProps {
   at?: { x: number; y: number; width: number };
   /** Mirror the elf. */
   flip?: boolean;
+  /** Caught! A sheepish face on whatever pose this is. */
+  sheepish?: boolean;
   /**
    * Breathing, blinking and hat wobble. Off by default: in the living room the elf has to be
    * perfectly still. Ignored when the viewer prefers reduced motion.
@@ -36,6 +38,7 @@ export function Elf({
   size = 240,
   at,
   flip = false,
+  sheepish = false,
   animated = false,
   card,
   label,
@@ -45,8 +48,8 @@ export function Elf({
   const pageLook = useContext(ElfLookContext);
   const look = ownLook ?? pageLook;
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const spec = POSES[pose];
   const hiding = pose === "hiding";
+  const spec = sheepish ? { ...POSES[pose], ...SHEEPISH, mouth: hiding ? "none" as const : "oops" as const } : POSES[pose];
   const title = label ?? spec.label;
   const { width, height } = ELF_VIEWBOX;
 
@@ -78,6 +81,7 @@ export function Elf({
               <Ears lift={spec.ears} />
               <Face eyes={spec.eyes} mouth={spec.mouth} brows={spec.brows} />
               <HatPiece shape={spec.hat} clipId={`${uid}-hat`} />
+              {sheepish && <path d="M70 146 h12 M158 146 h12" stroke={c.berry} strokeWidth={11} opacity={0.45} />}
               <Accessory kind={look.accessory} />
             </g>
           </g>
@@ -99,7 +103,7 @@ export function Elf({
             </>
           )}
           {pose === "proud" && <Sparkles />}
-          {pose === "caught" && <SweatDrops />}
+          {(pose === "caught" || sheepish) && <SweatDrops />}
         </g>
       </g>
     </svg>

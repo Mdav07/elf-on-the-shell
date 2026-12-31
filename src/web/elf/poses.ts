@@ -23,8 +23,8 @@ export const ELF_FLOOR_Y = 282;
  */
 export const ELF_LEDGE_Y = 153;
 
-export type Eyes = "open" | "side" | "wide" | "happy" | "sad" | "focus" | "wink";
-export type Mouth = "smirk" | "none" | "eep" | "tongue" | "smile" | "grin" | "frown" | "giggle";
+export type Eyes = "open" | "side" | "wide" | "happy" | "sad" | "focus" | "wink" | "sheepish";
+export type Mouth = "smirk" | "none" | "eep" | "tongue" | "smile" | "grin" | "frown" | "giggle" | "oops";
 export type Hat = "flop" | "up" | "droop";
 export type Point = readonly [x: number, y: number];
 
@@ -69,6 +69,9 @@ const shyFeet: readonly [Leg, Leg] = [
   { d: "M104 228 L96 262", ankle: [96, 262], turn: 0, facing: "right" },
   { d: "M136 228 L144 262", ankle: [144, 262], turn: 0, facing: "left" },
 ];
+
+/** Caught red-handed: any pose can wear this face. Only the face changes, so the elf still hasn't "moved". */
+export const SHEEPISH = { eyes: "sheepish", ears: -20, brows: { y: -7, inner: 8 } } as const;
 
 export const POSES: Record<ElfPose, PoseSpec> = {
   idle: {

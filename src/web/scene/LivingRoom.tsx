@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import type { HouseState } from "../../shared/types.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
-import { FLOOR_X, FloorElf, NightShade, Room, ROOM } from "./Room.tsx";
+import { pokeLine, type Poke } from "./pokes.ts";
+import { FLOOR_X, FloorElf, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
 import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
 import "./scene.css";
@@ -50,22 +51,47 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   useEffect(() => (pan.current ? nudge(pan.current) : undefined), []);
 
   const night = shown.status === "running";
-  const wrapElf = (elf: ReactNode) => <ElfButton place={place} onFind={() => setFound(true)}>{elf}</ElfButton>;
+  const hiding = place.kind === "hidden" ? place.spot : null;
+  const prank = night ? null : (shown.report?.prank.id ?? null);
+
+  // What the visitor has opened or switched on. A new night puts everything back.
+  const [open, setOpen] = useState<ReadonlySet<Poke>>(new Set());
+  const [quip, setQuip] = useState<string | null>(null);
+  const scene = sceneKey(shown);
+  useEffect(() => { setOpen(new Set()); setQuip(null); }, [scene]);
+  useEffect(() => {
+    if (!quip) return;
+    const hush = setTimeout(() => setQuip(null), 5000);
+    return () => clearTimeout(hush);
+  }, [quip, open]);
+  const poke = (it: Poke) => {
+    const next = new Set(open);
+    if (next.delete(it)) setQuip(null);
+    else {
+      next.add(it);
+      setQuip(pokeLine(it, hiding, prank));
+    }
+    setOpen(next);
+  };
+
+  const wrapElf = (elf: ReactNode) => <ElfButton place={place} onFind={() => { setFound(true); setQuip(null); }}>{elf}</ElfButton>;
 
   return (
     <section className="room" aria-label="The elf's living room">
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <Room night={night} prank={night ? null : (shown.report?.prank.id ?? null)} hiding={place.kind === "hidden" ? place.spot : null} wrapElf={wrapElf} />
+          <PokesContext.Provider value={{ open, poke }}>
+            <Room night={night} prank={prank} hiding={hiding} sheepish={found} wrapElf={wrapElf} />
+          </PokesContext.Provider>
           {night && <NightShade />}
           {place.kind === "floor" && <g className="room__floor">
-            {wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}
+            {wrapElf(<FloorElf spot={place.spot} pose={place.pose} sheepish={found} />)}
             {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
           </g>}
         </svg>
       </div>
       {lightsOut && <div className="room__dark" />}
-      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} unread={unread} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
+      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} unread={unread} quip={quip} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
     </section>
   );
 }
@@ -100,7 +126,7 @@ function ElfButton({ place, onFind, children }: { place: Place; onFind: () => vo
 /** The only words in the room: one short line, and only when there is something to say. */
 function speech(house: HouseState, place: Place, found: boolean, unread: boolean): string | null {
   if (house.status === "running") return null;
-  if (found) return place.kind === "hidden" ? "You found me! Blink, and I'm gone in a wink." : "Don't mind me. Look away, count to three!";
+  if (found) return place.kind === "hidden" ? "Oh! Um. Hello. I was just... on the go?" : "Who, me? Um. I'm just... a tree?";
   if (house.status === "failed") return "Oh, crumbs and muck! Your elf got stuck.";
   if (!house.report) return "Psst! Dim the light. I work at night.";
   if (unread) return "The night is through. A note for you!";
@@ -111,7 +137,7 @@ function speech(house: HouseState, place: Place, found: boolean, unread: boolean
 function status(house: HouseState, found: boolean, place: Place, startedHere: boolean, unread: boolean): string {
   if (house.status === "running") {
     const busy = house.currentChore ? `The elf is ${BUSY_WITH[house.currentChore]}.` : "The elf is getting started.";
-    return startedHere ? busy : `${busy} Another visitor started this night, and you can watch.`;
+    return startedHere ? busy : `${busy} You can watch.`;
   }
   if (house.status === "failed") return `Last night didn't finish.${house.report ? " The note is from the last night that did." : ""}`;
   if (found) return place.kind === "hidden" ? `Found: the elf is ${SPOT_NAMES[place.spot]}.` : "Found: the elf is standing right there.";
@@ -127,20 +153,22 @@ interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread"> {
   found: boolean;
   startedHere: boolean;
   unread: boolean;
+  /** What the elf says about the thing just poked. */
+  quip: string | null;
 }
 
 /** Things you can pick up in the room. Each has a full name for screen readers and as few printed words as possible. */
-function Things({ house, pending, place, found, startedHere, unread, error, onMakeNight, onOpenNote }: ThingsProps) {
+function Things({ house, pending, place, found, startedHere, unread, quip, error, onMakeNight, onOpenNote }: ThingsProps) {
   const running = house.status === "running" || pending;
   const wait = useSecondsUntil(house.demo.nextRunAt);
   const questions = openQuestions(house);
   const spent = house.demo.runsLeftToday <= 0;
-  const line = error ?? (pending ? null : speech(house, place, found, unread));
+  const line = error ?? quip ?? (pending ? null : speech(house, place, found, unread));
   const resting = spent ? "Tomorrow" : wait > 0 ? formatWait(wait) : null;
   const moonName = running ? "It's night" : spent ? "No more live nights today" : wait > 0 ? `Make it night. Ready again in ${formatWait(wait)}` : "Make it night";
   return (
     <>
-      <p className="sr-only" role="status">{status(house, found, place, startedHere, unread)}</p>
+      <p className="sr-only" role="status">{quip ?? status(house, found, place, startedHere, unread)}</p>
       {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>{line}</Bubble>}
       {house.report && !running && (
         <button type="button" className="room__thing room__letter" data-unread={unread || undefined} onClick={onOpenNote}
