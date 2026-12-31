@@ -66,8 +66,8 @@ export function firstPlace(house: HouseState): Place {
 const pick = <T,>(items: readonly T[], random: () => number): T =>
   items[Math.min(items.length - 1, Math.floor(random() * items.length))]!;
 
-/** Where the elf goes while nobody is looking. Always somewhere other than `now`. */
-export function nextPlace(now: Place, house: HouseState, random: () => number = Math.random): Place {
+/** Where the elf goes while nobody is looking. Always somewhere other than `now`. It leaves the living room only when `roaming`. */
+export function nextPlace(now: Place, house: HouseState, random: () => number = Math.random, roaming = true): Place {
   const floor = FLOOR_SPOTS.filter((s) => now.kind !== "floor" || s !== now.spot);
   if (house.status === "running") return { kind: "floor", spot: pick(floor, random), pose: "working" };
   if (house.status === "failed") return { kind: "floor", spot: pick(floor, random), pose: "sorry" };
@@ -79,5 +79,5 @@ export function nextPlace(now: Place, house: HouseState, random: () => number = 
     if (openQuestions(house) > 0) poses.push("holding-card", "holding-card");
     return { kind: "floor", spot: pick(floor, random), pose: pick(poses, random) };
   }
-  return { kind: "hidden", spot: pick(ALL_SPOTS.filter((s) => now.kind !== "hidden" || s !== now.spot), random) };
+  return { kind: "hidden", spot: pick((roaming ? ALL_SPOTS : HIDING_SPOTS).filter((s) => now.kind !== "hidden" || s !== now.spot), random) };
 }

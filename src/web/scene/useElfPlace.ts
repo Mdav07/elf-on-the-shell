@@ -14,6 +14,9 @@ export interface Sighting {
   moves: number;
 }
 
+/** Where the elf was last seen, so that reading the letter doesn't move it. */
+let lastSeen: { place: Place; shown: HouseState; moves: number } | null = null;
+
 /**
  * The elf moves only when it can't be seen: while the tab is hidden, or, when a night starts or
  * ends in front of the viewer, in the dark while the lights blink out.
@@ -21,14 +24,17 @@ export interface Sighting {
 export function useElfPlace(house: HouseState): Sighting {
   const latest = useRef(house);
   latest.current = house;
-  const [state, setState] = useState(() => ({ place: firstPlace(house), shown: house, moves: 0 }));
+  const [state, setState] = useState(() =>
+    lastSeen && sceneKey(lastSeen.shown) === sceneKey(house) ? { ...lastSeen, shown: house } : { place: firstPlace(house), shown: house, moves: 0 });
+  useEffect(() => { lastSeen = state; }, [state]);
   const [lightsOut, setLightsOut] = useState(false);
 
   useEffect(() => {
     const move = () => {
       if (!document.hidden) return;
       setState((s) => ({
-        place: nextPlace(s.place, latest.current), shown: latest.current,
+        // The first move after a night stays in the living room, where the viewer is looking.
+        place: nextPlace(s.place, latest.current, Math.random, s.moves > 0), shown: latest.current,
         moves: sceneKey(s.shown) === sceneKey(latest.current) ? s.moves + 1 : 0,
       }));
     };

@@ -80,14 +80,19 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
     if (to === room) return;
     setRoom(to);
     setFound(false);
-    setQuip(WELCOME[to]);
+    // The welcome would cover an elf on top of the terminal.
+    setQuip(to === elfRoom && place.spot === "terminal" ? null : WELCOME[to]);
   };
-  // The other rooms open on their middle. Coming home shows the elf again, unless it is hiding.
+  // The other rooms open on the elf, if it is there, or on their middle. Coming home shows the elf again, unless it is hiding.
   useLayoutEffect(() => {
     const el = pan.current;
     if (!el) return;
     if (room === "home") aim();
-    else el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    else {
+      const elf = el.querySelector(".room__elf")?.getBoundingClientRect();
+      const middle = (el.scrollWidth - el.clientWidth) / 2;
+      el.scrollLeft = elf ? el.scrollLeft + elf.left + elf.width / 2 - el.getBoundingClientRect().left - el.clientWidth / 2 : middle;
+    }
   }, [room]);
   useEffect(() => {
     if (!quip) return;

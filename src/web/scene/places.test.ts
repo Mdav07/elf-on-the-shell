@@ -61,3 +61,12 @@ test("only the side spots are outside the living room", () => {
   expect(roomOf({ kind: "hidden", spot: "terminal" })).toBe("shell");
   expect(roomOf({ kind: "hidden", spot: "toy-sack" })).toBe("workshop");
 });
+
+test("the elf stays in the living room until it is roaming", () => {
+  const random = seeded(7);
+  let place = firstPlace(morning);
+  for (let i = 0; i < 300; i++) {
+    place = nextPlace(place, morning, random, false);
+    expect(roomOf(place)).toBe("home");
+  }
+});
