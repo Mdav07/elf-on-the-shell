@@ -3,7 +3,7 @@ import type { HouseState } from "../../shared/types.ts";
 import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
-import { pokeLine, type Poke } from "./pokes.ts";
+import { fridgeNews, pokeLine, type Poke } from "./pokes.ts";
 import { FLOOR_X, FloorElf, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
 import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
@@ -55,6 +55,8 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const hiding = place.kind === "hidden" ? place.spot : null;
   const prank = night ? null : (shown.report?.prank.id ?? null);
 
+  const news = night ? null : fridgeNews(shown.report);
+
   // What the visitor has opened or switched on. A new night puts everything back.
   const [open, setOpen] = useState<ReadonlySet<Poke>>(new Set());
   const [quip, setQuip] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
     if (next.delete(it)) setQuip(null);
     else {
       next.add(it);
-      setQuip(pokeLine(it, hiding, prank));
+      setQuip(pokeLine(it, hiding, prank, news));
     }
     setOpen(next);
   };
@@ -82,7 +84,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <PokesContext.Provider value={{ open, poke }}>
-            <Room night={night} prank={prank} hiding={hiding} sheepish={found} wrapElf={wrapElf} />
+            <Room night={night} prank={prank} news={news} hiding={hiding} sheepish={found} wrapElf={wrapElf} />
           </PokesContext.Provider>
           {night && <NightShade />}
           {place.kind === "floor" && <g className="room__floor">
