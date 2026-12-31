@@ -1,13 +1,16 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useContext, useId, type CSSProperties, type ReactNode } from "react";
 import { palette as c } from "../theme/palette";
 import { ArmSleeve, Leg, Mitten, Torso } from "./Body";
-import { Ears, Face, HatPiece } from "./Head";
+import { Accessory, Ears, Face, HatPiece } from "./Head";
 import { CheckCard, Clipboard, Cookie, Pencil, Sparkles, SweatDrops } from "./Props";
+import { ElfLookContext, lookStyle, type ElfLook } from "./look";
 import { ELF_LEDGE_Y, ELF_VIEWBOX, POSES, type ElfPose } from "./poses";
 import "./elf.css";
 
 export interface ElfProps {
   pose?: ElfPose;
+  /** Colors and accessory. Defaults to the look set by ElfLookContext. */
+  look?: ElfLook;
   /** Rendered width; any CSS length. Height follows. */
   size?: number | string;
   /** Place the elf inside another SVG, in that drawing's units, instead of in the page. */
@@ -29,6 +32,7 @@ export interface ElfProps {
 
 export function Elf({
   pose = "idle",
+  look: ownLook,
   size = 240,
   at,
   flip = false,
@@ -38,6 +42,8 @@ export function Elf({
   className,
   style,
 }: ElfProps) {
+  const pageLook = useContext(ElfLookContext);
+  const look = ownLook ?? pageLook;
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const spec = POSES[pose];
   const hiding = pose === "hiding";
@@ -50,7 +56,7 @@ export function Elf({
       data-pose={pose}
       viewBox={`0 0 ${width} ${height}`}
       {...(at && { x: at.x, y: at.y, width: at.width, height: (at.width * height) / width })}
-      style={{ ...(!at && { width: size, height: "auto" }), overflow: "visible", ...style }}
+      style={{ ...lookStyle(look), ...(!at && { width: size, height: "auto" }), overflow: "visible", ...style }}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -72,6 +78,7 @@ export function Elf({
               <Ears lift={spec.ears} />
               <Face eyes={spec.eyes} mouth={spec.mouth} brows={spec.brows} />
               <HatPiece shape={spec.hat} clipId={`${uid}-hat`} />
+              <Accessory kind={look.accessory} />
             </g>
           </g>
 

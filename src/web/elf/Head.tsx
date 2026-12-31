@@ -1,12 +1,13 @@
 import { palette as c } from "../theme/palette";
 import { LINE } from "./Body";
+import { tint, type ElfLook } from "./look";
 import type { Eyes, Hat, Mouth, PoseSpec } from "./poses";
 
 function Ear({ lift }: { lift: number }) {
   return (
     <g transform={`rotate(${lift} 68 132)`}>
-      <path d="M74 112 C54 100 32 98 14 106 C18 130 42 150 74 150 Z" fill={c.skin} stroke={c.ink} strokeWidth={LINE} />
-      <path d="M66 120 C52 112 40 110 28 112 C34 126 48 136 66 138 Z" fill={c.blush} opacity={0.65} />
+      <path d="M74 112 C54 100 32 98 14 106 C18 130 42 150 74 150 Z" fill={tint.skin} stroke={c.ink} strokeWidth={LINE} />
+      <path d="M66 120 C52 112 40 110 28 112 C34 126 48 136 66 138 Z" fill={tint.blush} opacity={0.65} />
     </g>
   );
 }
@@ -25,16 +26,16 @@ const HEAD = "M61 124 C61 88 86 70 120 70 C154 70 179 88 179 124 C179 156 154 17
 export function Face({ eyes, mouth, brows }: Pick<PoseSpec, "eyes" | "mouth" | "brows">) {
   return (
     <g>
-      <path d={HEAD} fill={c.skin} stroke={c.ink} strokeWidth={LINE} />
-      <ellipse cx={77} cy={147} rx={11} ry={7.5} fill={c.blush} opacity={0.8} />
-      <ellipse cx={163} cy={147} rx={11} ry={7.5} fill={c.blush} opacity={0.8} />
+      <path d={HEAD} fill={tint.skin} stroke={c.ink} strokeWidth={LINE} />
+      <ellipse cx={77} cy={147} rx={11} ry={7.5} fill={tint.blush} opacity={0.8} />
+      <ellipse cx={163} cy={147} rx={11} ry={7.5} fill={tint.blush} opacity={0.8} />
       <path d="M73 145 l-2 4 M80 145 l-2 4 M161 145 l-2 4 M168 145 l-2 4" stroke={c.berry} strokeWidth={2} opacity={0.6} />
       {/* fringe */}
-      <path d="M67 112 C66 92 100 80 134 84 C132 98 118 108 100 108 C103 105 104 103 104 100 C94 109 80 115 67 112Z" fill={c.hair} stroke={c.ink} strokeWidth={4} />
-      <path d="M128 84 C150 80 172 92 174 111 C156 112 138 104 128 84Z" fill={c.hair} stroke={c.ink} strokeWidth={4} />
+      <path d="M67 112 C66 92 100 80 134 84 C132 98 118 108 100 108 C103 105 104 103 104 100 C94 109 80 115 67 112Z" fill={tint.hair} stroke={c.ink} strokeWidth={4} />
+      <path d="M128 84 C150 80 172 92 174 111 C156 112 138 104 128 84Z" fill={tint.hair} stroke={c.ink} strokeWidth={4} />
       <EyePair kind={eyes} />
       <Brows {...brows} />
-      <path d="M115 142 Q120 137 125 142 Q124 147 120 147 Q116 147 115 142Z" fill={c.skinShade} stroke={c.ink} strokeWidth={3} />
+      <path d="M115 142 Q120 137 125 142 Q124 147 120 147 Q116 147 115 142Z" fill={tint["skin-dark"]} stroke={c.ink} strokeWidth={3} />
       <MouthShape kind={mouth} />
     </g>
   );
@@ -42,7 +43,7 @@ export function Face({ eyes, mouth, brows }: Pick<PoseSpec, "eyes" | "mouth" | "
 
 function Brows({ y, inner }: { y: number; inner: number }) {
   return (
-    <g transform={`translate(0 ${y})`} stroke={c.bootDark} strokeWidth={4.5}>
+    <g transform={`translate(0 ${y})`} stroke={tint.brow} strokeWidth={4.5}>
       <path d={`M84 111 Q91 ${106 - inner / 2} 100 ${110 - inner}`} />
       <path d={`M156 111 Q149 ${106 - inner / 2} 140 ${110 - inner}`} />
     </g>
@@ -166,8 +167,8 @@ export function HatPiece({ shape, clipId }: { shape: Hat; clipId: string }) {
     <g transform="translate(0 -9)">
       <clipPath id={clipId}><path d={cone} /></clipPath>
       <g className="elf__hat">
-        <path d={cone} fill={c.moss} />
-        <path d={stripes} stroke={c.mossLight} strokeWidth={9} clipPath={`url(#${clipId})`} />
+        <path d={cone} fill={tint.outfit} />
+        <path d={stripes} stroke={tint["outfit-light"]} strokeWidth={9} clipPath={`url(#${clipId})`} />
         <path d={cone} stroke={c.ink} strokeWidth={LINE} />
         <Pom x={px} y={py} />
       </g>
@@ -192,4 +193,42 @@ function Pom({ x, y }: { x: number; y: number }) {
       <path d="M-5 -3 l2 -3 M3 -5 l3 2 M-3 5 l3 1 M5 4 l1 -2" stroke={c.mustardDark} strokeWidth={2.5} opacity={0.7} />
     </g>
   );
+}
+
+/** Worn on the face or ears, so it tilts with the head. */
+export function Accessory({ kind }: { kind: ElfLook["accessory"] }) {
+  switch (kind) {
+    case "none":
+      return null;
+    case "glasses":
+      return (
+        <g>
+          <circle cx={93} cy={131} r={21} fill={c.white} fillOpacity={0.18} stroke={c.ink} strokeWidth={8} />
+          <circle cx={147} cy={131} r={21} fill={c.white} fillOpacity={0.18} stroke={c.ink} strokeWidth={8} />
+          <path d="M114 129 Q120 124 126 129" stroke={c.ink} strokeWidth={8} />
+          <circle cx={93} cy={131} r={21} stroke={c.mustard} strokeWidth={3} />
+          <circle cx={147} cy={131} r={21} stroke={c.mustard} strokeWidth={3} />
+          <path d="M114 129 Q120 124 126 129" stroke={c.mustard} strokeWidth={3} />
+        </g>
+      );
+    case "holly":
+      return (
+        <g stroke={c.ink} strokeWidth={3.5}>
+          <path d="M84 82 C74 84 70 78 60 82 C62 74 58 70 62 64 C70 68 78 64 84 74Z" fill="#4f8a55" />
+          <path d="M86 80 C94 86 100 82 108 88 C110 80 114 76 110 70 C102 72 94 66 86 74Z" fill="#4f8a55" />
+          <circle cx={81} cy={74} r={6} fill={c.berry} />
+          <circle cx={91} cy={71} r={6} fill={c.berry} />
+          <circle cx={87} cy={81} r={6} fill={c.berry} />
+        </g>
+      );
+    case "earring":
+      return (
+        <g stroke={c.ink} strokeWidth={3.5}>
+          <circle cx={42} cy={146} r={8} fill={c.mustard} />
+          <path d="M42 147 v3" />
+        </g>
+      );
+    case "freckles":
+      return <path d="M100 145 h.01 M107 149 h.01 M106 142 h.01 M133 149 h.01 M140 145 h.01 M134 142 h.01" stroke={c.boot} strokeWidth={4} opacity={0.75} />;
+  }
 }
