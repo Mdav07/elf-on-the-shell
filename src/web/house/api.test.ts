@@ -18,7 +18,7 @@ test("every POST sends JSON, even with nothing to say", async () => {
 
 test("shows the server's own words when it says no", async () => {
   respond(JSON.stringify({ error: "The elf is already at work." }), 409);
-  await expect(api.makeNight()).rejects.toThrow("The elf is already at work.");
+  await expect(api.makeNight()).rejects.toMatchObject({ message: "The elf is already at work.", status: 409 });
 });
 
 test("stays friendly when the answer isn't JSON or never comes", async () => {
