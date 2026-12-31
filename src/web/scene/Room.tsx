@@ -3,6 +3,7 @@ import type { HidingSpot, PrankId } from "../../shared/types.ts";
 import { Elf, ELF_FLOOR_Y, ELF_LEDGE_Y } from "../elf/index.ts";
 import { palette as c } from "../theme/index.ts";
 import type { FloorSpot } from "./places.ts";
+import type { Daylight } from "./daylight.ts";
 import { POKES, type FridgeNews, type Poke } from "./pokes.ts";
 
 export const ROOM = { width: 1200, height: 720 } as const;
@@ -52,7 +53,9 @@ export function FloorElf({ spot, pose, sheepish }: { spot: FloorSpot; pose: Para
 }
 
 export interface RoomProps {
-  night: boolean;
+  light: Daylight;
+  /** What the clock says, in minutes since midnight. */
+  minutes: number;
   prank: PrankId | null;
   /** What the elf left in the fridge last night. */
   news: FridgeNews | null;
@@ -65,14 +68,14 @@ export interface RoomProps {
   wrapElf: (elf: ReactNode) => ReactNode;
 }
 
-export function Room({ night, prank, news, plans, hiding, sheepish, wrapElf }: RoomProps) {
+export function Room({ light, minutes, prank, news, plans, hiding, sheepish, wrapElf }: RoomProps) {
   const at = (spot: HidingSpot, elf: ReactNode) => (hiding === spot ? wrapElf(elf) : null);
   return (
     <>
       <Walls />
-      <Window night={night}>{at("window", <Peek sheepish={sheepish} x={360} y={291} width={140} />)}</Window>
+      <Window light={light}>{at("window", <Peek sheepish={sheepish} x={360} y={291} width={140} />)}</Window>
       <Bookshelf plans={plans}>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
-      <Fireplace lit={hiding !== "fireplace"}>{at("fireplace", <Peek sheepish={sheepish} x={610} y={402} width={130} upsideDown />)}</Fireplace>
+      <Fireplace minutes={minutes} lit={hiding !== "fireplace"}>{at("fireplace", <Peek sheepish={sheepish} x={610} y={402} width={130} upsideDown />)}</Fireplace>
       <g className="room__lights"><StringLights tangled={prank === "tangled-lights"} /></g>
       <Stockings upsideDown={prank === "upside-down-stocking"}>{at("stocking", <Peek sheepish={sheepish} x={497} y={336} width={92} />)}</Stockings>
       <SideTable
@@ -110,17 +113,27 @@ function Walls() {
   );
 }
 
-function Window({ night, children }: { night: boolean; children: ReactNode }) {
+/** Sky, sun and snow outside. */
+const OUTSIDE: Record<Daylight, { sky: string; sun: { y: number; r: number; fill: string } | null; snow: string }> = {
+  dawn: { sky: "#f9c9b4", sun: { y: 206, r: 26, fill: "#ffd978" }, snow: "#fff3ea" },
+  day: { sky: "#bfe3e6", sun: { y: 138, r: 22, fill: c.mustard }, snow: c.white },
+  sunset: { sky: "#ee9a78", sun: { y: 210, r: 28, fill: "#f7c04f" }, snow: "#fbe0d8" },
+  night: { sky: "#3d4a78", sun: null, snow: c.white },
+};
+
+function Window({ light, children }: { light: Daylight; children: ReactNode }) {
+  const night = light === "night";
+  const { sky, sun, snow } = OUTSIDE[light];
   const open = useOpen("window");
   return (
     <g>
       <defs><clipPath id="room-pane"><rect x={272} y={92} width={176} height={199} rx={10} /></clipPath></defs>
       <Pokable id="window"><g clipPath="url(#room-pane)">
-        <rect x={272} y={92} width={176} height={200} fill={night ? "#3d4a78" : "#bfe3e6"} />
-        {night
+        <rect x={272} y={92} width={176} height={200} fill={sky} />
+        {!sun
           ? <path d="M418 122 a24 24 0 1 0 12 40 a20 20 0 0 1 -12 -40Z" fill={c.paper} />
-          : <circle cx={414} cy={138} r={22} fill={c.mustard} />}
-        <path d="M262 262 Q312 214 362 250 Q412 220 462 254 V300 H262Z" fill={c.white} />
+          : <circle cx={414} cy={sun.y} r={sun.r} fill={sun.fill} />}
+        <path d="M262 262 Q312 214 362 250 Q412 220 462 254 V300 H262Z" fill={snow} />
         <path d="M296 240 l14 -34 l14 34Z M324 236 l10 -25 l10 25Z" fill={night ? "#2e5150" : PINE} />
         <g className="room__snow" fill={c.white}>
           {[[290, 104], [330, 134], [372, 110], [402, 168], [438, 126], [312, 176], [356, 192], [430, 204]].map(([x, y]) => (
@@ -269,7 +282,7 @@ function Planner({ plans }: { plans: number }) {
   );
 }
 
-function Fireplace({ lit: ready, children }: { lit: boolean; children: ReactNode }) {
+function Fireplace({ minutes, lit: ready, children }: { minutes: number; lit: boolean; children: ReactNode }) {
   const out = useOpen("fire");
   const cuckoo = useOpen("clock");
   const lit = ready && !out;
@@ -317,7 +330,8 @@ function Fireplace({ lit: ready, children }: { lit: boolean; children: ReactNode
         )}
         <rect x={478} y={226} width={56} height={54} rx={16} fill={c.mustard} {...line} />
         <circle cx={506} cy={253} r={16} fill={c.white} {...thin} />
-        <path d="M506 253 V243 M506 253 L513 257" {...thin} />
+        <path d="M506 253 V246" transform={`rotate(${minutes / 2} 506 253)`} {...thin} />
+        <path d="M506 253 V242" transform={`rotate(${minutes * 6} 506 253)`} {...thin} />
       </Pokable>
     </g>
   );
@@ -637,9 +651,14 @@ function Gifts({ children }: { children: ReactNode }) {
 
 const LIGHTS = [[610, 500, 270], [360, 372, 150], [888, 122, 100]] as const;
 
-/** Darkens the room, except where the fire, the lamp and the star light it up. */
-/** By day, a lit lamp dims the rest of the room a little so that its light shows. A lit tree keeps its own glow. */
-export function LampShade({ tree }: { tree: boolean }) {
+/** How dark the room gets by itself. A lit lamp dims a bright room a little, so that its light shows. */
+const DIM: Record<Daylight, number> = { dawn: 0, day: 0, sunset: 0.2, night: 0.46 };
+
+/** The room while nobody works: as dark as it is outside, except around whatever is lit. */
+export function RoomShade({ light, lamp, tree, fire }: { light: Daylight; lamp: boolean; tree: boolean; fire: boolean }) {
+  const dim = Math.max(DIM[light], lamp ? 0.4 : 0);
+  if (!dim) return null;
+  const dark = light === "sunset" || light === "night";
   return (
     <g className="room__dim" pointerEvents="none">
       <defs>
@@ -653,16 +672,19 @@ export function LampShade({ tree }: { tree: boolean }) {
         </radialGradient>
         <mask id="lamp-shade" maskUnits="userSpaceOnUse" x={-20} y={-20} width={1240} height={760}>
           <rect x={-20} y={-20} width={1240} height={760} fill="#fff" />
-          <circle cx={360} cy={420} r={250} fill="url(#lamp-pool)" />
+          {lamp && <circle cx={360} cy={420} r={250} fill="url(#lamp-pool)" />}
           {tree && <circle cx={888} cy={330} r={290} fill="url(#lamp-pool)" />}
+          {dark && fire && <circle cx={610} cy={500} r={300} fill="url(#lamp-pool)" />}
         </mask>
       </defs>
-      <rect x={-20} y={-20} width={1240} height={760} fill="#262457" opacity={0.4} mask="url(#lamp-shade)" />
-      <circle cx={360} cy={420} r={210} fill="url(#lamp-warmth)" />
+      <rect x={-20} y={-20} width={1240} height={760} fill="#262457" opacity={dim} mask="url(#lamp-shade)" />
+      {lamp && <circle cx={360} cy={420} r={210} fill="url(#lamp-warmth)" />}
+      {dark && fire && <circle cx={610} cy={500} r={250} fill="url(#lamp-warmth)" />}
     </g>
   );
 }
 
+/** While the elf works: darker still, except where the fire, the lamp and the star light it up. */
 export function NightShade() {
   const pools = LIGHTS.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="url(#room-pool)" />);
   return (

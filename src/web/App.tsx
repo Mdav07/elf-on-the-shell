@@ -33,6 +33,7 @@ export function App() {
   const { house, offline, refresh, change } = useHouse();
   const [screen, setScreen] = useState<Screen>("room");
   const [startedHere, setStartedHere] = useState(false);
+  const [wokeUp, setWokeUp] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [readRun, setReadRun] = useState(lastRead);
@@ -45,7 +46,11 @@ export function App() {
   };
 
   const running = nightfall || house?.status === "running";
-  useEffect(() => { if (!running) setStartedHere(false); }, [running]);
+  useEffect(() => {
+    if (running || !startedHere) return;
+    setStartedHere(false);
+    setWokeUp(true);
+  }, [running]);
 
   // Move keyboard and screen-reader focus along with the screen, but not on first load.
   const main = useRef<HTMLDivElement>(null);
@@ -83,6 +88,7 @@ export function App() {
       setNightfall(false);
     }
   };
+  const unread = house.report !== null && house.report.runId !== readRun;
   const view: HouseState = nightfall ? { ...house, status: "running" } : house;
 
   return (
@@ -112,7 +118,7 @@ export function App() {
           />
         )}
         {shown === "room" && (
-          <LivingRoom house={view} startedHere={startedHere} error={error} onMakeNight={() => void makeNight()} unread={house.report !== null && house.report.runId !== readRun}
+          <LivingRoom house={view} startedHere={startedHere} error={error} onMakeNight={() => void makeNight()} unread={unread} wokeUp={wokeUp && unread}
             onOpenNote={() => { setError(null); setReadRun(house.report?.runId ?? null); remember(house.report?.runId); setScreen("note"); }} />
         )}
         {shown === "note" && house.report && (

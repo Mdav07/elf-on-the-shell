@@ -23,6 +23,7 @@ Start from a reset house, so the elf greets you first and there is no letter yet
 - The moon rests between nights. Reset the house, or wait for its timer, before the real take.
 - The "Sample data" tag must stay in the shot whenever the house is using sample data.
 - Use a new private window, so setup shows first. Each browser sees it only once.
+- The room follows your computer's clock. Film between 8 AM and 4 PM, so that "Make it night" makes the biggest change.
 - For the tab switch, keep one plain tab open next to the house and change tabs with the keyboard.
 - If the live house uses real connectors, show one real result, such as the pull request, for a second after the letter.
 
