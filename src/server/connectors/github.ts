@@ -45,6 +45,7 @@ export function createGitHub({ baseUrl, allowedRepo, fetch }: { baseUrl: string;
       const query = new URLSearchParams({ state: "open", head: `${allowedRepo.split("/")[0]}:${branch}` });
       return (await call<ApiPull[]>("GET", `${at(repo)}/pulls?${query}`)).map(toPull);
     },
+    async listOpenPrs(repo) { return (await call<ApiPull[]>("GET", `${at(repo)}/pulls?state=open&per_page=100`)).map(toPull); },
     async createBranch(repo, branch) {
       const sha = await headOf(repo, await defaultBranch(repo));
       try {

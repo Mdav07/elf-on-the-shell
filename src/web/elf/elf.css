@@ -1,5 +1,8 @@
 .elf {
   display: block;
+}
+
+:not(svg, g) > .elf {
   max-width: 100%;
 }
 

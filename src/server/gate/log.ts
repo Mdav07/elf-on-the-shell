@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ActionStatus, Decision, NightReport, ProposedAction, ReportedAction } from "../../shared/types.ts";
 import type { Chore, ChoreContext, UndoRecord } from "../chores/types.ts";
+import { ConflictError } from "../connectors/types.ts";
 import type { Db, StoredAction } from "../db/index.ts";
 
 interface Row {
@@ -43,6 +44,7 @@ function finish(db: Db, id: string, status: ActionStatus, fields: { undo?: UndoR
   db.prepare("UPDATE actions SET status = ?, undo = ?, result_url = COALESCE(?, result_url), error = ?, updated_at = ? WHERE id = ?")
     .run(status, fields.undo ? JSON.stringify(fields.undo) : null, fields.resultUrl ?? null, fields.error ?? null, new Date().toISOString(), id);
 }
+/** For the server log only: raw errors can hold addresses or replies from outside services. */
 export const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 /** Carries out an action the gate allowed ("ready") or the user approved ("asked"). */
@@ -55,7 +57,8 @@ export async function execute(db: Db, id: string, from: "ready" | "asked", chore
     const result = await chore.act(stored.action, ctx);
     finish(db, id, "done", result);
   } catch (error) {
-    finish(db, id, "failed", { error: errorText(error) });
+    console.error(`Action ${id} failed: ${errorText(error)}`);
+    finish(db, id, "failed", { error: publicError(error) });
   }
   return getAction(db, id)!;
 }
@@ -63,6 +66,10 @@ export async function execute(db: Db, id: string, from: "ready" | "asked", chore
 export function refuse(db: Db, id: string): void {
   if (!claim(db, id, "asked", "denied")) throw new ActionStateError("That was already answered.");
 }
+
+/** Safe to show on the page. */
+export const publicError = (error: unknown): string =>
+  error instanceof ConflictError || error instanceof ActionStateError ? error.message : "Something got in the way, so I stopped.";
 
 export async function undo(db: Db, id: string, chore: Chore, ctx: ChoreContext): Promise<void> {
   const stored = getAction(db, id);
@@ -73,7 +80,7 @@ export async function undo(db: Db, id: string, chore: Chore, ctx: ChoreContext):
     finish(db, id, "undone");
   } catch (error) {
     // Keep the undo record: the user may be able to try again.
-    finish(db, id, "done", { undo: stored.undo, error: errorText(error) });
+    finish(db, id, "done", { undo: stored.undo, error: publicError(error) });
     throw error;
   }
 }

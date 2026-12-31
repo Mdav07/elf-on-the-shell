@@ -1,0 +1,64 @@
+import type { ChoreId, HidingSpot, HouseState } from "../../shared/types.ts";
+import { HIDING_SPOTS } from "../../shared/types.ts";
+import type { ElfPose } from "../elf/index.ts";
+
+export const FLOOR_SPOTS = ["left", "middle", "right"] as const;
+export type FloorSpot = (typeof FLOOR_SPOTS)[number];
+
+/** Where the elf is: tucked into a hiding spot, or out in the open on the floor. */
+export type Place =
+  | { kind: "hidden"; spot: HidingSpot }
+  | { kind: "floor"; spot: FloorSpot; pose: ElfPose };
+
+export const SPOT_NAMES: Record<HidingSpot, string> = {
+  bookshelf: "behind the books",
+  fireplace: "upside down in the chimney",
+  "christmas-tree": "in the Christmas tree",
+  lamp: "under the lampshade",
+  stocking: "in a stocking",
+  "cookie-jar": "in the cookie jar",
+  window: "outside the window",
+  "gift-pile": "behind the presents",
+};
+
+/** What the elf is busy with right now. Never the internal chore name. */
+export const BUSY_WITH: Record<ChoreId, string> = {
+  potluck: "reading the party sheet",
+  bouncer: "sorting your invitations",
+  coroner: "tidying your to-dos",
+  crash: "running through tomorrow's calendar",
+  "repo-fixer": "mending some code",
+};
+
+export const openQuestions = (house: HouseState): number =>
+  house.report?.chores.flatMap((c) => c.actions).filter((a) => a.status === "asked").length ?? 0;
+
+/** Changes exactly when something happened that has to put the elf somewhere new. */
+export const sceneKey = (house: HouseState): string =>
+  house.status === "running" ? "running" : `${house.status}:${house.report?.runId ?? "none"}`;
+
+/** Where the elf is when the page opens, a night starts or a night ends. */
+export function firstPlace(house: HouseState): Place {
+  if (house.status === "running") return { kind: "floor", spot: "right", pose: "working" };
+  if (house.status === "failed") return { kind: "floor", spot: "middle", pose: "sorry" };
+  return { kind: "hidden", spot: house.report?.hidingSpot ?? "gift-pile" };
+}
+
+const pick = <T,>(items: readonly T[], random: () => number): T =>
+  items[Math.min(items.length - 1, Math.floor(random() * items.length))]!;
+
+/** Where the elf goes while nobody is looking. Always somewhere other than `now`. */
+export function nextPlace(now: Place, house: HouseState, random: () => number = Math.random): Place {
+  const floor = FLOOR_SPOTS.filter((s) => now.kind !== "floor" || s !== now.spot);
+  if (house.status === "running") return { kind: "floor", spot: pick(floor, random), pose: "working" };
+  if (house.status === "failed") return { kind: "floor", spot: pick(floor, random), pose: "sorry" };
+
+  // Now and then you come back to find it frozen in the open. Never twice in a row.
+  if (now.kind === "hidden" && random() < 0.3) {
+    const poses: ElfPose[] = ["caught", "mischief"];
+    if (house.report) poses.push("proud");
+    if (openQuestions(house) > 0) poses.push("holding-card", "holding-card");
+    return { kind: "floor", spot: pick(floor, random), pose: pick(poses, random) };
+  }
+  return { kind: "hidden", spot: pick(HIDING_SPOTS.filter((s) => now.kind !== "hidden" || s !== now.spot), random) };
+}

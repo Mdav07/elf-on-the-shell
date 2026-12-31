@@ -2,7 +2,7 @@
 # Deploys the current commit to the Sprite. Safe to rerun: the database is kept.
 # Usage: scripts/deploy/deploy.sh [--public]
 #   --public also opens the house URL to everyone. Without it, the URL stays as it is (private at first).
-# Settings, all optional: SPRITE, FLY_ORG, DISCORD_CHANNEL_ID, MAIL_ALLOWED, CLAUDE_MODEL
+# Settings, all optional: SPRITE, FLY_ORG, DISCORD_CHANNEL_ID, MAIL_ALLOWED, CLAUDE_MODEL, ELF_REPO (owner/name), ELF_TIME_ZONE
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -41,6 +41,11 @@ setting PORT 8080
 setting DB_PATH /home/sprite/elf/data/elf.db
 setting MAIL_ALLOWED "${MAIL_ALLOWED:-}"
 setting CLAUDE_MODEL "${CLAUDE_MODEL:-}"
+setting ELF_REPO "${ELF_REPO:-}"
+setting ELF_TIME_ZONE "${ELF_TIME_ZONE:-America/Chicago}"
+setting ELF_ON_SPRITE 1
+HOUSE_URL="$("$FLY" sprites url ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" | grep -oE 'https://[^[:space:]]+' | head -1 || true)"
+setting HOUSE_URL "$HOUSE_URL"
 for pair in github:GITHUB claude:CLAUDE discord:DISCORD; do
   name="${pair%%:*}"
   url="$("$FLY" sprites connectors find ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --json "$name" \

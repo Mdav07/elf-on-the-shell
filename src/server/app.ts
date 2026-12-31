@@ -1,18 +1,135 @@
-import { Hono } from "hono";
-import type { HouseState } from "../shared/types.ts";
-import { getLatestReport, getSettings, type Db } from "./db/index.ts";
+import { Hono, type Context } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
+import { TRUST_LEVELS, type BouncerRules, type HouseState } from "../shared/types.ts";
+import { getLatestReport, getSettings, getValue, saveSettings, setValue } from "./db/index.ts";
+import { ActionStateError, errorText, execute, getAction, refreshReport, refuse, undo } from "./gate/log.ts";
+import { contextFor, currentChore, isRunning, NightBusyError, recoverStaleNight, startNight, type RunnerDeps } from "./runner/index.ts";
+import { ConflictError } from "./connectors/types.ts";
 
-export function houseState(db: Db): HouseState {
-  const running = db.prepare("SELECT 1 FROM runs WHERE status = 'running'").get();
+export interface DemoGuard {
+  check(): { allowed: boolean; reason: "cooldown" | "cap" | null; nextRunAt: string | null; runsLeftToday: number };
+  sampleData: boolean;
+}
+export interface AppDeps extends RunnerDeps {
+  interpretRules(text: string): Promise<BouncerRules>;
+  demo: DemoGuard;
+  /** In the public demo, each line of the rules must be one of these. Null means any text is fine. */
+  allowedRuleTexts: readonly string[] | null;
+}
+
+const MAX_RULES = 1000;
+const interpretedKey = (text: string) => `rules.interpreted.${text}`;
+const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), bouncerRules: z.object({ text: z.string().max(MAX_RULES) }) });
+const RulesText = z.object({ text: z.string().trim().max(MAX_RULES) });
+const Answer = z.object({ approve: z.boolean() });
+
+export function houseState(deps: AppDeps): HouseState {
+  const { db } = deps;
+  recoverStaleNight(db, (deps.now ?? (() => new Date()))());
+  const last = db.prepare("SELECT status FROM runs ORDER BY started_at DESC, rowid DESC LIMIT 1").get() as { status: "running" | "done" | "failed" } | undefined;
+  const report = getLatestReport(db);
+  const demo = deps.demo.check();
   return {
-    status: running ? "running" : "idle", settings: getSettings(db), report: getLatestReport(db),
-    isReplay: false, currentChore: null, demo: { nextRunAt: null, runsLeftToday: 0 },
+    status: last?.status === "running" ? "running" : last?.status === "failed" ? "failed" : "idle",
+    settings: getSettings(db), report: report && refreshReport(db, report),
+    isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db),
+    demo: { nextRunAt: demo.nextRunAt, runsLeftToday: demo.runsLeftToday, sampleData: deps.demo.sampleData },
   };
 }
 
-export function createApp(db: Db): Hono {
+export function createApp(deps: AppDeps): Hono {
+  const { db, log = console.error } = deps;
   const app = new Hono();
+  const choreFor = (id: string) => {
+    const chore = deps.chores.find((c) => c.id === id);
+    if (!chore) throw new Error(`No chore ${id}`);
+    return chore;
+  };
+  const fail = (c: Context, error: string, status: 400 | 404 | 409 | 429 | 502) => c.json({ error }, status);
+  const body = async <T>(c: Context, schema: z.ZodType<T>): Promise<T | null> => {
+    const parsed = schema.safeParse(await c.req.json().catch(() => null));
+    return parsed.success ? parsed.data : null;
+  };
+  const context = (runId: string) => {
+    const run = db.prepare("SELECT night_id FROM runs WHERE id = ?").get(runId) as { night_id: string };
+    return contextFor(deps, { runId, nightId: run.night_id });
+  };
+
+  app.use("/api/*", bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: "That's too much for one small elf." }, 413) }));
+  // Browsers must send JSON here, which stops other sites from quietly submitting forms to the house.
+  app.use("/api/*", async (c, next) => {
+    if (c.req.method === "POST" && !c.req.header("content-type")?.startsWith("application/json")) return c.json({ error: "Please send JSON." }, 415);
+    await next();
+  });
+  app.onError((error, c) => {
+    if (error instanceof ActionStateError || error instanceof NightBusyError || error instanceof ConflictError) return c.json({ error: error.message }, 409);
+    log(`Request failed: ${errorText(error)}`);
+    return c.json({ error: "Something went wrong. The elf wrote it down." }, 500);
+  });
+
   app.get("/api/health", (c) => c.json({ ok: true }));
-  app.get("/api/house", (c) => c.json(houseState(db)));
+  app.get("/api/house", (c) => c.json(houseState(deps)));
+
+  app.post("/api/rules/interpret", async (c) => {
+    const input = await body(c, RulesText);
+    if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
+    if (deps.allowedRuleTexts && !input.text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line.trim()))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
+    const saved = getValue<BouncerRules>(db, interpretedKey(input.text));
+    if (saved) return c.json(saved);
+    try {
+      const rules = await deps.interpretRules(input.text);
+      setValue(db, interpretedKey(input.text), rules);
+      return c.json(rules);
+    } catch (error) {
+      log(`Rules failed: ${errorText(error)}`);
+      return fail(c, "I couldn't read those rules just now. Please try again.", 502);
+    }
+  });
+
+  app.post("/api/onboarding", async (c) => {
+    const input = await body(c, Onboarding);
+    if (!input) return fail(c, "Something was missing from those choices.", 400);
+    if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
+    const text = input.bouncerRules.text.trim();
+    // Only the server's own reading of the rules is ever used, never one sent by the page.
+    const rules = text === "" ? { text: "", interpretation: [] } : getValue<BouncerRules>(db, interpretedKey(text));
+    if (!rules) return fail(c, "Please check how I understood your rules first.", 409);
+    const confirmedAt = (deps.now ?? (() => new Date()))().toISOString();
+    saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, bouncerRules: { ...rules, confirmedAt } });
+    return c.json(houseState(deps));
+  });
+
+  app.post("/api/night", (c) => {
+    if (!getSettings(db).onboarded) return fail(c, "Meet the elf first.", 409);
+    recoverStaleNight(db, (deps.now ?? (() => new Date()))());
+    if (isRunning(db)) return fail(c, "The elf is already at work.", 409);
+    const demo = deps.demo.check();
+    if (!demo.allowed) return fail(c, demo.reason === "cap" ? "The elf is all tuckered out for today." : "The elf is catching its breath.", 429);
+    const { finished } = startNight(deps, { nightId: `demo-${crypto.randomUUID()}`, trigger: "demo" });
+    finished.catch((error: unknown) => log(`Night failed: ${errorText(error)}`));
+    return c.json(houseState(deps), 202);
+  });
+
+  app.post("/api/questions/:id", async (c) => {
+    const input = await body(c, Answer);
+    if (!input) return fail(c, "Please answer yes or no.", 400);
+    const stored = getAction(db, c.req.param("id"));
+    if (!stored) return fail(c, "I can't find that question.", 404);
+    if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
+    if (input.approve) await execute(db, stored.id, "asked", choreFor(stored.chore), context(stored.runId));
+    else refuse(db, stored.id);
+    return c.json(houseState(deps));
+  });
+
+  app.post("/api/actions/:id/undo", async (c) => {
+    const stored = getAction(db, c.req.param("id"));
+    if (!stored) return fail(c, "I can't find that.", 404);
+    if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
+    await undo(db, stored.id, choreFor(stored.chore), context(stored.runId));
+    return c.json(houseState(deps));
+  });
+
+  app.all("/api/*", (c) => c.json({ error: "Not found" }, 404));
   return app;
 }

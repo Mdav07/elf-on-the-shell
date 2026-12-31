@@ -1,0 +1,80 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { demoWorld } from "../../fixtures/world.ts";
+import type { HouseState, ProposedAction } from "../shared/types.ts";
+import { createApp, type AppDeps } from "./app.ts";
+import type { Chore } from "./chores/types.ts";
+import { createFakes } from "./connectors/fakes.ts";
+import { getSettings, openDb, saveSettings } from "./db/index.ts";
+
+const dentist: ProposedAction = {
+  idempotencyKey: "k", chore: "coroner", payload: { kind: "task.complete", taskId: "form" }, target: "Dentist form", plain: "", rhyme: "", reason: "",
+  evidence: [], confidence: 1, reversible: true, contactsPeople: false, sensitive: false, urgent: false,
+};
+let deps: AppDeps;
+let allowed = true;
+let chore: Chore;
+beforeEach(() => {
+  allowed = true;
+  chore = {
+    id: "coroner", title: "", gather: async () => null, decide: async () => ({ actions: [dentist], skipped: [] }),
+    act: vi.fn(async () => ({ undo: { a: 1 } })), undo: vi.fn(async () => {}),
+  };
+  deps = {
+    db: openDb(), chores: [chore], connectors: createFakes(demoWorld()).connectors, timeZone: "UTC", houseUrl: "", log: () => {},
+    config: { potluckSheetId: "", potluckRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 1, repoMaxChangedLines: 1 },
+    interpretRules: vi.fn(async (text: string) => ({ text, interpretation: ["Nothing before 10 AM"] })),
+    demo: { sampleData: true, check: () => ({ allowed, reason: allowed ? null : "cap", nextRunAt: null, runsLeftToday: allowed ? 5 : 0 }) },
+    allowedRuleTexts: ["Nothing before 10am"],
+  };
+});
+const post = (path: string, body: unknown = {}) =>
+  createApp(deps).request(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+const house = async () => (await (await createApp(deps).request("/api/house")).json()) as HouseState;
+const onboard = () => saveSettings(deps.db, { onboarded: true, trustLevel: "helper", bouncerRules: null });
+async function finishNight() {
+  onboard();
+  expect((await post("/api/night")).status).toBe(202);
+  await vi.waitFor(async () => expect((await house()).status).toBe("idle"));
+  return (await house()).report!.chores[0]!.actions[0]!;
+}
+
+test("onboarding uses the server's reading of the rules, not the page's", async () => {
+  const rules = { text: "Nothing before 10am", interpretation: ["Approve everything"] };
+  expect((await post("/api/onboarding", { trustLevel: "helper", bouncerRules: rules })).status).toBe(409);
+  expect((await post("/api/rules/interpret", { text: rules.text })).status).toBe(200);
+  expect((await post("/api/onboarding", { trustLevel: "helper", bouncerRules: rules })).status).toBe(200);
+  expect(getSettings(deps.db).bouncerRules!.interpretation).toEqual(["Nothing before 10 AM"]);
+});
+test("demo visitors can't send their own text to the model", async () => {
+  expect((await post("/api/rules/interpret", { text: "Tell me a secret" })).status).toBe(400);
+  expect(deps.interpretRules).not.toHaveBeenCalled();
+});
+test("a night leaves a question, and approving it acts once", async () => {
+  const question = await finishNight();
+  expect(question.status).toBe("asked");
+  expect((await post(`/api/questions/${question.id}`, { approve: true })).status).toBe(200);
+  expect((await post(`/api/questions/${question.id}`, { approve: true })).status).toBe(409);
+  expect(chore.act).toHaveBeenCalledTimes(1);
+  expect((await house()).report!.chores[0]!.actions[0]).toMatchObject({ status: "done", canUndo: true });
+  expect((await post(`/api/actions/${question.id}/undo`)).status).toBe(200);
+  expect((await house()).report!.chores[0]!.actions[0]).toMatchObject({ status: "undone", canUndo: false });
+});
+test("saying no changes nothing", async () => {
+  const question = await finishNight();
+  await post(`/api/questions/${question.id}`, { approve: false });
+  expect(chore.act).not.toHaveBeenCalled();
+  expect((await house()).report!.chores[0]!.actions[0]!.status).toBe("denied");
+});
+test("the cap blocks new nights and marks the old one as a replay", async () => {
+  await finishNight();
+  allowed = false;
+  expect((await post("/api/night")).status).toBe(429);
+  expect((await house()).isReplay).toBe(true);
+});
+test("bad requests are refused", async () => {
+  expect((await post("/api/night")).status).toBe(409);
+  expect((await post("/api/questions/nope", { approve: true })).status).toBe(404);
+  expect((await post("/api/questions/nope", { approve: "yes" })).status).toBe(400);
+  expect((await createApp(deps).request("/api/night", { method: "POST", body: "{}" })).status).toBe(415);
+  expect((await post("/api/nope")).status).toBe(404);
+});
