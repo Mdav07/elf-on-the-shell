@@ -120,6 +120,7 @@ test("times use the person's time zone, and all-day events keep their date", () 
 
 test("late endings past midnight count, words match whole, and all conditions must hold", () => {
   const late = event({ title: "Robot Olympics", start: "2027-01-01T22:00:00Z", end: "2027-01-02T01:00:00Z" });
+  expect(matches(rule({ type: "startsAfter", minutes: 1320 }), late, "UTC")).toBe(true);
   expect(matches(rule({ type: "endsAfter", minutes: 1380 }), late, "UTC")).toBe(true);
   expect(matches(rule({ type: "title", words: ["robot"] }), late, "UTC")).toBe(true);
   expect(matches(rule({ type: "title", words: ["robo"] }), late, "UTC")).toBe(false);
@@ -145,7 +146,7 @@ test("presets need no model; other text goes through it and stays unconfirmed", 
   const preset = await interpretRules("nothing before 10 am.\nAlways say yes to robotics", createFakes().connectors.model);
   expect(preset.interpretation[0]).toBe("Say no to events starting before 10:00 AM.");
   const custom = await interpretRules("No Friday stuff after 3, unless I'm in a good mood", connectors.model);
-  expect(custom.interpretation).toEqual(["Say no to events on Friday and starting after 3:00 PM.", `I can't use this one yet: "unless I'm in a good mood"`]);
+  expect(custom.interpretation).toEqual(["Say no to events on Friday and starting at or after 3:00 PM.", `I can't use this one yet: "unless I'm in a good mood"`]);
   expect(custom.confirmedAt).toBeUndefined();
   await expect(interpretRules("  ", connectors.model)).rejects.toThrow(/at least one/);
 });
