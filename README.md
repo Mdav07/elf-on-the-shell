@@ -43,6 +43,8 @@ The elf reaches other services through Sprites connectors, so no keys are kept o
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
+**On the live demo today:** GitHub is connected and really reads a small demo repo. Claude isn't answering there yet, so simple built-in rules make the decisions, and the elf reads code issues but doesn't write fixes.
+
 **What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
 ## Try it on your computer
