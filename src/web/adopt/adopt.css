@@ -192,25 +192,38 @@
 @container (max-width: 335px) {
   .adopt__tag, .adopt__more { font-size: 0.9375rem; }
 }
+/* Wide screens: names sit right under the elf, so nobody misses them. Goods shrink with the window's height. */
 @container (min-width: 700px) {
-  .adopt__shop { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.75rem; }
+  .adopt__shop {
+    display: grid;
+    grid-template: "window shelves" 1fr "papers shelves" auto / minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(0.6rem, 1.6svh, 1rem) 1.75rem;
+  }
   .adopt__window {
+    grid-area: window;
     position: relative;
     top: 0;
     grid-template: auto 1fr auto / minmax(0, 1fr);
     background:
-      linear-gradient(to top, var(--wood-dark) 84px, var(--c-ink) 84px 88px, var(--wood) 88px 116px, var(--c-ink) 116px 120px, transparent 120px),
-      radial-gradient(circle at 50% 52%, var(--c-white) 0 150px, transparent 151px),
+      linear-gradient(to top, var(--wood-dark) 68px, var(--c-ink) 68px 72px, var(--wood) 72px 92px, var(--c-ink) 92px 96px, transparent 96px),
+      radial-gradient(circle at 50% 50%, var(--c-white) 0 14svh, transparent calc(14svh + 1px)),
       var(--c-sky);
   }
-  .adopt__awning { height: 40px; }
-  .adopt__stand { width: min(84%, 310px); margin: 24px auto 0; }
-  .adopt__counter { display: flex; align-items: center; justify-content: center; align-self: end; height: 84px; padding: 0 12px; }
-  .adopt__good { width: 88px; height: 82px; }
-  .adopt__good > svg { max-height: 76px; }
+  .adopt__shelves { grid-area: shelves; align-content: space-between; }
+  .adopt__awning { height: 32px; }
+  .adopt__stand { width: clamp(110px, 23svh, 280px); margin: 10px auto 0; }
+  .adopt__counter { display: flex; align-items: center; justify-content: center; align-self: end; height: 68px; padding: 0 12px; }
+  .adopt__good { width: clamp(56px, 10svh, 88px); height: clamp(50px, 9.2svh, 82px); }
+  .adopt__good > svg { max-height: 100%; }
   .adopt__price { font-size: 0.9375rem; }
   .adopt__row::before { height: 35px; }
-  .adopt__tags { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .adopt__papers { grid-area: papers; margin: 0; }
+  .adopt__papers .t-letter__sheet { padding: 0.5rem 0.75rem 0.8rem; }
+  .adopt__papers .t-seal { display: none; }
+  .adopt__names legend { font-size: 1.25rem; }
+  .adopt__tags { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; margin-top: 0.3rem; }
+  .adopt__tag, .adopt__more { min-height: 44px; font-size: 1rem; }
+  .adopt__tag { padding: 0.2rem 0.3rem 0.2rem 27px; background-position: -3px 0; background-repeat: no-repeat; background-color: var(--c-white); }
 }
 
 @media (max-height: 560px) {
