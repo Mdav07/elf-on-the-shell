@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { HouseState } from "../../shared/types.ts";
+import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
 import { pokeLine, type Poke } from "./pokes.ts";
@@ -169,7 +170,11 @@ function Things({ house, pending, place, found, startedHere, unread, quip, error
   return (
     <>
       <p className="sr-only" role="status">{quip ?? status(house, found, place, startedHere, unread)}</p>
-      {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>{line}</Bubble>}
+      {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>
+          {/* Tucked away, its face is tiny, so show the guilt up close. */}
+          {found && place.kind === "hidden" && !quip && !error && !running && <span className="room__face"><Elf pose="sorry" sheepish label="" size={150} /></span>}
+          {line}
+        </Bubble>}
       {house.report && !running && (
         <button type="button" className="room__thing room__letter" data-unread={unread || undefined} onClick={onOpenNote}
           aria-label={`Read the elf's letter${questions > 0 ? `, ${questions} ${questions === 1 ? "question" : "questions"} for you` : ""}`}>

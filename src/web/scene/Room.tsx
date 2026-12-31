@@ -126,7 +126,7 @@ function Window({ night, children }: { night: boolean; children: ReactNode }) {
       </g></Pokable>
       {children}
       {open && (
-        <g className="room__pop" pointerEvents="none">
+        <g className="room__pop" transform="translate(-106 -4)" pointerEvents="none">
           <path d="M404 150 C398 134 414 128 420 136 C430 126 446 136 440 148 C452 154 446 170 434 168 C430 180 414 180 410 170 C396 172 392 156 404 150Z" fill={c.white} {...line} />
           <path d="M414 176 L410 200 M430 176 L434 192" stroke={c.white} strokeWidth={6} />
         </g>
@@ -310,7 +310,7 @@ function Stockings({ upsideDown, children }: { upsideDown: boolean; children: Re
         <Stocking x={497} color={c.berry} />
       </Pokable>
       <Pokable id="stockingGreen">
-        {coal && <path className="room__pop" d="M702 344 C698 326 710 314 722 320 C730 310 748 318 746 344Z" fill={c.plum} {...line} />}
+        {coal && !upsideDown && <path className="room__pop" d="M702 344 C698 326 710 314 722 320 C730 310 748 318 746 344Z" fill={c.plum} {...line} />}
         <Stocking x={724} color={c.moss} upsideDown={upsideDown} />
       </Pokable>
       {upsideDown && (

@@ -74,7 +74,11 @@
   translate: -50%;
   text-align: center;
 }
+@media (max-width: 480px) { .room__says { top: 5rem; } }
 .room__says .t-bubble__tail { display: none; }
+/* The elf's head, cropped at the scarf */
+.room__face { display: block; width: 150px; height: 112px; margin: -0.2rem auto 0.3rem; overflow: hidden; }
+.room__face .elf { display: block; margin-top: 4px; }
 
 /* The elf changes places halfway through, when the room is black. Timed with useElfPlace.ts. */
 .room__dark {
