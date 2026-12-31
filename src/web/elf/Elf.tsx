@@ -10,6 +10,8 @@ export interface ElfProps {
   pose?: ElfPose;
   /** Rendered width; any CSS length. Height follows. */
   size?: number | string;
+  /** Place the elf inside another SVG, in that drawing's units, instead of in the page. */
+  at?: { x: number; y: number; width: number };
   /** Mirror the elf. */
   flip?: boolean;
   /**
@@ -28,6 +30,7 @@ export interface ElfProps {
 export function Elf({
   pose = "idle",
   size = 240,
+  at,
   flip = false,
   animated = false,
   card,
@@ -46,7 +49,8 @@ export function Elf({
       className={["elf", animated && "elf--animated", className].filter(Boolean).join(" ")}
       data-pose={pose}
       viewBox={`0 0 ${width} ${height}`}
-      style={{ width: size, height: "auto", overflow: "visible", ...style }}
+      {...(at && { x: at.x, y: at.y, width: at.width, height: (at.width * height) / width })}
+      style={{ ...(!at && { width: size, height: "auto" }), overflow: "visible", ...style }}
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
