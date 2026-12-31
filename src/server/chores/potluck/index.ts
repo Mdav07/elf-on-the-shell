@@ -97,7 +97,7 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
       ...base, idempotencyKey: `${ctx.nightId}:potluck:nudge:${keyTail(entry)}`,
       payload: { kind: "message.template", templateId: "potluck-nudge", to: entry.email, params: { name: who, dish, swap: idea } },
       plain: `Email ${who} at ${entry.email} to ask about bringing ${idea}. A sent email can't be undone.`,
-      rhyme: "A jingle, a nudge, a polite little note: \"One swap, if you please?\" is all that I wrote.",
+      rhyme: "A jingle, a nudge, and a note with a bow: \"One swap, if you please?\" is the whole of it, though.",
       reversible: false, contactsPeople: true,
     });
   }

@@ -32,11 +32,14 @@ export const firstPage: Flow = {
   page: PAGES[0], elf: DEFAULT_ELF, trustLevel: "helper", pickedIds: [], freeText: "", needsRule: false, reading: null, saving: { status: "no" },
 };
 
+/** Ticked for newcomers, so a hurried visitor isn't stopped. They still see and confirm these before anything is saved. */
+const STARTER_RULES: readonly RulePresetId[] = ["no-mornings", "robotics"];
+
 export type SavedChoices = Pick<Settings, "trustLevel" | "bouncerRules" | "elf">;
 
 /** Starts from choices that were saved before, if there are any. */
 export function startFlow(saved: SavedChoices | undefined, allowFreeText: boolean): Flow {
-  if (!saved) return firstPage;
+  if (!saved) return { ...firstPage, pickedIds: STARTER_RULES };
   const { pickedIds, freeText } = splitRulesText(saved.bouncerRules?.text ?? "");
   return { ...firstPage, elf: saved.elf ?? DEFAULT_ELF, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
 }
