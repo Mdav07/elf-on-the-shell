@@ -1,4 +1,5 @@
 import { palette as c } from "../theme/palette";
+import { tint } from "./look";
 import type { Leg as LegSpec, Point } from "./poses";
 
 /** Outline weight for the whole character. */
@@ -10,8 +11,8 @@ const TUNIC =
 export function Torso() {
   return (
     <g>
-      <path d={TUNIC} fill={c.moss} stroke={c.ink} strokeWidth={LINE} />
-      <path d="M146 180 C152 196 156 212 158 226 Q151 238 142 228 C146 212 147 196 146 180Z" fill={c.mossDark} opacity={0.55} />
+      <path d={TUNIC} fill={tint.outfit} stroke={c.ink} strokeWidth={LINE} />
+      <path d="M146 180 C152 196 156 212 158 226 Q151 238 142 228 C146 212 147 196 146 180Z" fill={tint["outfit-dark"]} opacity={0.55} />
       <path d="M84 208 Q120 219 156 208" stroke={c.ink} strokeWidth={13} strokeLinecap="butt" />
       <path d="M85 208 Q120 219 155 208" stroke={c.boot} strokeWidth={6} strokeLinecap="butt" />
       <rect x={111} y={205} width={18} height={17} rx={5} fill={c.mustard} stroke={c.ink} strokeWidth={4} />
@@ -27,7 +28,7 @@ export function ArmSleeve({ d }: { d: string }) {
   return (
     <g>
       <path d={d} stroke={c.ink} strokeWidth={24} />
-      <path d={d} stroke={c.moss} strokeWidth={14.5} />
+      <path d={d} stroke={tint.outfit} strokeWidth={14.5} />
     </g>
   );
 }
