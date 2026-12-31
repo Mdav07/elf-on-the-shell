@@ -2,21 +2,21 @@ import { randomUUID } from "node:crypto";
 import { createFakes, type FakeWorld } from "../connectors/fakes.ts";
 import { ConflictError, NotFoundError, type CalendarEvent, type Connectors, type TodoTask } from "../connectors/types.ts";
 import { getValue, setValue, type Db } from "../db/index.ts";
-import { sampleWorld } from "./world.ts";
+import { SAMPLE_WEEKS, sampleWorld } from "./world.ts";
 
 /** Whatever holds the demo person's calendar, sheet, to-dos and email. */
 export interface DemoHouse { reset(): Promise<void> }
 
 export type SampleConnectors = Pick<Connectors, "calendar" | "sheets" | "tasks" | "evidence" | "mail">;
 const KEY = "demo.world";
+const WEEK_KEY = "demo.week";
 
 /**
  * Sample data kept in SQLite, so the whole demo works without a Google account and survives a restart.
  * Nothing leaves the house: "sent" mail is only written down here.
  */
 export function createSampleHouse(db: Db, { timeZone, now = () => new Date() }: { timeZone: string; now?: () => Date }) {
-  const fresh = () => sampleWorld(now(), timeZone);
-  if (!getValue(db, KEY)) setValue(db, KEY, fresh());
+  if (!getValue(db, KEY)) setValue(db, KEY, sampleWorld(now(), timeZone));
 
   const world = (): FakeWorld => getValue<FakeWorld>(db, KEY)!;
   const read = () => createFakes(world(), { now }).connectors;
@@ -88,6 +88,13 @@ export function createSampleHouse(db: Db, { timeZone, now = () => new Date() }: 
     mail: { send: async (message) => change((w) => ({ id: `sample-mail-${w.sentMail.push(message)}` })) },
   };
 
-  return { connectors, world, reset: async () => setValue(db, KEY, fresh()) } satisfies DemoHouse & Record<string, unknown>;
+  /** A different week each night. The first night of a new house gets the first week, which it already shows. */
+  async function reset(): Promise<void> {
+    const week = ((getValue<number>(db, WEEK_KEY) ?? -1) + 1) % SAMPLE_WEEKS;
+    setValue(db, WEEK_KEY, week);
+    setValue(db, KEY, sampleWorld(now(), timeZone, week));
+  }
+
+  return { connectors, world, reset } satisfies DemoHouse & Record<string, unknown>;
 }
 export type SampleHouse = ReturnType<typeof createSampleHouse>;
