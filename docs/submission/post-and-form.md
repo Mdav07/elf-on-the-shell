@@ -1,6 +1,6 @@
 # Post and form text
 
-Drafts. Nothing here has been posted or sent. Fill in every `[BLANK]`, and claim a connector only after the Sprite has made a real call through it.
+Drafts. Nothing here has been posted or sent. There are no blanks left. Claim a connector only after the Sprite has made a real call through it.
 
 Form: <https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform>
 Due before midnight Pacific, Friday January 1, 2027.
@@ -8,12 +8,14 @@ Due before midnight Pacific, Friday January 1, 2027.
 ## Form
 
 - **Code:** <https://github.com/Mdav07/elf-on-the-shell> (must be public)
-- **Demo:** `[BLANK: public Sprite URL]`
+- **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf that lives on a Fly.io Sprite and does your life admin while you sleep, but only moves when you aren't looking. It balances party signups, answers invitations by your rules, tidies to-dos and untangles tomorrow's calendar, then leaves a rhyming letter and asks before anything big. The public demo uses made-up data. Its real connections go through Sprites connectors: `[BLANK: the ones that have really worked]`.
+> Elf on the Shell is a small cartoon elf that lives on a Fly.io Sprite and does your life admin while you sleep, but only moves when you aren't looking. It balances party signups, answers invitations by your rules, tidies to-dos and untangles tomorrow's calendar, then leaves a rhyming letter and asks before anything big. The public demo uses made-up data. It reads the issues and pull requests of a real demo GitHub repo through a Sprites connector.
 
-If GitHub is connected and has opened a real pull request, add: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
+**Connectors used:** GitHub.
+
+Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, replace the last sentence of the description with: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
 
 ## Post
 
@@ -25,7 +27,7 @@ For X (under 280 characters, counting any link as 23):
 >
 > Elf on the Shell lives on a @flydotio Sprite, tidies your to-dos and invitations overnight, and leaves you a rhyming letter. #Hackmas
 >
-> [BLANK: demo URL]
+> https://elf-house-casyg.sprites.app
 
 For Bluesky, LinkedIn or Reddit, check how Fly.io is tagged there, and add:
 
