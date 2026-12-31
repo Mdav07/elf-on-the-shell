@@ -5,7 +5,7 @@ import { api } from "./house/api.ts";
 import { useHouse } from "./house/useHouse.ts";
 import { LivingRoom } from "./scene/index.ts";
 import { MorningNote, Onboarding } from "./screens.tsx";
-import { Bubble, Button, Tag } from "./theme/index.ts";
+import { Bubble, Button, palette as c, Tag } from "./theme/index.ts";
 import "./app.css";
 
 /** Sample-data nights finish in a blink, so keep the room dark long enough to see one happen. */
@@ -25,12 +25,13 @@ export function App() {
   useEffect(() => { if (!running) setStartedHere(false); }, [running]);
 
   // Move keyboard and screen-reader focus along with the screen, but not on first load.
-  const main = useRef<HTMLElement>(null);
+  const main = useRef<HTMLDivElement>(null);
   const shown = !house ? "loading" : !house.settings.onboarded ? "rules" : screen === "note" && !house.report ? "room" : screen;
   const before = useRef(shown);
   useEffect(() => {
     if (before.current !== shown && before.current !== "loading") {
-      main.current?.focus({ preventScroll: true });
+      // The letter moves focus to its own title.
+      if (shown !== "note") main.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
     before.current = shown;
@@ -54,18 +55,18 @@ export function App() {
 
   return (
     <div className="page">
-      <header className="page__top">
-        <div>
-          <h1 className="page__name">Elf on the Shell</h1>
-          <p className="page__what">A tiny elf that does your chores while you sleep.</p>
-        </div>
-        {shown === "room" && !running && <Button tone="plain" onClick={() => setScreen("rules")}>House rules</Button>}
-      </header>
-      {house.demo.sampleData && (
-        <p className="page__sample"><Tag color="sky">Sample data</Tag> This house belongs to a made-up person. The calendar, party sheet, to-dos and mail are sample data, not real accounts.</p>
-      )}
+      <h1 className="sr-only">Elf on the Shell</h1>
       {offline && <p className="page__offline" role="alert">{offline}</p>}
-      <main ref={main} tabIndex={-1}>
+      {house.demo.sampleData && shown === "room" && (
+        <details className="page__sample">
+          <summary><Tag color="sky">Sample data</Tag></summary>
+          <p>Holly is made up. So are her calendar, party sheet, to-dos and mail.</p>
+        </details>
+      )}
+      {shown === "room" && !running && (
+        <button type="button" className="page__rules" aria-label="Change the house rules" onClick={() => setScreen("rules")}><KeyArt /></button>
+      )}
+      <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
             interpretRules={api.interpretRules}
@@ -87,15 +88,25 @@ export function App() {
             onClose={() => setScreen("room")}
           />
         )}
-      </main>
+      </div>
     </div>
+  );
+}
+
+function KeyArt() {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke={c.ink} strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+      <circle cx={30} cy={30} r={27} fill={c.white} />
+      <circle cx={23} cy={24} r={8} fill={c.mustard} />
+      <path d="M29 30 L43 44 M37 38 l5 -5 M42 43 l4 -4" />
+    </svg>
   );
 }
 
 function Waiting({ problem, onRetry }: { problem: string | null; onRetry: () => void }) {
   return (
     <main className="page page--waiting">
-      <Bubble role="status">{problem ?? "Knock knock. The elf is putting its boots on."}</Bubble>
+      <Bubble role="status">{problem ?? "Knock, knock!"}</Bubble>
       <Elf pose={problem ? "sorry" : "idle"} size={220} label="" animated />
       {problem && <Button onClick={onRetry}>Try again</Button>}
     </main>
