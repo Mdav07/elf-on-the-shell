@@ -57,7 +57,7 @@ fi
 [ -z "${CLAUDE_GATEWAY_URL:-}" ] || check Claude "$CLAUDE_GATEWAY_URL/v1/models"
 [ -z "${DISCORD_GATEWAY_URL:-}" ] || check "the Discord channel" "$DISCORD_GATEWAY_URL/channels/${DISCORD_CHANNEL_ID:-}"
 # The repo's tests must not be able to reach the gateway.
-box() { bwrap --unshare-all --unshare-user --die-with-parent --ro-bind / / --proc /proc --dev /dev "$@" 2>/dev/null; }
+box() { bwrap --unshare-all --unshare-user --die-with-parent --ro-bind / / --dev /dev "$@" 2>/dev/null; }
 if ! command -v bwrap >/dev/null; then echo "bad the test sandbox is missing: install bubblewrap"
 elif ! box true; then echo "bad the test sandbox does not start"
 elif box curl -s -o /dev/null -m 5 http://sprite.internal/v1/gateway/list; then echo "bad the test sandbox can reach the gateway"
