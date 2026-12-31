@@ -79,4 +79,4 @@ The address stays private unless you add `--public`.
 
 ## Made for
 
-[Hack-mas 2026](https://fly.io/hackmas/), by Madhav and Audrey, with Claude Code. The Fredoka and Nunito fonts are under the [SIL Open Font License](src/web/theme/fonts).
+[Hack-mas 2026](https://fly.io/hackmas/), by Madhav and Audrey, with Claude Code. Free to reuse under the [MIT License](LICENSE). The Fredoka and Nunito fonts are under the [SIL Open Font License](src/web/theme/fonts).
