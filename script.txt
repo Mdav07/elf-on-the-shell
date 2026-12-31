@@ -1,0 +1,11 @@
+ELF ON THE SHELL: words to say over elf-demo.mp4 (68 seconds)
+
+0:00  Meet the Elf on the Shell. It does your life admin while you sleep.
+0:06  First, you make it yours: pick a hat, a face and a name.
+0:12  Then you decide how much it may do, and give it a few rules, like no events before 10 AM.
+0:20  Make it night, and it gets to work: invitations, to-dos, your calendar, even the party food.
+0:30  In the morning there's a letter. It asks before anything it can't take back, like sending an email.
+0:39  The rest is already done, in rhyme. Don't like something? Undo it.
+0:46  And it only moves when you're not looking.
+0:54  It even hides in Santa's workshop, or right inside the shell.
+1:03  Elf on the Shell. Built with Claude, running on a Fly.io Sprite.

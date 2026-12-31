@@ -1,0 +1,97 @@
+{
+  "video": "elf-demo.mp4",
+  "seconds": 67.6,
+  "width": 1366,
+  "height": 864,
+  "captionStrip": {
+    "top": 768,
+    "height": 96
+  },
+  "freeCorner": {
+    "where": "bottom right, above the captions",
+    "x": 1176,
+    "y": 578,
+    "width": 180,
+    "height": 180
+  },
+  "captions": [
+    {
+      "start": 0,
+      "line": "Meet the Elf on the Shell."
+    },
+    {
+      "start": 6.1,
+      "line": "Make it yours."
+    },
+    {
+      "start": 12.1,
+      "line": "You decide how much it may do."
+    },
+    {
+      "start": 20.5,
+      "line": "Make it night."
+    },
+    {
+      "start": 22.5,
+      "line": "It works while you sleep."
+    },
+    {
+      "start": 30,
+      "line": "It asks before anything it can't take back."
+    },
+    {
+      "start": 39,
+      "line": "The rest is done, in rhyme. Undo what you like."
+    },
+    {
+      "start": 46.5,
+      "line": "It only moves when you're not looking."
+    },
+    {
+      "start": 54,
+      "line": "Its house has secrets."
+    },
+    {
+      "start": 63,
+      "line": "Elf on the Shell. Runs on a Fly.io Sprite."
+    }
+  ],
+  "narration": [
+    {
+      "start": 0,
+      "line": "Meet the Elf on the Shell. It does your life admin while you sleep."
+    },
+    {
+      "start": 6,
+      "line": "First, you make it yours: pick a hat, a face and a name."
+    },
+    {
+      "start": 12,
+      "line": "Then you decide how much it may do, and give it a few rules, like no events before 10 AM."
+    },
+    {
+      "start": 20,
+      "line": "Make it night, and it gets to work: invitations, to-dos, your calendar, even the party food."
+    },
+    {
+      "start": 30,
+      "line": "In the morning there's a letter. It asks before anything it can't take back, like sending an email."
+    },
+    {
+      "start": 39,
+      "line": "The rest is already done, in rhyme. Don't like something? Undo it."
+    },
+    {
+      "start": 46,
+      "line": "And it only moves when you're not looking."
+    },
+    {
+      "start": 54,
+      "line": "It even hides in Santa's workshop, or right inside the shell."
+    },
+    {
+      "start": 63,
+      "line": "Elf on the Shell. Built with Claude, running on a Fly.io Sprite."
+    }
+  ]
+}
