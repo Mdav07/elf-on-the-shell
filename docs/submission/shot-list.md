@@ -1,11 +1,12 @@
 # Demo video: 30 seconds
 
 Film a laptop-sized window (1366 x 768) in full screen, with bookmarks hidden and notifications off.
-Start from a reset house, so the elf shop opens first and there is no letter yet.
+Start from a reset house, so the elf greets you first and there is no letter yet.
 
 | Time | On screen | Do | Caption |
 |---|---|---|---|
-| 0:00 | The elf shop | Press **Surprise me** twice, then **Take … home** and **Come on in** | Meet an elf that handles your life admin. |
+| 0:00 | Elf frozen on its rug | Press **Come on in** | Meet an elf that handles your life admin. |
+| 0:02 | Make your elf | Press **Surprise me** twice, then go on | Make it yours. |
 | 0:04 | Three framed elves | Choose **Helper**, press **Next** | You decide how much it may do. |
 | 0:07 | Four rule cards | Tap **No early mornings** and **Always robotics**, then **Next** and **Yes!** | |
 | 0:10 | Living room, elf whispering | Press the moon | Make it night. |
