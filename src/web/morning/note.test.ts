@@ -115,6 +115,12 @@ describe("safeLink", () => {
       expect(safeLink(bad)).toBeNull();
     }
   });
+  it("allows the house's own sample pages and nothing near them", () => {
+    expect(safeLink("/sample/email/form-sent")).toEqual({ href: "/sample/email/form-sent", host: "sample data" });
+    for (const bad of ["//evil.example.com/sample/email/x", "/sample/email/../../api/night", "/sample/secrets/x", "/sample/email/x?next=//evil", "/sample/email/x\n"]) {
+      expect(safeLink(bad)).toBeNull();
+    }
+  });
 });
 
 it("recognizes conflicts", () => {

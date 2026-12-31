@@ -66,7 +66,7 @@ export function App() {
       {shown === "room" && !running && (
         <button type="button" className="page__rules" aria-label="Change the house rules" onClick={() => setScreen("rules")}><KeyArt /></button>
       )}
-      <div ref={main} tabIndex={-1} role={shown === "note" ? undefined : "main"} className="page__main">
+      <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
             interpretRules={api.interpretRules}
