@@ -47,6 +47,13 @@ export const repoFixer: Chore<RepoGathered> = {
     if (!repo) return { repo, issues: [], skipped: [{ target: "Code", reason: "No repo is set up yet." }], allPaths: [], files: [] };
     assertAllowedRepo(repo, ctx.config.repo);
 
+    // One fix at a time: don't pile up pull requests while an earlier one waits for review.
+    const night = nightSlug(ctx.nightId);
+    const waiting = (await github.listOpenPrs(repo)).find((pr) => pr.branch.startsWith("elf/") && !pr.branch.includes(night));
+    if (waiting) {
+      return { repo, issues: [], skipped: [{ target: `Pull request #${waiting.number}`, reason: "An earlier fix is still waiting for your review." }], allPaths: [], files: [] };
+    }
+
     const labeled = (await github.listIssues(repo, LABEL)).filter((i) => i.labels.includes(LABEL)).sort((a, b) => a.number - b.number);
     const isSmall = (issue: Issue) => issue.title.length + issue.body.length <= MAX_ISSUE_CHARS;
     const issues = labeled.filter(isSmall).slice(0, MAX_ISSUES);
@@ -67,6 +74,7 @@ export const repoFixer: Chore<RepoGathered> = {
     const skipped = [...gathered.skipped];
     if (!gathered.repo) return { actions: [], skipped };
     assertAllowedRepo(gathered.repo, ctx.config.repo);
+    if (gathered.files.length === 0 && gathered.skipped.some((x) => x.target.startsWith("Pull request #"))) return { actions: [], skipped };
     if (gathered.files.length === 0) return { actions: [], skipped: [...skipped, { target: "Code", reason: "There were no files the elf could safely fix." }] };
 
     for (const issue of gathered.issues) {
@@ -118,6 +126,7 @@ export const repoFixer: Chore<RepoGathered> = {
   },
 };
 
+const nightSlug = (nightId: string) => nightId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 const issueName = (issue: Issue) => `Issue #${issue.number}: ${issue.title.slice(0, 80)}`;
 
 function issueTarget(issue: Issue): Target {
@@ -203,7 +212,7 @@ function propose({ target, fix, files, before, tests, size }: Proposal, ctx: Cho
   const { issue } = target;
   const observedAt = ctx.now().toISOString();
   const passed = tests.status === "passed";
-  const night = ctx.nightId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  const night = nightSlug(ctx.nightId);
   const evidence: Evidence[] = [
     ...(issue ? [{ type: "issue" as const, sourceId: String(issue.number), url: issue.url, summary: issueName(issue), observedAt }] : []),
     ...files.map((f) => ({ type: "file" as const, sourceId: fileVersion(f.path, before(f.path)), summary: `Changes ${f.path}`, observedAt })),
