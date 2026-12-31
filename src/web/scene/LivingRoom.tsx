@@ -4,7 +4,7 @@ import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
 import { fridgeNews, pokeLine, type Poke } from "./pokes.ts";
-import { FLOOR_X, FloorElf, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
+import { FLOOR_X, FloorElf, LampShade, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
 import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
 import "./scene.css";
@@ -86,7 +86,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
           <PokesContext.Provider value={{ open, poke }}>
             <Room night={night} prank={prank} news={news} hiding={hiding} sheepish={found} wrapElf={wrapElf} />
           </PokesContext.Provider>
-          {night && <NightShade />}
+          {night ? <NightShade /> : open.has("lamp") && <LampShade tree={open.has("tree")} />}
           {place.kind === "floor" && <g className="room__floor">
             {wrapElf(<FloorElf spot={place.spot} pose={place.pose} sheepish={found} />)}
             {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
