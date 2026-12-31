@@ -41,7 +41,7 @@ The elf reaches other services through Sprites connectors, so no keys are kept o
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
-**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite and reset before each night, and no email is really sent.
+**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
 ## Try it on your computer
 

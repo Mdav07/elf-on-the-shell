@@ -4,14 +4,14 @@ The 30-second version in [shot-list.md](shot-list.md) is the main plan. Use this
 
 No official length limit was found, and video is optional. Two minutes is our choice. A video is still the easiest way to meet the required "short demo" in the post.
 
-Everything here is [VERIFY] until the build is final. If a shot does not work, cut it and its line. Do not mock it up. Do not say or show internal chore names.
+Check every shot against the final build. If a shot does not work, cut it and its line. Do not mock it up. Do not say or show internal chore names.
 
 ## Script
 
 | Time | On screen | Narration |
 |---|---|---|
 | 0:00-0:10 | Living room, elf on the rug, perfectly still. Click another tab, wait, click back. The elf is somewhere else. | "This elf is not moving. I look away for a second. And now it's over there. It only moves when you're not looking." |
-| 0:10-0:20 | Quick cuts of building and naming an elf. Caption: "Elf on the Shell, running on a Fly.io Sprite". [VERIFY] | "You build your own elf and name it. It lives in a Fly.io Sprite, and handles your life admin overnight." |
+| 0:10-0:20 | Quick cuts of building and naming an elf. Caption: "Elf on the Shell, running on a Fly.io Sprite". | "You build your own elf and name it. It lives in a Fly.io Sprite, and handles your life admin overnight." |
 | 0:20-0:32 | Click "make it night". The room goes dark. Switch tabs. Caption: "Demo house. Calendar, sheet and to-dos are sample data". Add "; GitHub is real" only once GitHub is connected. If the wait is cut, caption "Sped up". | "Normally it runs on a nightly schedule. For the demo, I'll press 'make it night' and politely look elsewhere." |
 | 0:32-0:40 | Return to the tab. Morning, new hiding spot, note open. | "Morning. New hiding spot, and a note about what it did." |
 | 0:40-0:49 | Potluck item: the gap and the suggested swap. | "The signups had too many desserts. It suggests a swap, but never edits anyone's entry." |
