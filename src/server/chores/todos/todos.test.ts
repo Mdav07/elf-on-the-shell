@@ -3,7 +3,7 @@ import { demoWorld } from "../../../../fixtures/world.ts";
 import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type EmailHit, type TodoTask } from "../../connectors/types.ts";
 import type { ChoreContext } from "../types.ts";
-import { coroner } from "./index.ts";
+import { todos } from "./index.ts";
 
 const judged = (extra: object = {}) => ({
   verdict: "not-done", evidenceKey: null, quote: null, confidence: 0.95, firstStep: null, sensitive: false, ...extra,
@@ -21,7 +21,7 @@ function setup(answers: Record<string, unknown>, change: (world: FakeWorld) => v
   const fakes = createFakes(world, {
     now,
     model: {
-      "coroner.judge": ({ untrusted }: { untrusted?: Record<string, string> }) => {
+      "todos.judge": ({ untrusted }: { untrusted?: Record<string, string> }) => {
         seen.push(untrusted!);
         return answers[JSON.parse(untrusted!.todo!).title] ?? judged();
       },
@@ -29,10 +29,10 @@ function setup(answers: Record<string, unknown>, change: (world: FakeWorld) => v
   });
   const ctx: ChoreContext = {
     runId: "r1", nightId: "n1", now, timeZone: "UTC", connectors: fakes.connectors,
-    settings: { onboarded: true, trustLevel: "helper", bouncerRules: null },
-    config: { potluckSheetId: "", potluckRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 1, repoMaxChangedLines: 1 },
+    settings: { onboarded: true, trustLevel: "helper", inviteRules: null },
+    config: { signupSheetId: "", signupRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 1, repoMaxChangedLines: 1 },
   };
-  const plan = async () => coroner.decide(await coroner.gather(ctx), ctx);
+  const plan = async () => todos.decide(await todos.gather(ctx), ctx);
   return { ...fakes, ctx, plan, seen, tick: () => { clock += 60_000; } };
 }
 const FORM = "Send housing form to Ms. Frost";
@@ -48,7 +48,7 @@ describe("closing", () => {
     const { actions, skipped } = await plan();
     expect(actions).toHaveLength(1);
     expect(actions[0]).toMatchObject({
-      payload: { kind: "task.complete", taskId: "form" }, reversible: true, idempotencyKey: "n1:coroner:form:complete",
+      payload: { kind: "task.complete", taskId: "form" }, reversible: true, idempotencyKey: "n1:todos:form:complete",
       evidence: [{ sourceId: "m1", url: "https://mail.example.com/m1" }],
     });
     expect(actions[0]!.ask).toBeUndefined();
@@ -129,18 +129,18 @@ describe("shrinking", () => {
   test("shrinks, keeps the original, and undoes exactly", async () => {
     const { plan, ctx, world } = setup(shrink);
     const action = (await plan()).actions[0]!;
-    const { undo } = await coroner.act(action, ctx);
+    const { undo } = await todos.act(action, ctx);
     const essay = world.tasks.find((t) => t.id === "essay")!;
     expect(essay.title).toBe("Write one opening sentence");
     expect(essay.notes).toContain(ESSAY);
-    await coroner.undo(action, JSON.parse(JSON.stringify(undo)), ctx);
+    await todos.undo(action, JSON.parse(JSON.stringify(undo)), ctx);
     expect(essay).toMatchObject({ title: ESSAY, notes: "" });
   });
 
   test("does not shrink the same to-do again on a later night", async () => {
     const { plan, ctx, world, model } = setup(shrink);
-    await coroner.act((await plan()).actions[0]!, ctx);
-    model["coroner.judge"] = judged({ firstStep: "Write half a sentence" });
+    await todos.act((await plan()).actions[0]!, ctx);
+    model["todos.judge"] = judged({ firstStep: "Write half a sentence" });
     expect((await plan()).actions.filter((a) => a.target === "Write one opening sentence")).toEqual([]);
     expect(world.tasks.find((t) => t.id === "essay")!.title).toBe("Write one opening sentence");
   });
@@ -154,15 +154,15 @@ describe("acting safely", () => {
   test("completes, undoes, and won't undo over a newer change", async () => {
     const { plan, ctx, world, connectors, tick } = setup({ [FORM]: PROOF });
     const action = (await plan()).actions[0]!;
-    const first = await coroner.act(action, ctx);
+    const first = await todos.act(action, ctx);
     expect(world.tasks[0]!.status).toBe("completed");
-    await coroner.undo(action, first.undo!, ctx);
+    await todos.undo(action, first.undo!, ctx);
     expect(world.tasks[0]!.status).toBe("open");
 
-    const second = await coroner.act(action, ctx);
+    const second = await todos.act(action, ctx);
     tick();
     await connectors.tasks.update("form", { notes: "edited by Holly" });
-    await expect(coroner.undo(action, second.undo!, ctx)).rejects.toThrow(ConflictError);
+    await expect(todos.undo(action, second.undo!, ctx)).rejects.toThrow(ConflictError);
   });
 
   test("won't act twice, or on a to-do edited after the decision", async () => {
@@ -170,10 +170,10 @@ describe("acting safely", () => {
     const { actions } = await plan();
     const close = actions.find((a) => a.payload.kind === "task.complete")!;
     const shrink = actions.find((a) => a.payload.kind === "task.shrink")!;
-    await coroner.act(close, ctx);
-    await expect(coroner.act(close, ctx)).rejects.toThrow(ConflictError);
+    await todos.act(close, ctx);
+    await expect(todos.act(close, ctx)).rejects.toThrow(ConflictError);
     world.tasks.find((t) => t.id === "essay")!.notes = "Holly added this";
-    await expect(coroner.act(shrink, ctx)).rejects.toThrow(ConflictError);
+    await expect(todos.act(shrink, ctx)).rejects.toThrow(ConflictError);
   });
 
   test("gather and decide write nothing", async () => {

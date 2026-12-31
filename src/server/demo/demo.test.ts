@@ -13,7 +13,7 @@ const NOW = "2027-01-02T04:00:00Z"; // Jan 1, 10 PM in Chicago
 const at = (iso: string) => () => new Date(iso);
 const addRun = (db: Db, id: string, started: string, { trigger = "demo", status = "done", finished = started as string | null } = {}) =>
   db.prepare("INSERT INTO runs (id, night_id, trigger, status, started_at, finished_at) VALUES (?, ?, ?, ?, ?, ?)").run(id, id, trigger, status, started, finished);
-const addAction = (db: Db, id: string, runId: string, status: string, chore = "coroner", payload: object = {}) =>
+const addAction = (db: Db, id: string, runId: string, status: string, chore = "todos", payload: object = {}) =>
   db.prepare(`INSERT INTO actions (id, idempotency_key, run_id, chore, status, action, decision, undo, updated_at)
     VALUES (?, ?, ?, ?, ?, ?, '{}', '{}', '')`).run(id, id, runId, chore, status, JSON.stringify({ payload }));
 const actionRow = (db: Db, id: string) => db.prepare("SELECT status, undo FROM actions WHERE id = ?").get(id);
@@ -138,11 +138,11 @@ describe("sample house", () => {
     const { house: { connectors: c, world } } = open();
     await Promise.all([
       c.calendar.setMyResponse("robotics", "accepted"),
-      c.sheets.write("potluck", [{ range: "Signup!F4", value: "Try a main" }]),
+      c.sheets.write("signups", [{ range: "Signup!F4", value: "Try a main" }]),
       c.tasks.complete("form"), c.tasks.complete("wreath"),
     ]);
     expect(world().events.find((e) => e.id === "robotics")!.attendees.find((a) => a.self)!.response).toBe("accepted");
-    expect((await c.sheets.read("potluck", SAMPLE_SHEET.potluckRange))[3]).toEqual(["Robin", "Fudge brownies", "Dessert", "robin@example.com", "Family recipe!", "Try a main"]);
+    expect((await c.sheets.read("signups", SAMPLE_SHEET.signupRange))[3]).toEqual(["Robin", "Fudge brownies", "Dessert", "robin@example.com", "Family recipe!", "Try a main"]);
     expect(world().tasks.filter((t) => t.status === "completed").map((t) => t.id)).toEqual(["form", "wreath"]);
   });
 

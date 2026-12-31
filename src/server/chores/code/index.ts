@@ -26,7 +26,7 @@ Rules:
 - "summary" is one plain sentence saying what changed.
 - If there is no clear, small fix, reply {"fix": null}.`;
 
-export interface RepoGathered {
+export interface CodeGathered {
   repo: string;
   /** Small enough to try, oldest first. */
   issues: Issue[];
@@ -40,8 +40,8 @@ export interface RepoGathered {
 
 interface Target { slug: string; name: string; issue: Issue | null; prompt: string; hint: string; untrusted: Record<string, string> }
 
-export const repoFixer: Chore<RepoGathered> = {
-  id: "repo-fixer",
+export const codeFixes: Chore<CodeGathered> = {
+  id: "code",
   title: "Code",
 
   async gather(ctx) {
@@ -156,7 +156,7 @@ function issueTarget(issue: Issue): Target {
 }
 
 /** No labeled issue worked out, so look for a failing test, a broken link or a typo. */
-async function ownTarget(gathered: RepoGathered, ctx: ChoreContext): Promise<Target> {
+async function ownTarget(gathered: CodeGathered, ctx: ChoreContext): Promise<Target> {
   const target = { slug: OWN_SLUG, name: "A small fix", issue: null };
   const tests = await runTests([], ctx);
   if (tests.status === "failed") {
@@ -170,7 +170,7 @@ async function ownTarget(gathered: RepoGathered, ctx: ChoreContext): Promise<Tar
   return { ...target, hint: "", prompt: "Find one obvious spelling mistake in the documentation or comments and fix it.", untrusted: {} };
 }
 
-async function tryTarget(target: Target, gathered: RepoGathered, ctx: ChoreContext): Promise<{ action: ProposedAction } | { skip: SkippedItem }> {
+async function tryTarget(target: Target, gathered: CodeGathered, ctx: ChoreContext): Promise<{ action: ProposedAction } | { skip: SkippedItem }> {
   const skip = (reason: string) => ({ skip: { target: target.name, reason } });
   const shown = pickContext(gathered.files, target.hint);
   const answer = await askModel(target, shown, ctx);
@@ -238,8 +238,8 @@ function propose({ target, fix, files, before, tests, size }: Proposal, ctx: Cho
   const ask = askReason(size, tests, ctx);
   return {
     // One pull request a night, whichever fix a rerun lands on.
-    idempotencyKey: `${ctx.nightId}:repo-fixer:${repo}:open-pr`,
-    chore: "repo-fixer",
+    idempotencyKey: `${ctx.nightId}:code:${repo}:open-pr`,
+    chore: "code",
     payload: {
       kind: "repo.open-pr", repo, branch: branchFor(target.slug, ctx),
       title: titleFor(fix.kind, files), body: bodyFor(fix, files, issue, command, tests), files,

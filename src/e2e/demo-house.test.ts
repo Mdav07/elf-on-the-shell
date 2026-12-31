@@ -14,7 +14,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async () => { throw new Error("The demo must not use the network"); });
   house = openHouse({ DB_PATH: ":memory:" });
   house.connectors.model.json = async (request) => {
-    if (request.name !== "coroner.judge") throw new Error("No model");
+    if (request.name !== "todos.judge") throw new Error("No model");
     return request.parse(judge(request));
   };
   app = createApp(house);
@@ -27,7 +27,7 @@ const state = async () => (await (await app.request("/api/house")).json()) as Ho
 async function moveIn() {
   const text = `${RULE_PRESETS[0].text}\n${RULE_PRESETS[1].text}`;
   expect((await post("/api/rules/interpret", { text })).status).toBe(200);
-  expect((await post("/api/onboarding", { trustLevel: "helper", bouncerRules: { text, interpretation: [] } })).status).toBe(200);
+  expect((await post("/api/onboarding", { trustLevel: "helper", inviteRules: { text, interpretation: [] } })).status).toBe(200);
 }
 async function sleep() {
   expect((await post("/api/night")).status).toBe(202);

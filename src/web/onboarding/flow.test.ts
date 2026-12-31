@@ -24,13 +24,13 @@ describe("onboarding flow", () => {
     expect(run(firstPage, back).page).toBe("meet");
   });
   it("starts from saved choices, without typed rules when typing is off", () => {
-    const current = { elf, trustLevel: "watch" as const, bouncerRules: { text: `${text}\nNo karaoke`, interpretation: [] } };
+    const current = { elf, trustLevel: "watch" as const, inviteRules: { text: `${text}\nNo karaoke`, interpretation: [] } };
     expect(startFlow(current, false)).toMatchObject({ elf, trustLevel: "watch", pickedIds: [one.id], freeText: "" });
     expect(startFlow(current, true).freeText).toBe("No karaoke");
   });
   it("ticks two rules for newcomers, but never adds any to saved choices", () => {
     expect(startFlow(undefined, false)).toEqual({ ...firstPage, pickedIds: ["no-mornings", "robotics"] });
-    expect(startFlow({ elf, trustLevel: "helper", bouncerRules: null }, false).pickedIds).toEqual([]);
+    expect(startFlow({ elf, trustLevel: "helper", inviteRules: null }, false).pickedIds).toEqual([]);
   });
   it("needs a rule before it continues", () => {
     const flow = run(onRules, { type: "read-rules" });

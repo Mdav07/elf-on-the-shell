@@ -3,17 +3,17 @@ import { demoWorld } from "../../fixtures/world.ts";
 import { RULE_PRESETS } from "../shared/rule-presets.ts";
 import type { HouseState, ReportedAction, TrustLevel } from "../shared/types.ts";
 import { createApp, type AppDeps } from "../server/app.ts";
-import { bouncer, interpretRules } from "../server/chores/bouncer/index.ts";
-import { coroner } from "../server/chores/coroner/index.ts";
-import { crash } from "../server/chores/crash/index.ts";
-import { potluck } from "../server/chores/potluck/index.ts";
-import { repoFixer } from "../server/chores/repo-fixer/index.ts";
+import { invites, interpretRules } from "../server/chores/invites/index.ts";
+import { todos } from "../server/chores/todos/index.ts";
+import { calendarClashes } from "../server/chores/calendar/index.ts";
+import { signups } from "../server/chores/signups/index.ts";
+import { codeFixes } from "../server/chores/code/index.ts";
 import type { Chore } from "../server/chores/types.ts";
 import { createFakes, type FakeWorld, type ModelScript } from "../server/connectors/fakes.ts";
 import { openDb } from "../server/db/index.ts";
 
 export const NOW = new Date("2026-12-31T08:00:00Z");
-export const CHORES = [potluck, bouncer, coroner, crash, repoFixer] as Chore[];
+export const CHORES = [signups, invites, todos, calendarClashes, codeFixes] as Chore[];
 
 /** A sensible judge: only the housing form is done, and only the essay is big. */
 export const judge = ({ untrusted }: { untrusted?: Record<string, string> }) => {
@@ -38,14 +38,14 @@ export function openHouse({ seed: given, change, model, deps: extra }: HouseOpti
     seed.emails.push({ id: `hi-${to}`, from: seed.myEmail, to, date: "2026-11-01T09:00:00Z", subject: "Hello", body: "Nice to meet you.", url: "https://mail.example.com/hi" });
   }
   change?.(seed);
-  const fakes = createFakes(seed, { now: () => NOW, model: { "coroner.judge": judge, "repo-fix": typoFix, ...model } });
+  const fakes = createFakes(seed, { now: () => NOW, model: { "todos.judge": judge, "repo-fix": typoFix, ...model } });
   const logs: string[] = [];
   let ticks = 0;
   const now = () => new Date(NOW.getTime() + ticks++);
   const deps: AppDeps = {
     db: openDb(), chores: CHORES, connectors: fakes.connectors, timeZone: "UTC", houseUrl: "https://elf.example.com", now, random: () => 0,
     log: (m) => logs.push(m),
-    config: { potluckSheetId: "potluck", potluckRange: "A1:E20", repo: "demo/repo", repoTestCommand: "npm test", repoMaxFiles: 3, repoMaxChangedLines: 50 },
+    config: { signupSheetId: "signups", signupRange: "A1:E20", repo: "demo/repo", repoTestCommand: "npm test", repoMaxFiles: 3, repoMaxChangedLines: 50 },
     interpretRules: (text) => interpretRules(text, fakes.connectors.model),
     demo: { check: () => ({ allowed: true, reason: null, nextRunAt: null, runsLeftToday: 5 }), sampleData: true },
     allowedRuleTexts: null, ...extra,
@@ -61,7 +61,7 @@ export function openHouse({ seed: given, change, model, deps: extra }: HouseOpti
     async moveIn(trustLevel: TrustLevel = "helper", rules: string[] = [RULE_PRESETS[0].text, RULE_PRESETS[1].text]) {
       const text = rules.join("\n");
       if (text && (await post("/api/rules/interpret", { text })).status !== 200) throw new Error("Rules were refused");
-      const response = await post("/api/onboarding", { trustLevel, bouncerRules: { text, interpretation: [] } });
+      const response = await post("/api/onboarding", { trustLevel, inviteRules: { text, interpretation: [] } });
       if (response.status !== 200) throw new Error(`Onboarding failed: ${await response.text()}`);
     },
     async sleep() {
@@ -89,4 +89,5 @@ export function visibleText(value: unknown): string[] {
   if (value && typeof value === "object") return Object.entries(value).flatMap(([k, v]) => (CODE_FIELDS.has(k) ? [] : visibleText(v)));
   return [];
 }
-export const CHORE_NAMES = /load balancer|bouncer|coroner|crash[- ]?(test|dummy)|repo[- ]?fixer/i;
+/** Chore IDs are for the code. People read ordinary words, such as "to-dos". */
+export const CHORE_NAMES = /\b(invites|todos)\b/i;

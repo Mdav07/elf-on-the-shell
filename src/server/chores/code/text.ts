@@ -22,12 +22,11 @@ export const titleFor = (kind: FixKind, files: FileChange[]) => `Fix ${LABEL[kin
 export const plainFor = (repo: string, kind: FixKind, files: FileChange[], issue: Issue | null) =>
   `Open a pull request in ${repo} that fixes ${LABEL[kind]} in ${where(files)}${issue ? ` (issue #${issue.number})` : ""}. You decide on merging.`;
 
-/** The model's words, minus anything that could ping people, link out, close issues or name our internals. */
+/** The model's words, minus anything that could ping people, link out or close issues. */
 export function cleanSummary(text: string): string {
   return redactSecrets(text)
     .replace(/\b(https?:\/\/|www\.)\S+/gi, "")
     .replace(/\bgh-\d+/gi, "")
-    .replace(/\b(repo[-_ ]?fixer|potluck load balancer|the bouncer|the coroner|crash test dummy)\b/gi, "the elf")
     .replace(/[@#<>[\]`*_|\\]/g, "")
     .replace(/\s+/g, " ").trim().slice(0, 200);
 }

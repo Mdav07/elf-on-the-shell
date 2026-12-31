@@ -4,14 +4,14 @@ import { decideAll, MAX_ACTIONS_PER_CHORE } from "./index.ts";
 
 const complete: ActionPayload = { kind: "task.complete", taskId: "t" };
 const decline: ActionPayload = { kind: "calendar.decline", eventId: "e", templateId: "event-decline" };
-const nudge: ActionPayload = { kind: "message.template", templateId: "potluck-nudge", to: "ivy@example.com", params: {} };
+const nudge: ActionPayload = { kind: "message.template", templateId: "signup-nudge", to: "ivy@example.com", params: {} };
 const freeform: ActionPayload = { kind: "message.freeform", to: "ivy@example.com", text: "hi" };
 
-const CHORE: Partial<Record<string, ChoreId>> = { "calendar.decline": "bouncer", "message.template": "potluck", "message.freeform": "potluck", "repo.open-pr": "repo-fixer" };
+const CHORE: Partial<Record<string, ChoreId>> = { "calendar.decline": "invites", "message.template": "signups", "message.freeform": "signups", "repo.open-pr": "code" };
 const pr = (repo: string): ActionPayload => ({ kind: "repo.open-pr", repo, branch: "elf/1", title: "Fix typo", body: "", files: [] });
 function action(payload: ActionPayload = complete, extra: Partial<ProposedAction> = {}): ProposedAction {
   return {
-    idempotencyKey: "k", chore: CHORE[payload.kind] ?? "coroner", payload, target: "Laundry", plain: "Mark Laundry as done.", rhyme: "", reason: "It is folded.",
+    idempotencyKey: "k", chore: CHORE[payload.kind] ?? "todos", payload, target: "Laundry", plain: "Mark Laundry as done.", rhyme: "", reason: "It is folded.",
     evidence: [{ type: "task", sourceId: "t", summary: "Folded", observedAt: "" }], confidence: 0.95, reversible: true, contactsPeople: false, sensitive: false, urgent: false, ...extra,
   };
 }
@@ -36,7 +36,7 @@ describe.each(["helper", "trusted"] as const)("always asks at %s", (level) => {
     ["low confidence", action(complete, { confidence: 0.5 }), "low-confidence"],
     ["broken confidence", action(complete, { confidence: Number.NaN }), "low-confidence"],
     ["no evidence", action(complete, { evidence: [] }), "no-evidence"],
-    ["another chore's action", action(decline, { chore: "coroner" }), "unknown-action"],
+    ["another chore's action", action(decline, { chore: "todos" }), "unknown-action"],
     ["an unknown template", action({ ...nudge, templateId: "buy-now" } as unknown as ActionPayload), "unknown-template"],
     ["conflicting rules", action(decline, { ask: { code: "rules-conflict", detail: "Two rules disagree." } }), "rules-conflict"],
     ["unknown senders", action(decline, { ask: { code: "unknown-sender", detail: "Who is this?" } }), "unknown-sender"],

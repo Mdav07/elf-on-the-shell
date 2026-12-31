@@ -7,7 +7,7 @@ import {
 } from "./schedule.ts";
 import { clock, dayOf, iso, minutes, type Day } from "./time.ts";
 
-export interface CrashGathered { day: Day; events: CalendarEvent[] }
+export interface CalendarGathered { day: Day; events: CalendarEvent[] }
 
 const RHYMES = [
   "Crash, bang, jingle! Now each plan is single.",
@@ -36,8 +36,8 @@ function toAction(move: Move, ctx: ChoreContext): ProposedAction {
   const names = because.map((b) => quoted(b.event)).join(" and ");
 
   return {
-    idempotencyKey: `${ctx.nightId}:crash:move:${event.id}`,
-    chore: "crash",
+    idempotencyKey: `${ctx.nightId}:calendar:move:${event.id}`,
+    chore: "calendar",
     payload: { kind: "calendar.move", eventId: event.id, etag: event.etag, start: iso(to.start), end: iso(to.end) },
     target: `${name(event)}, ${at(block.start)}`,
     plain: `Move ${quoted(event)} from ${at(block.start)} to ${at(to.start)}.${shared ? " Guests will see." : ""}`,
@@ -60,7 +60,7 @@ function toAction(move: Move, ctx: ChoreContext): ProposedAction {
   };
 }
 
-function skippedItems(plan: Schedule, { day, events }: CrashGathered, ctx: ChoreContext): SkippedItem[] {
+function skippedItems(plan: Schedule, { day, events }: CalendarGathered, ctx: ChoreContext): SkippedItem[] {
   const blocks = busyBlocks(events);
   const at = (t: number) => clock(t, ctx.timeZone);
   const target = ([a, b]: Pair) => `${name(a.event)} and ${name(b.event)}, ${at(Math.max(a.start, b.start))}`;
@@ -103,8 +103,8 @@ async function reread(id: string, ctx: ChoreContext): Promise<CalendarEvent> {
   }
 }
 
-export const crash: Chore<CrashGathered> = {
-  id: "crash",
+export const calendarClashes: Chore<CalendarGathered> = {
+  id: "calendar",
   title: "Tomorrow's calendar",
 
   async gather(ctx) {
@@ -157,4 +157,4 @@ export const crash: Chore<CrashGathered> = {
   },
 };
 
-export default crash;
+export default calendarClashes;

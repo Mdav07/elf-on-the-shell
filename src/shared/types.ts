@@ -1,7 +1,7 @@
 /** Shared contracts. Change only with a team post: every task builds on these. */
 import type { ElfProfile } from "./elf.ts";
 
-export const CHORE_IDS = ["potluck", "bouncer", "coroner", "crash", "repo-fixer"] as const;
+export const CHORE_IDS = ["signups", "invites", "todos", "calendar", "code"] as const;
 /** Internal only: never show these IDs or the chore names to people. It is all just the elf. */
 export type ChoreId = (typeof CHORE_IDS)[number];
 
@@ -35,7 +35,7 @@ export type ActionPayload =
   | { kind: "calendar.move"; eventId: string; etag: string; start: string; end: string }
   | { kind: "task.complete"; taskId: string }
   | { kind: "task.shrink"; taskId: string; title: string; notes: string }
-  | { kind: "message.template"; templateId: "potluck-nudge"; to: string; params: Record<string, string> }
+  | { kind: "message.template"; templateId: "signup-nudge"; to: string; params: Record<string, string> }
   | { kind: "message.freeform"; to: string; text: string }
   | { kind: "repo.open-pr"; repo: string; branch: string; title: string; body: string; files: FileChange[] };
 export type ActionKind = ActionPayload["kind"];
@@ -121,7 +121,7 @@ export interface NightReport {
   chores: ChoreReport[];
 }
 
-export interface BouncerRules {
+export interface InviteRules {
   text: string;
   /** How the elf understood the text, one rule per line. */
   interpretation: string[];
@@ -131,7 +131,7 @@ export interface BouncerRules {
 export interface Settings {
   onboarded: boolean;
   trustLevel: TrustLevel;
-  bouncerRules: BouncerRules | null;
+  inviteRules: InviteRules | null;
   /** The server always fills this in. If it is missing, use DEFAULT_ELF. */
   elf?: ElfProfile;
 }

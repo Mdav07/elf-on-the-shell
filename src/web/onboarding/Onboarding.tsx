@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { Api } from "../../shared/api.ts";
-import type { BouncerRules } from "../../shared/types.ts";
+import type { InviteRules } from "../../shared/types.ts";
 import { ElfLookContext } from "../elf";
 import { Bubble } from "../theme";
 import { elfPose, PAGES, rulesText, startFlow, step, textToRead, withTimeout, type SavedChoices } from "./flow.ts";
@@ -12,7 +12,7 @@ import "./onboarding.css";
 
 export interface OnboardingProps {
   /** Returns how the elf understood the rules. Rejects with an Error whose message is safe to show. */
-  interpretRules: (text: string) => Promise<BouncerRules>;
+  interpretRules: (text: string) => Promise<InviteRules>;
   /** Saves the choices. Rejects like interpretRules. The parent decides what to show once it resolves. */
   onFinish: (choice: Api["POST /api/onboarding"]["body"]) => Promise<void>;
   /** Off by default: in the public demo visitors may only combine preset rules. */
@@ -59,7 +59,7 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
     saving.current = true;
     send({ type: "saving", saving: { status: "busy" } });
     try {
-      await withTimeout(onFinish({ trustLevel: flow.trustLevel, bouncerRules: flow.reading.rules, elf: flow.elf }), TIMEOUT_MS);
+      await withTimeout(onFinish({ trustLevel: flow.trustLevel, inviteRules: flow.reading.rules, elf: flow.elf }), TIMEOUT_MS);
       send({ type: "saving", saving: { status: "done" } });
     } catch (error) {
       send({ type: "saving", saving: { status: "failed", error: messageOf(error) } });
