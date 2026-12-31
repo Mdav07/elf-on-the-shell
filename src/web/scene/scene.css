@@ -158,6 +158,8 @@
 .room__says.room__says--low { top: 58svh; }
 
 /* The Shell and Santa's workshop */
+/* Standing still, the second trail in each column hangs below the first. */
+.shell__fall + .shell__fall { transform: translateY(330px); }
 @media (prefers-reduced-motion: no-preference) {
   .room__giggle { animation: room-giggle 2.6s ease-in-out infinite; }
   .shell__fall { animation: shell-fall 12s linear infinite; }
