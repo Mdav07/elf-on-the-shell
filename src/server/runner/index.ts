@@ -17,6 +17,8 @@ export interface RunnerDeps {
   houseUrl: string;
   now?: () => Date;
   random?: () => number;
+  /** Runs once the night is claimed and before any chore, for example to reset the sample house. */
+  prepare?: (runId: string) => Promise<void>;
   /** Holds the Sprite awake during the night. */
   keepAwake?: () => Promise<void>;
   /** Limit for each chore's reading and deciding. */
@@ -89,6 +91,7 @@ async function work(deps: RunnerDeps, night: { runId: string; nightId: string; t
   const { db, log = console.error } = deps;
   const ctx = contextFor(deps, night);
   await deps.keepAwake?.().catch((error: unknown) => log(`Keep-awake failed: ${errorText(error)}`));
+  await deps.prepare?.(night.runId);
   const chores: ChoreReport[] = [];
   for (const chore of deps.chores) {
     setValue(db, CURRENT_CHORE, chore.id);
