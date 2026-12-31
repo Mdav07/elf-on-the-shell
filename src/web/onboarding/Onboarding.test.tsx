@@ -5,7 +5,7 @@ import { Onboarding } from "./Onboarding.tsx";
 import { ConfirmPage, RulesPage, TrustPage } from "./pages.tsx";
 
 const noop = () => {};
-const base = { send: noop, headingRef: null };
+const base = { send: noop };
 const rulesPage = (allowFreeText: boolean) =>
   renderToStaticMarkup(<RulesPage {...base} flow={firstPage} allowFreeText={allowFreeText} onRead={noop} />);
 
@@ -19,7 +19,7 @@ describe("onboarding pages", () => {
     const html = renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />);
     expect(html.match(/type="radio"/g)).toHaveLength(3);
     expect(html.match(/<input[^>]*checked=""[^>]*>/g)).toEqual([expect.stringContaining('value="helper"')]);
-    for (const word of ["Delete", "merge", "medical", "legal", "financial", "exams", "own words", "clash", "sender"]) expect(html).toContain(word);
+    for (const word of ["Delete", "merge", "medical", "legal", "financial", "exams", "my own words", "clash", "sender"]) expect(html).toContain(word);
   });
   it("has no text box unless free text is allowed", () => {
     expect(rulesPage(false)).not.toMatch(/<textarea|type="text"/);
