@@ -41,6 +41,6 @@ Attach the demo video, narrated if there is a recording (the `demo-recorder` bra
 
 - [x] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
 - [x] The demo URL opens signed out at laptop and phone sizes
-- [ ] A night runs on the public site (one ran on the Sprite while it was private)
+- [x] A night runs on the public site, signed out, from setup to undo
 - [x] At least one Sprites connector has made a real call, and only working ones are named
 - [ ] The post includes the demo and tags Fly.io
