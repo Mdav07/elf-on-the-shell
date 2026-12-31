@@ -10,8 +10,9 @@ const LABEL = "elf";
 const MAX_ISSUES = 2;
 const MAX_ISSUE_CHARS = 4_000;
 const TEST_TIMEOUT_MS = 120_000;
-/** Branch names to try when a crashed run left one behind. */
-const BRANCH_TRIES = 3;
+/** Only stops a runaway loop. Each night has its own names, so leftovers never add up. */
+const BRANCH_TRIES = 20;
+const WAITING = "A pull request for it is already waiting for your review.";
 const SENSITIVE = /\b(licen[sc]e|legal|privacy|terms|medical|health|financ\w*|payment|billing|tax|exam)\b/i;
 
 const SYSTEM = `You make one very small, safe fix in a code repository.
@@ -30,6 +31,8 @@ export interface RepoGathered {
   /** Small enough to try, oldest first. */
   issues: Issue[];
   skipped: SkippedItem[];
+  /** True if a pull request from an earlier night is still open. */
+  waiting: boolean;
   allPaths: string[];
   /** Readable files only. Secret-like files are never downloaded. */
   files: FileChange[];
@@ -44,20 +47,20 @@ export const repoFixer: Chore<RepoGathered> = {
   async gather(ctx) {
     const { repo } = ctx.config;
     const { github } = ctx.connectors;
-    if (!repo) return { repo, issues: [], skipped: [{ target: "Code", reason: "No repo is set up yet." }], allPaths: [], files: [] };
+    if (!repo) return { repo, issues: [], skipped: [{ target: "Code", reason: "No repo is set up yet." }], waiting: false, allPaths: [], files: [] };
     assertAllowedRepo(repo, ctx.config.repo);
 
-    // One fix at a time: don't pile up pull requests while an earlier one waits for review.
-    const night = nightSlug(ctx.nightId);
-    const waiting = (await github.listOpenPrs(repo)).find((pr) => pr.branch.startsWith("elf/") && !pr.branch.includes(night));
-    if (waiting) {
-      return { repo, issues: [], skipped: [{ target: `Pull request #${waiting.number}`, reason: "An earlier fix is still waiting for your review." }], allPaths: [], files: [] };
-    }
-
     const labeled = (await github.listIssues(repo, LABEL)).filter((i) => i.labels.includes(LABEL)).sort((a, b) => a.number - b.number);
+    // Tonight's own pull request doesn't count: a rerun has to propose the same action again.
+    const earlier = (await github.listOpenPrs(repo)).flatMap((pr) => {
+      const slug = slugOf(pr.branch);
+      return slug && !isAttempt(pr.branch, branchFor(slug, ctx)) ? [slug] : [];
+    });
+    const isWaiting = (issue: Issue) => earlier.includes(issueSlug(issue));
     const isSmall = (issue: Issue) => issue.title.length + issue.body.length <= MAX_ISSUE_CHARS;
-    const issues = labeled.filter(isSmall).slice(0, MAX_ISSUES);
-    const skipped = labeled.filter((i) => !isSmall(i)).map((i) => ({ target: issueName(i), reason: "It is too long to be a small fix." }));
+    const issues = labeled.filter((i) => !isWaiting(i) && isSmall(i)).slice(0, MAX_ISSUES);
+    const skipped = labeled.filter((i) => isWaiting(i) || !isSmall(i))
+      .map((i) => ({ target: issueName(i), reason: isWaiting(i) ? WAITING : "It is too long to be a small fix." }));
 
     const allPaths = await github.listFiles(repo);
     const hint = issues.map((i) => `${i.title}\n${i.body}`).join("\n");
@@ -67,20 +70,23 @@ export const repoFixer: Chore<RepoGathered> = {
       if (content === null || content.includes("\0") || Buffer.byteLength(content) > MAX_FILE_BYTES || findSecrets(content).length) continue;
       files.push({ path, content });
     }
-    return { repo, issues, skipped, allPaths, files };
+    return { repo, issues, skipped, waiting: earlier.length > 0, allPaths, files };
   },
 
   async decide(gathered, ctx) {
     const skipped = [...gathered.skipped];
     if (!gathered.repo) return { actions: [], skipped };
     assertAllowedRepo(gathered.repo, ctx.config.repo);
-    if (gathered.files.length === 0 && gathered.skipped.some((x) => x.target.startsWith("Pull request #"))) return { actions: [], skipped };
     if (gathered.files.length === 0) return { actions: [], skipped: [...skipped, { target: "Code", reason: "There were no files the elf could safely fix." }] };
 
     for (const issue of gathered.issues) {
       const result = await tryTarget(issueTarget(issue), gathered, ctx);
       if ("action" in result) return { actions: [result.action], skipped };
       skipped.push(result.skip);
+    }
+    // The code still has whatever the open pull request fixes, so looking around could find the same thing again.
+    if (gathered.waiting) {
+      return { actions: [], skipped: [...skipped, { target: "Another small fix", reason: "An earlier pull request is still waiting for your review." }] };
     }
     const result = await tryTarget(await ownTarget(gathered, ctx), gathered, ctx);
     return "action" in result ? { actions: [result.action], skipped } : { actions: [], skipped: [...skipped, result.skip] };
@@ -90,19 +96,21 @@ export const repoFixer: Chore<RepoGathered> = {
     if (action.payload.kind !== "repo.open-pr") throw new Error("The elf can only open pull requests here.");
     const { repo, branch, title, body, files } = action.payload;
     assertAllowedRepo(repo, ctx.config.repo);
-    if (!/^elf\/[a-z0-9-]+$/.test(branch)) throw new Error("The elf only works on its own branches.");
+    const slug = slugOf(branch);
+    if (!slug || !/^elf\/[a-z0-9-]+$/.test(branch)) throw new Error("The elf only works on its own branches.");
     if (files.length === 0 || new Set(files.map((f) => f.path)).size !== files.length) throw new PatchError("The fix has no usable files.");
     for (const file of files) assertSafeChange(file.path, file.content, file.content);
 
     const { github } = ctx.connectors;
-    const branches = Array.from({ length: BRANCH_TRIES }, (_, i) => i === 0 ? branch : `${branch}-${i + 1}`);
-    for (const name of branches) {
-      const [existing] = await github.findOpenPrs(repo, name);
-      if (existing) return opened(repo, existing);
-    }
+    const open = await github.listOpenPrs(repo);
+    const mine = open.find((pr) => isAttempt(pr.branch, branch));
+    if (mine) return opened(repo, mine);
+    // Approval can come after a later night opened one. Don't adopt it: undo would then close the wrong one.
+    const repeats = (pr: PullRequest) => slug === OWN_SLUG ? slugOf(pr.branch) !== null && pr.title === title : slugOf(pr.branch) === slug;
+    if (open.some(repeats)) throw new ConflictError("A pull request for this is already open, so I didn't open another.");
 
     await confirmStillSafe(action, files, ctx);
-    const fresh = await createFreshBranch(repo, branches, ctx);
+    const fresh = await createFreshBranch(repo, branch, ctx);
     await github.commitFiles(repo, fresh, title, files);
     try {
       return opened(repo, await github.openPr(repo, { branch: fresh, title, body }));
@@ -126,12 +134,22 @@ export const repoFixer: Chore<RepoGathered> = {
   },
 };
 
-const nightSlug = (nightId: string) => nightId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const OWN_SLUG = "small-fix";
+const issueSlug = (issue: Issue) => `issue-${issue.number}`;
+/** What one of the elf's branches is for, or null if it isn't the elf's. */
+const slugOf = (branch: string) => /^elf\/(issue-\d+|small-fix)-/.exec(branch)?.[1] ?? null;
+function branchFor(slug: string, ctx: ChoreContext) {
+  const night = ctx.nightId.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+  return `elf/${slug}-${night}`;
+}
+/** The planned branch, or a numbered retry of it. */
+const isAttempt = (branch: string, planned: string) => branch.startsWith(planned) && /^(-\d{1,2})?$/.test(branch.slice(planned.length));
+
 const issueName = (issue: Issue) => `Issue #${issue.number}: ${issue.title.slice(0, 80)}`;
 
 function issueTarget(issue: Issue): Target {
   return {
-    slug: `issue-${issue.number}`, name: issueName(issue), issue, hint: `${issue.title}\n${issue.body}`,
+    slug: issueSlug(issue), name: issueName(issue), issue, hint: `${issue.title}\n${issue.body}`,
     prompt: "Fix the problem the issue describes, if it is a small and clear one.",
     untrusted: { issue_title: issue.title, issue_body: issue.body },
   };
@@ -139,7 +157,7 @@ function issueTarget(issue: Issue): Target {
 
 /** No labeled issue worked out, so look for a failing test, a broken link or a typo. */
 async function ownTarget(gathered: RepoGathered, ctx: ChoreContext): Promise<Target> {
-  const target = { slug: "small-fix", name: "A small fix", issue: null };
+  const target = { slug: OWN_SLUG, name: "A small fix", issue: null };
   const tests = await runTests([], ctx);
   if (tests.status === "failed") {
     return { ...target, hint: tests.summary, prompt: "The tests fail. Fix the cause if it is small and clear.", untrusted: { test_output: tests.summary } };
@@ -212,7 +230,6 @@ function propose({ target, fix, files, before, tests, size }: Proposal, ctx: Cho
   const { issue } = target;
   const observedAt = ctx.now().toISOString();
   const passed = tests.status === "passed";
-  const night = nightSlug(ctx.nightId);
   const evidence: Evidence[] = [
     ...(issue ? [{ type: "issue" as const, sourceId: String(issue.number), url: issue.url, summary: issueName(issue), observedAt }] : []),
     ...files.map((f) => ({ type: "file" as const, sourceId: fileVersion(f.path, before(f.path)), summary: `Changes ${f.path}`, observedAt })),
@@ -224,7 +241,7 @@ function propose({ target, fix, files, before, tests, size }: Proposal, ctx: Cho
     idempotencyKey: `${ctx.nightId}:repo-fixer:${repo}:open-pr`,
     chore: "repo-fixer",
     payload: {
-      kind: "repo.open-pr", repo, branch: `elf/${target.slug}-${night}`,
+      kind: "repo.open-pr", repo, branch: branchFor(target.slug, ctx),
       title: titleFor(fix.kind, files), body: bodyFor(fix, files, issue, command, tests), files,
     },
     target: issue ? target.name : titleFor(fix.kind, files),
@@ -272,8 +289,9 @@ async function confirmStillSafe(action: ProposedAction, files: FileChange[], ctx
  * A leftover branch may hold half a commit or someone's work, and we can't see inside it.
  * So never write to it: take the next name, which starts clean from the main branch.
  */
-async function createFreshBranch(repo: string, branches: string[], ctx: ChoreContext): Promise<string> {
-  for (const name of branches) {
+async function createFreshBranch(repo: string, planned: string, ctx: ChoreContext): Promise<string> {
+  for (let attempt = 1; attempt <= BRANCH_TRIES; attempt++) {
+    const name = attempt === 1 ? planned : `${planned}-${attempt}`;
     try {
       await ctx.connectors.github.createBranch(repo, name);
       return name;
