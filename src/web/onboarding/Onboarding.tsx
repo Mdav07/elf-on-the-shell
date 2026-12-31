@@ -1,10 +1,11 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { BouncerRules, TrustLevel } from "../../shared/types.ts";
-import { elfPose, firstPage, PAGES, rulesText, step, textToRead, withTimeout, type Flow } from "./flow.ts";
+import { Bubble } from "../theme";
+import { elfPose, PAGES, rulesText, startFlow, step, textToRead, withTimeout } from "./flow.ts";
 import { elfLine } from "./lines.ts";
-import { ConfirmPage, DonePage, MeetPage, RulesPage, TrustPage } from "./pages.tsx";
+import { ConfirmPage, MeetPage, RulesPage, TrustPage } from "./pages.tsx";
 import { readableRules } from "./rules.ts";
-import { Scene, type Setting } from "./Scene.tsx";
+import { Stage } from "./Stage.tsx";
 import "./onboarding.css";
 
 export interface OnboardingProps {
@@ -14,16 +15,18 @@ export interface OnboardingProps {
   onFinish: (choice: { trustLevel: TrustLevel; bouncerRules: BouncerRules }) => Promise<void>;
   /** Off by default: in the public demo visitors may only combine preset rules. */
   allowFreeText?: boolean;
+  /** Choices already saved, when someone comes back to change them. Read once, on opening. */
+  current?: { trustLevel: TrustLevel; bouncerRules: BouncerRules | null };
 }
 
 const TIMEOUT_MS = 45_000;
 const messageOf = (error: unknown) => (error instanceof Error && error.message) || "Something went wrong.";
 
-export function Onboarding({ interpretRules, onFinish, allowFreeText = false }: OnboardingProps) {
-  const [flow, send] = useReducer(step, firstPage);
+export function Onboarding({ interpretRules, onFinish, allowFreeText = false, current }: OnboardingProps) {
+  const [flow, send] = useReducer(step, null, () => startFlow(current, allowFreeText));
   const looksAway = useLooksAway(flow.page === "meet");
   const saving = useRef(false);
-  const book = useRef<HTMLElement>(null);
+  const screen = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pose = elfPose(flow, looksAway);
   const saved = flow.saving.status === "done";
@@ -34,7 +37,7 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false }: 
     if (lastView.current === view) return;
     lastView.current = view;
     heading.current?.focus({ preventScroll: true });
-    book.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    screen.current?.scrollIntoView({ block: "start", behavior: "instant" });
   }, [view]);
 
   function readRules() {
@@ -61,23 +64,26 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false }: 
     }
   }
 
-  const page = { flow, send, headingRef: heading };
+  const page = { flow, send };
+  // Solo: just the elf. Wall: things on the wall. Duo: the elf beside things on the wall.
+  const layout = view === "trust" ? "wall" : view === "rules" || view === "confirm-ready" ? "duo" : "solo";
+  const line = <h2 ref={heading} tabIndex={-1} key={view}>{elfLine(flow, pose)}</h2>;
   return (
-    <main className="ob" ref={book}>
-      <div className="ob-book">
-        <Scene setting={settingFor(flow)} pose={pose} says={elfLine(flow, pose)} pinned={rulesText(flow).split("\n").filter(Boolean).length} />
-        <div className="ob-page">
-          <div className="ob-page__text" key={view}>
-            {saved ? <DonePage headingRef={heading} />
-              : flow.page === "meet" ? <MeetPage {...page} />
-              : flow.page === "trust" ? <TrustPage {...page} />
-              : flow.page === "rules" ? <RulesPage {...page} allowFreeText={allowFreeText} onRead={readRules} />
-              : <ConfirmPage {...page} onRead={readRules} onConfirm={confirm} />}
-          </div>
-          {!saved && <p className="ob-folio">Page {PAGES.indexOf(flow.page) + 1} of {PAGES.length}</p>}
-        </div>
+    <section className="ob" ref={screen} aria-label="Meet the elf">
+      <div className="ob-view" data-layout={layout}>
+        <div className="ob-line">{layout === "wall" ? line : <Bubble>{line}</Bubble>}</div>
+        {layout !== "wall" && <Stage pose={pose} door={flow.page === "rules"} pinned={rulesText(flow).split("\n").filter(Boolean).length} />}
+        {saved ? <div className="ob-actions" />
+          : flow.page === "meet" ? <MeetPage {...page} />
+          : flow.page === "trust" ? <TrustPage {...page} />
+          : flow.page === "rules" ? <RulesPage {...page} allowFreeText={allowFreeText} onRead={readRules} />
+          : <ConfirmPage {...page} onRead={readRules} onConfirm={confirm} />}
+        <p className="ob-lights">
+          <span className="sr-only">Page {PAGES.indexOf(flow.page) + 1} of {PAGES.length}</span>
+          {PAGES.map((name) => <i key={name} data-lit={PAGES.indexOf(name) <= PAGES.indexOf(flow.page)} />)}
+        </p>
       </div>
-    </main>
+    </section>
   );
 }
 
@@ -91,10 +97,4 @@ function useLooksAway(active: boolean): number {
     return () => document.removeEventListener("visibilitychange", onChange);
   }, [active]);
   return count;
-}
-
-function settingFor({ page, trustLevel }: Flow): Setting {
-  if (page === "rules") return "door";
-  if (page !== "trust") return "window";
-  return trustLevel === "trusted" ? "mailbox" : "chores";
 }
