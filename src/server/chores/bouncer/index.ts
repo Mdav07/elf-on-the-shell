@@ -57,19 +57,19 @@ function judge({ event, knownSender }: Invitation, rules: { rule: Rule; sentence
   } else if (ask) {
     verdict = { answer: "accept", confidence: 0.5, reason: "You asked to decide these yourself.", ask: { code: "other", detail: `Your rule: "${ask.sentence}"` } };
   } else if (!yes && !no) {
-    verdict = { answer: "accept", confidence: 0.5, reason: "None of your rules cover this one.", ask: { code: "no-rule", detail: "None of your rules cover this one." } };
+    verdict = { answer: "accept", confidence: 0.5, reason: "No rule covers this one.", ask: { code: "no-rule", detail: "No rule covers this one." } };
   } else {
     verdict = { answer: yes ? "accept" : "decline", confidence: 0.95, reason: `Your rule: "${(yes ?? no)!.sentence}"` };
-    if (!knownSender && !named) verdict.ask = { code: "unknown-sender", detail: `You haven't emailed ${event.organizer.email} or gone to their events before.` };
+    if (!knownSender && !named) verdict.ask = { code: "unknown-sender", detail: `You don't seem to know ${event.organizer.email}.` };
   }
   return { verdict, hits };
 }
 
 /** The gate may turn an answer into a question, so these must be true both before and after it is sent. */
 export const RHYMES = {
-  accept: ["Your rule says \"come in!\" for this knock at the door: one jingle to add to the fun that's in store.", "It passes each rule on your list, and I checked twice. A yes for this one is both merry and nice."],
-  decline: ["Your rule says \"no thank you,\" as plain as can be: a kindly \"not this time\" from you and from me.", "Not on your list, so it stops at the gate. The answer, said sweetly: \"Not on this date.\""],
-  ask: ["I peeked at this invite and scratched at my ear. Should this one come in? Only you know, my dear.", "One invite is waiting out there in the snow. I can't pick for you: is it yes or no?"],
+  accept: ["Your rule says come in, so I'm wearing a grin.", "It's on the nice list, and not to be missed."],
+  decline: ["Not on your list? It won't be missed.", "Too early, too late? I'd close up the gate."],
+  ask: ["A knock in the snow. Is it yes or no?", "I scratched at my ear. Do we want this one here?"],
 };
 
 function propose(invitation: Invitation, rules: { rule: Rule; sentence: string }[], index: number, ctx: ChoreContext): ProposedAction {
@@ -88,8 +88,8 @@ function propose(invitation: Invitation, rules: { rule: Rule; sentence: string }
     payload: accept ? { kind: "calendar.admit", eventId: event.id } : { kind: "calendar.decline", eventId: event.id, templateId: "event-decline" },
     target: `${title}, ${when(event, ctx.timeZone)}`,
     plain: accept
-      ? `Accept "${title}" on your calendar, ${when(event, ctx.timeZone)}. The organizer can see your answer.`
-      : `Decline "${title}", ${when(event, ctx.timeZone)}. The organizer is told, and undo can't take that notice back.`,
+      ? `Accept "${title}", ${when(event, ctx.timeZone)}.`
+      : `Decline "${title}", ${when(event, ctx.timeZone)}.`,
     rhyme: rhymes[index % rhymes.length]!, reason: verdict.reason, evidence, confidence: verdict.confidence,
     // Undo restores your answer. Accepting is quiet; declining is a reply to a person, so only Trusted sends it alone.
     reversible: true, contactsPeople: !accept,

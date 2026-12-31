@@ -75,7 +75,7 @@ describe("plain words", () => {
     expect(undoNote(item("done"))).toBe("");
     expect(undoNote(item("suggested"))).toBe("");
     expect(approvalNote(item("asked", { reversible: false }))).toBe("A yes can't be undone.");
-    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("tells someone else");
+    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("be unsent");
     expect(approvalNote(item("asked"))).toBe("");
     expect(approvalNote(item("asked", { contactsPeople: true, plain: "Email Ivy. A sent email can't be undone." }))).toBe("");
   });
@@ -91,9 +91,9 @@ describe("plain words", () => {
     expect(whyAsking(r)).toEqual([sample.decision.explanation]);
   });
   it("reports what an approval really led to", () => {
-    expect(answerOutcome({ ...item("failed"), error: "No reply." }, "X", true)).toBe('You said yes to "X", but it didn\'t work. No reply.');
+    expect(answerOutcome({ ...item("failed"), error: "No reply." }, "X", true)).toBe('"X" didn\'t work. No reply.');
     expect(answerOutcome(item("asked"), "X", true)).not.toContain("done");
-    expect(answerOutcome(undefined, "X", false)).toContain("no");
+    expect(answerOutcome(undefined, "X", false)).toContain("left it alone");
   });
   it("copes with a bad date", () => expect(nightDate("nope")).toBe(""));
 });

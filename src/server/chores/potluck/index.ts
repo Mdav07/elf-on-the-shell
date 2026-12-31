@@ -11,9 +11,9 @@ const IDEAS: Record<Category, string> = {
   main: "chili or a veggie lasagna", side: "a salad or warm bread", dessert: "a fruit crumble or fudge", drink: "hot cider or juice",
 };
 const RHYMES: Record<Reason, string[]> = {
-  duplicate: ["Two of a kind on one table tonight? I penciled a swap in by candlelight.", "The same dish twice? Oh, what a sight! I left a wee note to set it right."],
-  crowded: ["The table leans one way, as all elves can see. I scribbled a swap by the light of the tree.", "So much of one thing! My ears gave a twitch. I left a small note with a tasty switch."],
-  undecided: ["A name with no dish? I gave it a think, and left an idea in peppermint ink."],
+  duplicate: ["Two of the same? Let's change up the game.", "The same dish twice? A swap would be nice."],
+  crowded: ["So much of one thing! What else could they bring?", "The table's lopsided. A swap, I decided."],
+  undecided: ["No dish by this name? I'll help, all the same."],
 };
 type Reason = "duplicate" | "crowded" | "undecided";
 interface Swap { entry: Classified; reason: Reason; to: Category; matches?: Classified }
@@ -89,15 +89,15 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
   const actions: ProposedAction[] = [{
     ...base, idempotencyKey: `${ctx.nightId}:potluck:suggest:${keyTail(entry)}`,
     payload: { kind: "sheet.suggest", sheetId: sheet.sheetId, cells: [{ range: entry.cell, value: note }] },
-    plain: `Write a swap idea for ${who} in ${entry.cell}. Their own entry stays as it is.`,
+    plain: `Write a swap idea for ${who} in ${entry.cell}.`,
     rhyme: rhymes[entry.row % rhymes.length]!, reversible: true, contactsPeople: false,
   }];
   if (EMAIL.test(entry.email) && entry.dish) {
     actions.push({
       ...base, idempotencyKey: `${ctx.nightId}:potluck:nudge:${keyTail(entry)}`,
       payload: { kind: "message.template", templateId: "potluck-nudge", to: entry.email, params: { name: who, dish, swap: idea } },
-      plain: `Email ${who} at ${entry.email} to ask about bringing ${idea}. A sent email can't be undone.`,
-      rhyme: "A jingle, a nudge, and a note with a bow: \"One swap, if you please?\" is the whole of it, though.",
+      plain: `Email ${who} about bringing ${idea}.`,
+      rhyme: "A jingle, a nudge. They won't hold a grudge.",
       reversible: false, contactsPeople: true,
     });
   }
@@ -110,12 +110,12 @@ function clarify(entry: Classified, sheet: Signup, ctx: ChoreContext): ProposedA
   return {
     idempotencyKey: `${ctx.nightId}:potluck:clarify:${keyTail(entry)}`, chore: "potluck", target: `Row ${entry.row} of the signup sheet`,
     payload: { kind: "message.freeform", to: entry.email, text: "Hi! We couldn't tell which dish you signed up to bring to the potluck. Could you update your row in the signup sheet?" },
-    plain: `Email ${who} at ${entry.email} to ask which dish they meant. A sent email can't be undone.`,
-    rhyme: "I squinted, I pondered, I scratched at my hat. A dish, I am certain, does not look like that.",
+    plain: `Email ${who} to ask which dish they meant.`,
+    rhyme: "I scratched at my hat. What dish is that?",
     reason: "The dish entry doesn't name a dish.", confidence: 0.6, reversible: false, contactsPeople: true, urgent: false,
     sensitive: SENSITIVE.test(entry.dish),
     evidence: [{ type: "sheet", sourceId: `${sheet.sheetId}:${entry.cell}`, summary: `Row ${entry.row} of the signup sheet`, observedAt: ctx.now().toISOString() }],
-    ask: { code: "other", detail: "This message isn't one of the elf's fixed templates." },
+    ask: { code: "other", detail: "I wrote this one myself." },
   };
 }
 

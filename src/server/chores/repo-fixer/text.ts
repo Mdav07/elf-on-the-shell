@@ -10,17 +10,17 @@ const LABEL: Record<FixKind, string> = {
   typo: "a typo", "broken-link": "a broken link", "failing-test": "a failing test", "small-bug": "a small bug",
 };
 const RHYME: Record<FixKind, string> = {
-  typo: "One letter was lost in the snow overnight. I found it, I dressed it, I set it down right.",
-  "broken-link": "This link led to nothing but snowdrifts and air. I nudged the sign over, and now it goes there.",
-  "failing-test": "A light on the string had refused to glow green. One twist of the bulb, and it's fit to be seen.",
-  "small-bug": "A bug in the garland was nibbling the bough. I showed it the door, and it's snow-sleeping now.",
+  typo: "A letter was lost. I found it in frost.",
+  "broken-link": "This link led to snow. Now I know where to go.",
+  "failing-test": "One light wasn't green. Now it's fit to be seen.",
+  "small-bug": "A bug on the bough! It's snow-sleeping now.",
 };
 export const rhymeFor = (kind: FixKind) => RHYME[kind];
 
 const where = (files: FileChange[]) => files.length === 1 ? files[0]?.path ?? "" : `${files.length} files`;
 export const titleFor = (kind: FixKind, files: FileChange[]) => `Fix ${LABEL[kind]} in ${where(files)}`;
 export const plainFor = (repo: string, kind: FixKind, files: FileChange[], issue: Issue | null) =>
-  `Open a pull request in ${repo} that fixes ${LABEL[kind]} in ${where(files)}${issue ? ` (issue #${issue.number})` : ""}. It will not be merged.`;
+  `Open a pull request in ${repo} that fixes ${LABEL[kind]} in ${where(files)}${issue ? ` (issue #${issue.number})` : ""}. You decide on merging.`;
 
 /** The model's words, minus anything that could ping people, link out, close issues or name our internals. */
 export function cleanSummary(text: string): string {

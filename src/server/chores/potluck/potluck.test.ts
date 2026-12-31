@@ -110,7 +110,7 @@ test("nudges use the template, and unclear entries become a question", async () 
   expect(actions.filter((a) => a.contactsPeople)).toHaveLength(2);
   await potluck.act(nudge, ctx);
   expect(world.sentMail).toEqual([{ to: "robin@example.com", ...emailText(nudge.payload as Parameters<typeof emailText>[0]) }]);
-  expect(world.sentMail[0]!.body).toContain("could you bring a main dish instead?");
+  expect(world.sentMail[0]!.body).toContain("Could you bring a main dish instead?");
 });
 
 test("mentions of an allergy are marked sensitive", async () => {

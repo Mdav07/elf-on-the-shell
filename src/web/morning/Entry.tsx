@@ -1,20 +1,21 @@
 import { useRef } from "react";
 import type { ReportedAction } from "../../shared/types";
 import { Button } from "../theme";
-import { Mark } from "./Art";
+import { Mark, Sticker } from "./Art";
 import { EvidenceList, ExactWords, OutsideLink } from "./Details";
 import { MoreButton, useMore } from "./More";
-import { plainLine, safeLink, statusText, undoNote } from "./note";
+import { doneRhyme, pastLine, plainLine, safeLink, statusText, undoNote, type Area } from "./note";
 import { useTask } from "./useTask";
 
 export interface EntryProps {
+  area: Area;
   item: ReportedAction;
   onUndo: (id: string) => Promise<void>;
   announce: (text: string) => void;
 }
 
 /** One line of the letter: what happened to one thing. The rest waits behind "More". */
-export function Entry({ item: reported, onUndo, announce }: EntryProps) {
+export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
   const { state, run } = useTask();
   const more = useMore();
   const line = useRef<HTMLParagraphElement>(null);
@@ -25,6 +26,7 @@ export function Entry({ item: reported, onUndo, announce }: EntryProps) {
   const { label, detail } = statusText(item);
   const note = undoNote(item);
   const done = item.status === "done";
+  const rhyme = doneRhyme(item);
   const failed = item.status === "failed";
   const pending = state.phase === "pending";
   const conflict = state.phase === "conflict";
@@ -43,10 +45,9 @@ export function Entry({ item: reported, onUndo, announce }: EntryProps) {
 
   return (
     <li className="m-entry" data-status={item.status} data-open={more.open}>
-      <Mark status={item.status} />
-      {/* A tick says "done" by itself on paper; screen readers get the word. */}
+      {done ? <Sticker kind={area} /> : <Mark status={item.status} />}
       <p className="m-line" ref={line} tabIndex={-1}>
-        <b className={done ? "m-hidden" : "m-status"}>{label}: </b><span className="m-plain">{plainLine(action)}</span>
+        <b className={done ? "m-hidden" : "m-status"}>{label}: </b>{rhyme && <span className="m-rhyme">{rhyme} </span>}<span className="m-plain">{done ? pastLine(action) : plainLine(action)}</span>
         {failed && detail && <> {detail}</>}
       </p>
       <div className="m-tools">

@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { NightReport } from "../../shared/types";
 import { Elf } from "../elf";
-import { Button, Letter, WaxSeal } from "../theme";
-import { Mark, Postmark, Sticker } from "./Art";
+import { Button, Letter } from "../theme";
+import { Mark, Postmark } from "./Art";
 import { Entry } from "./Entry";
 import { MoreButton, useMore } from "./More";
-import { groupByArea, leftAlone, nightDate, nightMood, signature, type LeftAlone } from "./note";
+import { askedActions, groupByArea, leftAlone, nightMood, signature, type LeftAlone } from "./note";
 import { QuestionCards } from "./QuestionCards";
 import "./morning.css";
 
@@ -22,25 +22,76 @@ export interface MorningNoteProps {
   onClose: () => void;
 }
 
-/** The whole morning screen: the question cards, then the letter. */
-export function MorningNote({ report, isReplay, elfName, onAnswer, onUndo, onClose }: MorningNoteProps) {
-  // The run ID as key gives each new night fresh undo and answer messages.
+/** The whole morning screen. It fits the window: only the open tab's words ever scroll, never the answer buttons. */
+export function MorningNote(props: MorningNoteProps) {
+  // The run ID as key gives each new night a fresh letter.
+  return <Morning key={props.report.runId} {...props} />;
+}
+
+const TABS = ["questions", "done"] as const;
+type Tab = (typeof TABS)[number];
+const KEYS: Record<string, Tab> = { ArrowLeft: "questions", Home: "questions", ArrowRight: "done", End: "done" };
+
+function Morning({ report, isReplay, elfName, onAnswer, onUndo, onClose }: MorningNoteProps) {
+  const waiting = askedActions(report).length;
+  // Decided once, so answering the last question doesn't pull the tabs away.
+  const [hasQuestions] = useState(waiting > 0);
+  const [tab, setTab] = useState<Tab>(hasQuestions ? "questions" : "done");
+  const screen = useRef<HTMLDivElement>(null);
+  const buttons = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
+  const id = useId();
+  // This replaces the room, so start keyboard and screen-reader users here.
+  useEffect(() => screen.current?.focus({ preventScroll: true }), []);
+
+  function open(next: Tab) {
+    setTab(next);
+    buttons.current[next]?.focus();
+  }
+  function onKeyDown(event: KeyboardEvent) {
+    const next = KEYS[event.key];
+    if (!next) return;
+    event.preventDefault();
+    open(next);
+  }
+  const page = (name: Tab) => hasQuestions
+    ? { role: "tabpanel", id: `${id}-${name}`, "aria-labelledby": `${id}-${name}-tab`, hidden: tab !== name }
+    : {};
+
   return (
-    <div className="m-screen">
+    <div className="m-screen" ref={screen} tabIndex={-1} role="region" aria-label="Morning letter">
       <div className="m-top">
-        <Button tone="plain" onClick={onClose}>Back to the room</Button>
-        {isReplay && <p className="m-replay"><b>Replay</b> of an earlier night</p>}
+        {hasQuestions && (
+          <div className="m-tabs" role="tablist" aria-label="Morning letter" onKeyDown={onKeyDown}>
+            {TABS.map((name) => (
+              <button
+                key={name} type="button" role="tab" id={`${id}-${name}-tab`} aria-controls={`${id}-${name}`}
+                aria-selected={tab === name} tabIndex={tab === name ? 0 : -1}
+                ref={(node) => { buttons.current[name] = node; }} onClick={() => setTab(name)}
+              >
+                {name === "done" ? "Done" : <>Questions{waiting > 0 && <> <b className="m-count">{waiting}</b></>}</>}
+              </button>
+            ))}
+          </div>
+        )}
+        {isReplay && <p className="m-replay"><b>Replay</b></p>}
+        <Button tone="plain" className="m-close" aria-label="Back to the room" onClick={onClose}><span aria-hidden="true">✕</span></Button>
       </div>
-      <QuestionCards report={report} onAnswer={onAnswer} />
-      <NightLetter key={report.runId} report={report} elfName={elfName} onUndo={onUndo} />
+      {hasQuestions && (
+        <div className="m-page" {...page("questions")}>
+          <QuestionCards report={report} onAnswer={onAnswer} onSeeDone={() => open("done")} />
+        </div>
+      )}
+      <div className="m-page" {...page("done")}>
+        <NightLetter report={report} elfName={elfName} onUndo={onUndo} />
+      </div>
     </div>
   );
 }
 
+/** A short poem: one rhyme for each thing done, with the plain fact under it. */
 function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report" | "onUndo" | "elfName">) {
   const [news, setNews] = useState("");
   const mood = nightMood(report);
-  const date = nightDate(report.finishedAt);
   const greeting = report.greeting.trim();
   const prankRhyme = mood === "failed" ? "" : report.prank.rhyme.trim();
   const rest = leftAlone(report);
@@ -49,39 +100,28 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
     <Letter className="m-letter" aria-label="The elf's morning letter">
       <header className="m-head">
         <div className="m-stamp" aria-hidden="true"><Elf pose={mood === "failed" ? "sorry" : "proud"} size="100%" label="" /><Postmark /></div>
-        {date && <p className="m-date">{date}</p>}
-        {mood === "busy" && <><h2>Good morning!</h2>{greeting && <p className="m-rhyme">{greeting}</p>}</>}
+        {mood === "busy" && <><h2 className="m-hidden">Good morning!</h2>{greeting && <p className="m-rhyme m-greeting">{greeting}</p>}</>}
         {mood === "quiet" && <><h2>A quiet night</h2><p>I changed nothing.</p></>}
-        {mood === "failed" && <><h2>Last night didn't work</h2><p>I'm sorry. I didn't get anything done.</p></>}
+        {mood === "failed" && <><h2>Last night didn't work</h2><p>I'm sorry. Nothing got done.</p></>}
       </header>
-
-      {groupByArea(report.chores).map((group) => (
-        <section key={group.area} className="m-area" aria-labelledby={`m-${group.area}`}>
-          <h3 id={`m-${group.area}`}><Sticker kind={group.area} />{group.title}</h3>
-          <ul className="m-entries">
-            {group.failures.map((f, i) => (
-              <li key={`failure-${i}`} className="m-entry" data-status="failed">
-                <Mark status="failed" />
-                <p className="m-line"><b className="m-status">Didn't work: </b><span className="m-plain">{f.plain}</span>{f.error && ` ${f.error}`}</p>
-              </li>
-            ))}
-            {group.items.map((a) => <Entry key={a.id} item={a} onUndo={onUndo} announce={setNews} />)}
-          </ul>
-        </section>
-      ))}
-      {rest.length > 0 && <Rest items={rest} />}
-
-      <footer className="m-foot">
-        <section className="m-prank" aria-labelledby="m-prank">
-          <h3 id="m-prank">A tiny prank, in my house only</h3>
-          {prankRhyme && <p className="m-rhyme">{prankRhyme}</p>}
-          <p>{report.prank.plain}</p>
-        </section>
-        <div className="m-signed">
-          <p className="m-sign">{signature(mood === "failed" ? "Sorry again, your elf" : report.signOff, elfName)}</p>
-          <WaxSeal size={64} />
-        </div>
-      </footer>
+      <ul className="m-entries">
+        {groupByArea(report.chores).flatMap((group) => [
+          ...group.failures.map((f, i) => (
+            <li key={`${group.area}-${i}`} className="m-entry" data-status="failed">
+              <Mark status="failed" />
+              <p className="m-line"><b className="m-status">Didn't work: </b><span className="m-plain">{f.plain}</span>{f.error && ` ${f.error}`}</p>
+            </li>
+          )),
+          // Open questions have their own tab.
+          ...group.items.filter((a) => a.status !== "asked").map((a) => <Entry key={a.id} area={group.area} item={a} onUndo={onUndo} announce={setNews} />),
+        ])}
+        <li className="m-entry" data-status="prank">
+          <span className="m-sticker m-shh" aria-hidden="true">🤫</span>
+          <p className="m-line">{prankRhyme && <span className="m-rhyme">{prankRhyme} </span>}<span className="m-plain">{report.prank.plain}</span></p>
+        </li>
+        {rest.length > 0 && <Rest items={rest} />}
+      </ul>
+      <p className="m-sign">{signature(mood === "failed" ? "Sorry again, your elf" : report.signOff, elfName)}</p>
       <p className="m-hidden" role="status">{news}</p>
     </Letter>
   );
@@ -90,11 +130,11 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
 function Rest({ items }: { items: LeftAlone[] }) {
   const more = useMore();
   return (
-    <div className="m-entry m-rest" data-status="skipped">
+    <li className="m-entry m-rest" data-status="skipped">
       <Mark status="skipped" />
       <p className="m-line m-status">{items.length === 1 ? "1 thing" : `${items.length} things`} left alone</p>
       <div className="m-tools"><MoreButton {...more.button} about="what I left alone" /></div>
       <ul className="m-panel" {...more.panel}>{items.map((s, i) => <li key={i}><b>{s.target}:</b> {s.reason}</li>)}</ul>
-    </div>
+    </li>
   );
 }

@@ -2,19 +2,19 @@ import { HIDING_SPOTS, PRANKS, type ChoreId, type HidingSpot, type NightReport, 
 
 /** The elf's own lines. They are written here, not by the model, so they are always cute and never wrong. */
 const GREETINGS = [
-  "While you were snoring all snug in your bed, I tidied your day and ate gingerbread.",
-  "The moon was up high and the cocoa was hot. I fixed a few things. Did I nap? I did not.",
-  "I tiptoed, I tidied, I tumbled, I twirled. Good morning! Here's news from your own little world.",
-  "Jingle, the night is all done, and look, so are chores! I may have left glitter on one of your floors.",
+  "You snored in your bed. I ate gingerbread.",
+  "The cocoa was hot. Did I nap? I did not.",
+  "I tiptoed, I twirled, I tidied your world.",
+  "Your chores are all sleighed. (Some glitter was sprayed.)",
 ];
-const SIGN_OFFS = ["With jingles and mischief, your elf", "Crumbs and kisses, your elf", "Warmly (I borrowed your mittens), your elf"];
+const SIGN_OFFS = ["Mischief and kisses, your elf", "Crumbs and kisses, your elf", "Warm in your mittens, your elf"];
 
 const PRANK_LINES: Record<PrankId, { plain: string; rhyme: string }> = {
-  "stolen-cookie": { plain: "The elf ate a cookie from its own jar.", rhyme: "One cookie is missing. I haven't a clue. (There were crumbs on my chin. There were crumbs on my shoe.)" },
-  "hat-on-lamp": { plain: "The elf put a tiny hat on its own lamp.", rhyme: "The lamp looked so chilly, I gave it a hat. It's very distinguished. You're welcome for that." },
-  "tangled-lights": { plain: "The elf tangled the lights in its own house.", rhyme: "I straightened the lights! Well, I gave it a go. They're now in a knot with a very nice bow." },
-  "snowman-in-fridge": { plain: "The elf put a snowman in its own fridge.", rhyme: "There's somebody new in the fridge, by the cheese. He's shy and he's round and he'd like the door closed, please." },
-  "upside-down-stocking": { plain: "The elf hung its own stocking upside down.", rhyme: "I hung up the stocking the wrong way around. The good news: the candy was easily found." },
+  "stolen-cookie": { plain: "The elf ate a cookie from its own jar.", rhyme: "One cookie? No clue! (Ignore the crumbs on my shoe.)" },
+  "hat-on-lamp": { plain: "The elf put a tiny hat on its own lamp.", rhyme: "Your lamp has a hat. You're welcome for that." },
+  "tangled-lights": { plain: "The elf tangled the lights in its own house.", rhyme: "I fixed up the lights! They'll be knotted for nights." },
+  "snowman-in-fridge": { plain: "The elf put a snowman in its own fridge.", rhyme: "He's next to the cheese. Shut the door, please!" },
+  "upside-down-stocking": { plain: "The elf hung its own stocking upside down.", rhyme: "Wrong way around, but what candy I found!" },
 };
 
 const AREA: Record<ChoreId, { looked: string; quiet: string; busy: string; asking: string }> = {

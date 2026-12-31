@@ -12,6 +12,8 @@ export interface QuestionCardsProps {
   report: NightReport;
   /** Resolve once the answer is saved. Reject with `status: 409` if the item changed or was already answered. */
   onAnswer: (id: string, approve: boolean) => Promise<void>;
+  /** Offered after the last answer. */
+  onSeeDone?: () => void;
 }
 
 /** Renders nothing when there is nothing to ask. Keep it mounted so it can say what the last answer did. */
@@ -21,10 +23,12 @@ export function QuestionCards(props: QuestionCardsProps) {
 
 interface Answer { id: string; target: string; approve: boolean }
 
-function CardStack({ report, onAnswer }: QuestionCardsProps) {
+function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [index, setIndex] = useState(0);
   const [news, setNews] = useState("");
+  // "Later" moves on, so what the last answer did no longer belongs on the card.
+  const [movedOn, setMovedOn] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
 
@@ -34,7 +38,7 @@ function CardStack({ report, onAnswer }: QuestionCardsProps) {
   const current = waiting[at];
   const last = answers.at(-1);
   const lastItem = last && findAction(report, last.id);
-  const outcome = last ? answerOutcome(lastItem, last.target, last.approve) : "";
+  const outcome = last && !movedOn ? answerOutcome(lastItem, last.target, last.approve) : "";
 
   useEffect(() => {
     if (!moveFocus.current) return;
@@ -73,12 +77,16 @@ function CardStack({ report, onAnswer }: QuestionCardsProps) {
                 throw error;
               }
               setNews("");
+              setMovedOn(false);
               setAnswers((list) => [...list, { id: current.id, target: current.action.target, approve }]);
             }}
-            onLater={waiting.length > 1 ? () => { moveFocus.current = true; setNews(""); setIndex(at + 1); } : undefined}
+            onLater={waiting.length > 1 ? () => { moveFocus.current = true; setNews(""); setMovedOn(true); setIndex(at + 1); } : undefined}
           />
         ) : (
-          <h2 ref={heading} tabIndex={-1}>That's all my questions</h2>
+          <>
+            <h2 ref={heading} tabIndex={-1}>That's all! Off I crawl.</h2>
+            <div className="m-answers"><Button tone="yes" onClick={onSeeDone}>See what I did</Button></div>
+          </>
         )}
       </Card>
       <p className="m-hidden" role="status">{news || outcome}</p>
@@ -110,6 +118,7 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
   const rhyme = questionRhyme(item);
   const messages = action.payload.kind.startsWith("message.");
   const warning = approvalNote(item);
+  const why = whyAsking(item).join(" ");
   const pending = state.phase === "pending";
 
   async function answer(approve: boolean) {
@@ -126,11 +135,19 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
 
   return (
     <>
-      <p className="m-date">{position}{action.urgent && <b className="m-urgent">Time-sensitive</b>}</p>
-      {rhyme && <p className="m-rhyme">{rhyme}</p>}
-      <h2 ref={heading} tabIndex={-1}>{plainLine(action)}</h2>
-      {messages && <ExactWords payload={action.payload} />}
-      <p><b>Why I'm asking:</b> {whyAsking(item).join(" ") || "I'm not allowed to decide this one alone."}</p>
+      <div className="m-card__words">
+        <p className="m-hidden">{position}</p>
+        {action.urgent && <p><b className="m-urgent">Time-sensitive</b></p>}
+        {rhyme && <p className="m-rhyme">{rhyme}</p>}
+        <h2 ref={heading} tabIndex={-1}>{plainLine(action)}</h2>
+        {messages && <ExactWords payload={action.payload} />}
+        {(why || !warning) && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why || "I can't decide this one alone."}</p>}
+        <div className="m-panel" {...more.panel}>
+          {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
+          {!messages && <ExactWords payload={action.payload} />}
+          <EvidenceList evidence={action.evidence} />
+        </div>
+      </div>
       {state.phase === "conflict" && (
         <p className="m-problem"><b>Your answer wasn't used.</b> This changed or was already answered. Reload the page to see how it stands.</p>
       )}
@@ -144,16 +161,9 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
         <Button tone="yes" aria-disabled={pending} onClick={() => answer(true)}>{pending && choice ? "Approving…" : "Approve"}</Button>
         <Button tone="no" aria-disabled={pending} onClick={() => answer(false)}>{pending && !choice ? "Denying…" : "Deny"}</Button>
         {onLater && <Button tone="plain" aria-disabled={pending} onClick={() => !pending && onLater()}>Later</Button>}
-      </div>
-      <div className="m-cardfoot">
-        <p className="m-small">{warning && <b>{warning} </b>}No answer means no action.</p>
         <MoreButton {...more.button} about="this question" />
       </div>
-      <div className="m-panel" {...more.panel}>
-        {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
-        {!messages && <ExactWords payload={action.payload} />}
-        <EvidenceList evidence={action.evidence} />
-      </div>
+      <p className="m-small">{warning && <b>{warning} </b>}No answer, no action.</p>
     </>
   );
 }

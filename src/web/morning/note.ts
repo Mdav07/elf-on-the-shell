@@ -62,9 +62,21 @@ export function questionRhyme(r: ReportedAction): string {
   return r.status === "asked" && !r.action.sensitive ? r.action.rhyme.trim() : "";
 }
 
+/** Jokes sit only on work that is really done, and never on anything sensitive. */
+export function doneRhyme(r: ReportedAction): string {
+  return r.status === "done" && !r.action.sensitive ? r.action.rhyme.trim() : "";
+}
+
 /** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
 export function friendlyCells(text: string): string {
   return text.replace(/(?:'[^']+'|[\p{L}\p{N}_]+)!\$?[A-Z]{1,3}\$?(\d+)\b/gu, "row $1");
+}
+const PAST: Record<string, string> = {
+  Accept: "Accepted", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Write: "Wrote", Email: "Emailed", Open: "Opened",
+};
+/** The same sentence once it has happened: "Move ..." becomes "Moved ...". */
+export function pastLine(action: ReportedAction["action"]): string {
+  return plainLine(action).replace(/^\w+/, (verb) => PAST[verb] ?? verb).replace("Guests will see.", "Guests can see.");
 }
 /** What happens, in one plain sentence. */
 export function plainLine({ payload, plain }: ReportedAction["action"]): string {
@@ -95,6 +107,8 @@ export function statusText(r: ReportedAction): StatusText {
 
 /** Why the elf is asking, without saying the same thing twice. */
 export function whyAsking(r: ReportedAction): string[] {
+  // The warning under the buttons already says who will hear about it.
+  if (!r.action.ask && r.decision.rule === "contacts-people" && approvalNote(r)) return [];
   return [...new Set([r.action.ask?.detail, r.decision.explanation].map((s) => s?.trim() ?? "").filter(Boolean))];
 }
 
@@ -108,13 +122,15 @@ export function undoNote(r: ReportedAction): string {
       ? "Someone was already told about this. Undo can't unsend that message."
       : "Someone was told about this, and sent messages can't be undone.";
   }
+  if (r.action.payload.kind === "calendar.admit") return "The organizer can see your answer.";
   return r.canUndo ? "" : "This one can't be undone.";
 }
 
 /** A yes that can't be taken back always says so, but only once: the plain sentence may already do it. */
 export function approvalNote(r: ReportedAction): string {
   if (/can't be undone|undo can't/i.test(r.action.plain)) return "";
-  if (sendsMessage(r)) return "A yes tells someone else and can't be unsent.";
+  if (sendsMessage(r)) return "They'll hear about it, and that can't be unsent.";
+  if (r.action.payload.kind === "calendar.admit") return "The organizer will see your yes.";
   return r.action.reversible ? "" : "A yes can't be undone.";
 }
 
@@ -161,10 +177,10 @@ export function safeLink(url: string | undefined): SafeLink | null {
 
 /** What happened to the last card, using the newest report we have. */
 export function answerOutcome(r: ReportedAction | undefined, target: string, approved: boolean): string {
-  if (!approved) return `You said no to "${target}". I'll leave it alone.`;
-  if (r?.status === "done") return `You said yes to "${target}". It's done.`;
-  if (r?.status === "failed") return `You said yes to "${target}", but it didn't work. ${r.error ?? ""}`.trim();
-  return `You said yes to "${target}". Your answer is in.`;
+  if (!approved) return `No to "${target}". I left it alone.`;
+  if (r?.status === "done") return `Done! ${pastLine(r.action)}`;
+  if (r?.status === "failed") return `"${target}" didn't work. ${r.error ?? ""}`.trim();
+  return `Yes to "${target}". Your answer is in.`;
 }
 
 /** Matches an HTTP 409 from the page's API client, or a ConflictError. */

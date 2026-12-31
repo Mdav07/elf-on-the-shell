@@ -10,8 +10,8 @@ export function emailText(message: Message): { subject: string; body: string } {
     subject: "A small potluck swap idea",
     body: [
       `Hi ${name},`,
-      `Thank you for signing up to bring ${dish}. To balance the table, could you bring ${swap} instead? If you'd rather keep your dish, that's fine too.`,
-      "Sent by a small, helpful elf",
+      `Thank you for signing up to bring ${dish}. Could you bring ${swap} instead? If you'd rather keep your dish, that's fine too.`,
+      "A small, helpful elf",
     ].join("\n\n"),
   };
 }

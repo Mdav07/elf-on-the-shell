@@ -23,21 +23,27 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const spotKey = `${place.kind}:${place.spot}`;
   useEffect(() => setFound(false), [spotKey]);
 
-  // On a phone only part of the room fits. When the elf stands in the open, pan to it; when it hides, let them hunt.
+  // On a phone only part of the room fits. When the elf stands in the open, pan to it. When it hides, stay put and let them hunt.
   const pan = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = pan.current;
-    if (el && place.kind === "floor") el.scrollLeft = (FLOOR_X[place.spot] / ROOM.width) * el.scrollWidth - el.clientWidth * 0.4;
-  }, [spotKey]);
-  // Start in the middle of the room when it is wider than the screen.
-  useLayoutEffect(() => {
+  const elfX = place.kind === "floor" ? FLOOR_X[place.spot] : null;
+  const lookAt = useRef(elfX);
+  const aim = () => {
     const el = pan.current;
     if (!el) return;
-    // Watching the size also covers a page that is still being laid out, a resized window and a turned phone.
-    const center = () => { el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; };
-    center();
-    const observer = new ResizeObserver(center);
-    observer.observe(el);
+    el.scrollLeft = lookAt.current === null
+      ? (el.scrollWidth - el.clientWidth) / 2
+      : (lookAt.current / ROOM.width) * el.scrollWidth - el.clientWidth * 0.4;
+  };
+  useLayoutEffect(() => {
+    lookAt.current = elfX;
+    if (elfX !== null) aim();
+  }, [spotKey]);
+  // Watching the size covers a page that is still being laid out, a resized window and a turned phone.
+  useLayoutEffect(() => {
+    if (!pan.current) return;
+    aim();
+    const observer = new ResizeObserver(aim);
+    observer.observe(pan.current);
     return () => observer.disconnect();
   }, []);
 
