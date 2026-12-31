@@ -1,3 +1,4 @@
+import { emailText } from "../../shared/messages";
 import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction } from "../../shared/types";
 
 /** The letter is grouped by what changed. Chore IDs stay internal. */
@@ -106,6 +107,8 @@ export function statusText(r: ReportedAction): StatusText {
 
 /** Why the elf is asking, without saying the same thing twice. */
 export function whyAsking(r: ReportedAction): string[] {
+  // The warning under the buttons already says who will hear about it.
+  if (!r.action.ask && r.decision.rule === "contacts-people" && approvalNote(r)) return [];
   return [...new Set([r.action.ask?.detail, r.decision.explanation].map((s) => s?.trim() ?? "").filter(Boolean))];
 }
 
@@ -126,7 +129,7 @@ export function undoNote(r: ReportedAction): string {
 /** A yes that can't be taken back always says so, but only once: the plain sentence may already do it. */
 export function approvalNote(r: ReportedAction): string {
   if (/can't be undone|undo can't/i.test(r.action.plain)) return "";
-  if (sendsMessage(r)) return "A yes tells someone else and can't be unsent.";
+  if (sendsMessage(r)) return "They'll hear about it, and that can't be unsent.";
   if (r.action.payload.kind === "calendar.admit") return "The organizer will see your yes.";
   return r.action.reversible ? "" : "A yes can't be undone.";
 }
@@ -141,8 +144,11 @@ function rowLabel(range: string): string {
 /** The exact words and recipients, so nobody approves text they haven't seen. */
 export function payloadDetails(p: ActionPayload): Detail[] {
   switch (p.kind) {
-    case "message.freeform": return [{ label: "To", text: p.to }, { label: "Message", text: p.text }];
-    case "message.template": return [{ label: "To", text: p.to }, { label: "Message", text: nudgeText(p.params) }];
+    case "message.freeform":
+    case "message.template": {
+      const { subject, body } = emailText(p);
+      return [{ label: "To", text: p.to }, { label: "Subject", text: subject }, { label: "Message", text: body }];
+    }
     case "sheet.suggest": return p.cells.map((c) => ({ label: rowLabel(c.range), text: c.value }));
     case "task.shrink": return [{ label: "New to-do", text: p.title }, { label: "Notes", text: p.notes }].filter((d) => d.text.trim());
     case "repo.open-pr": return [{ label: "Pull request", text: p.title }, { label: "Files", text: p.files.map((f) => f.path).join(", ") }].filter((d) => d.text);
@@ -171,10 +177,10 @@ export function safeLink(url: string | undefined): SafeLink | null {
 
 /** What happened to the last card, using the newest report we have. */
 export function answerOutcome(r: ReportedAction | undefined, target: string, approved: boolean): string {
-  if (!approved) return `You said no to "${target}". I'll leave it alone.`;
-  if (r?.status === "done") return `You said yes to "${target}". It's done.`;
-  if (r?.status === "failed") return `You said yes to "${target}", but it didn't work. ${r.error ?? ""}`.trim();
-  return `You said yes to "${target}". Your answer is in.`;
+  if (!approved) return `No to "${target}". I left it alone.`;
+  if (r?.status === "done") return `Done! ${pastLine(r.action)}`;
+  if (r?.status === "failed") return `"${target}" didn't work. ${r.error ?? ""}`.trim();
+  return `Yes to "${target}". Your answer is in.`;
 }
 
 /** Matches an HTTP 409 from the page's API client, or a ConflictError. */

@@ -1,10 +1,11 @@
+import { DEFAULT_ELF, type ElfProfile } from "../../shared/elf.ts";
 import type { RulePresetId } from "../../shared/rule-presets.ts";
-import type { BouncerRules, TrustLevel } from "../../shared/types.ts";
+import type { BouncerRules, Settings, TrustLevel } from "../../shared/types.ts";
 import type { ElfPose } from "../elf/poses.ts";
 import { buildRulesText, splitRulesText } from "./rules.ts";
 
 /** The pages in order. To add one, put it here and give it a pose, a line and a page component. */
-export const PAGES = ["meet", "trust", "rules", "confirm"] as const;
+export const PAGES = ["meet", "adopt", "trust", "rules", "confirm"] as const;
 export type Page = (typeof PAGES)[number];
 
 /** What came back for one exact rules text. */
@@ -17,6 +18,7 @@ export type Saving = { status: "no" | "busy" | "done" } | { status: "failed"; er
 
 export interface Flow {
   page: Page;
+  elf: ElfProfile;
   trustLevel: TrustLevel;
   pickedIds: readonly RulePresetId[];
   freeText: string;
@@ -27,18 +29,24 @@ export interface Flow {
 }
 
 export const firstPage: Flow = {
-  page: PAGES[0], trustLevel: "helper", pickedIds: [], freeText: "", needsRule: false, reading: null, saving: { status: "no" },
+  page: PAGES[0], elf: DEFAULT_ELF, trustLevel: "helper", pickedIds: [], freeText: "", needsRule: false, reading: null, saving: { status: "no" },
 };
 
+/** Ticked for newcomers, so a hurried visitor isn't stopped. They still see and confirm these before anything is saved. */
+const STARTER_RULES: readonly RulePresetId[] = ["no-mornings", "robotics"];
+
+export type SavedChoices = Pick<Settings, "trustLevel" | "bouncerRules" | "elf">;
+
 /** Starts from choices that were saved before, if there are any. */
-export function startFlow(saved: { trustLevel: TrustLevel; bouncerRules: BouncerRules | null } | undefined, allowFreeText: boolean): Flow {
-  if (!saved) return firstPage;
+export function startFlow(saved: SavedChoices | undefined, allowFreeText: boolean): Flow {
+  if (!saved) return { ...firstPage, pickedIds: STARTER_RULES };
   const { pickedIds, freeText } = splitRulesText(saved.bouncerRules?.text ?? "");
-  return { ...firstPage, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
+  return { ...firstPage, elf: saved.elf ?? DEFAULT_ELF, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
 }
 
 export type FlowEvent =
   | { type: "next" | "back" }
+  | { type: "elf"; elf: ElfProfile }
   | { type: "trust"; level: TrustLevel }
   | { type: "toggle-rule"; id: RulePresetId }
   | { type: "free-text"; text: string }
@@ -65,6 +73,8 @@ export function step(flow: Flow, event: FlowEvent): Flow {
       const page = PAGES[PAGES.indexOf(flow.page) + (event.type === "next" ? 1 : -1)] ?? flow.page;
       return { ...flow, page, needsRule: false, saving: { status: "no" } };
     }
+    case "elf":
+      return { ...flow, elf: event.elf };
     case "trust":
       return { ...flow, trustLevel: event.level };
     case "toggle-rule": {
@@ -99,6 +109,7 @@ export function elfPose(flow: Flow, looksAway = 0): ElfPose {
   switch (flow.page) {
     case "meet": return MEET_POSES[looksAway % MEET_POSES.length] ?? "caught";
     case "trust": return TRUST_POSES[flow.trustLevel];
+    case "adopt":
     case "rules": return "idle";
     case "confirm":
       if (flow.reading?.status === "ready") return "holding-card";

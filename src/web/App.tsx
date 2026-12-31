@@ -71,6 +71,8 @@ export function App() {
       <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
+            current={house.settings.onboarded ? house.settings : undefined}
+            onCancel={house.settings.onboarded ? () => setScreen("room") : undefined}
             interpretRules={api.interpretRules}
             onFinish={async (choices) => {
               await change(api.finishOnboarding(choices));

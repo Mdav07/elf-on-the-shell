@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { demoWorld } from "../../../../fixtures/world.ts";
+import { emailText } from "../../../shared/messages.ts";
 import { createFakes, type ModelScript } from "../../connectors/fakes.ts";
 import { ConflictError } from "../../connectors/types.ts";
 import type { ChoreContext } from "../types.ts";
@@ -108,7 +109,8 @@ test("nudges use the template, and unclear entries become a question", async () 
   expect(question.ask).toBeDefined();
   expect(actions.filter((a) => a.contactsPeople)).toHaveLength(2);
   await potluck.act(nudge, ctx);
-  expect(world.sentMail).toEqual([expect.objectContaining({ to: "robin@example.com", body: expect.stringContaining("a main dish") })]);
+  expect(world.sentMail).toEqual([{ to: "robin@example.com", ...emailText(nudge.payload as Parameters<typeof emailText>[0]) }]);
+  expect(world.sentMail[0]!.body).toContain("Could you bring a main dish instead?");
 });
 
 test("mentions of an allergy are marked sensitive", async () => {

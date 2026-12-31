@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_ELF } from "../../shared/elf.ts";
 import { RULE_PRESETS } from "../../shared/rule-presets.ts";
 import { elfPose, firstPage, startFlow, step, textToRead, withTimeout, type Flow, type FlowEvent } from "./flow.ts";
 
@@ -9,7 +10,9 @@ const next = { type: "next" } as const;
 const back = { type: "back" } as const;
 const read: FlowEvent = { type: "read", reading: { text, status: "ready", rules: { text, interpretation: ["Say no to early events."] } } };
 const misread: FlowEvent = { type: "read", reading: { text, status: "failed", error: "No luck." } };
-const onRules = run(firstPage, next, next);
+const onTrust = run(firstPage, next, next);
+const onRules = run(onTrust, next);
+const elf = { name: "Figwick", look: { ...DEFAULT_ELF.look, outfit: "plum" as const } };
 const picked = run(onRules, { type: "toggle-rule", id: one.id });
 const loading = run(picked, { type: "read-rules" });
 const failed = run(loading, misread);
@@ -21,10 +24,13 @@ describe("onboarding flow", () => {
     expect(run(firstPage, back).page).toBe("meet");
   });
   it("starts from saved choices, without typed rules when typing is off", () => {
-    const current = { trustLevel: "watch" as const, bouncerRules: { text: `${text}\nNo karaoke`, interpretation: [] } };
-    expect(startFlow(current, false)).toMatchObject({ trustLevel: "watch", pickedIds: [one.id], freeText: "" });
+    const current = { elf, trustLevel: "watch" as const, bouncerRules: { text: `${text}\nNo karaoke`, interpretation: [] } };
+    expect(startFlow(current, false)).toMatchObject({ elf, trustLevel: "watch", pickedIds: [one.id], freeText: "" });
     expect(startFlow(current, true).freeText).toBe("No karaoke");
-    expect(startFlow(undefined, false)).toBe(firstPage);
+  });
+  it("ticks two rules for newcomers, but never adds any to saved choices", () => {
+    expect(startFlow(undefined, false)).toEqual({ ...firstPage, pickedIds: ["no-mornings", "robotics"] });
+    expect(startFlow({ elf, trustLevel: "helper", bouncerRules: null }, false).pickedIds).toEqual([]);
   });
   it("needs a rule before it continues", () => {
     const flow = run(onRules, { type: "read-rules" });
@@ -32,8 +38,8 @@ describe("onboarding flow", () => {
     expect(run(flow, { type: "toggle-rule", id: two.id }).needsRule).toBe(false);
   });
   it("keeps every choice when going back", () => {
-    const flow = run(ready, back, back, { type: "trust", level: "watch" }, back);
-    expect(flow).toMatchObject({ page: "meet", trustLevel: "watch", pickedIds: [one.id], reading: { status: "ready" } });
+    const flow = run(ready, back, back, { type: "trust", level: "watch" }, back, { type: "elf", elf }, back);
+    expect(flow).toMatchObject({ page: "meet", elf, trustLevel: "watch", pickedIds: [one.id], reading: { status: "ready" } });
   });
   it("asks again only when the rules changed or the last try failed", () => {
     expect(textToRead(picked)).toBe(text);
@@ -61,8 +67,8 @@ describe("onboarding flow", () => {
 
 describe("elfPose", () => {
   it("reacts to the page and what happened on it", () => {
-    expect(elfPose(run(firstPage, next))).toBe("working");
-    expect(elfPose(run(firstPage, next, { type: "trust", level: "watch" }))).toBe("hiding");
+    expect(elfPose(onTrust)).toBe("working");
+    expect(elfPose(run(onTrust, { type: "trust", level: "watch" }))).toBe("hiding");
     expect(elfPose(loading)).toBe("working");
     expect(elfPose(ready)).toBe("holding-card");
     expect(elfPose(failed)).toBe("sorry");

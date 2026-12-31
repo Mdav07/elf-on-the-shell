@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { NUDGE_SUBJECT, nudgeText } from "../../../shared/messages.ts";
+import { emailText } from "../../../shared/messages.ts";
 import type { ProposedAction, SkippedItem } from "../../../shared/types.ts";
 import { ConflictError } from "../../connectors/types.ts";
 import type { Chore, ChoreContext } from "../types.ts";
@@ -167,18 +167,11 @@ export const potluck: Chore<Signup> = {
         if (!entry.suggestion) await sheets.write(payload.sheetId, [write]);
         return { undo: { cell: write.range, wrote: write.value } };
       }
-      case "message.template": {
-        const entry = await currentEntry(action, ctx);
-        if (entry.email !== payload.to) throw new ConflictError("That email address changed since the elf read it");
-        await mail.send({
-          to: payload.to, subject: NUDGE_SUBJECT, body: nudgeText(payload.params),
-        });
-        return { undo: null };
-      }
+      case "message.template":
       case "message.freeform": {
         const entry = await currentEntry(action, ctx);
         if (entry.email !== payload.to) throw new ConflictError("That email address changed since the elf read it");
-        await mail.send({ to: payload.to, subject: "Your potluck signup", body: payload.text });
+        await mail.send({ to: payload.to, ...emailText(payload) });
         return { undo: null };
       }
       default: throw new Error(`Unsupported action for the signup sheet: ${payload.kind}`);

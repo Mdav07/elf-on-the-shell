@@ -65,7 +65,8 @@ function judge({ event, knownSender }: Invitation, rules: { rule: Rule; sentence
   return { verdict, hits };
 }
 
-const RHYMES = {
+/** The gate may turn an answer into a question, so these must be true both before and after it is sent. */
+export const RHYMES = {
   accept: ["Your rule says come in, so I'm wearing a grin.", "It's on the nice list, and not to be missed."],
   decline: ["Not on your list? It won't be missed.", "Too early, too late? I'd close up the gate."],
   ask: ["A knock in the snow. Is it yes or no?", "I scratched at my ear. Do we want this one here?"],

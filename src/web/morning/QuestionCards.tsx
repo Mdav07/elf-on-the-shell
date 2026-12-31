@@ -27,6 +27,8 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [index, setIndex] = useState(0);
   const [news, setNews] = useState("");
+  // "Later" moves on, so what the last answer did no longer belongs on the card.
+  const [movedOn, setMovedOn] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
 
@@ -36,7 +38,7 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
   const current = waiting[at];
   const last = answers.at(-1);
   const lastItem = last && findAction(report, last.id);
-  const outcome = last ? answerOutcome(lastItem, last.target, last.approve) : "";
+  const outcome = last && !movedOn ? answerOutcome(lastItem, last.target, last.approve) : "";
 
   useEffect(() => {
     if (!moveFocus.current) return;
@@ -75,9 +77,10 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
                 throw error;
               }
               setNews("");
+              setMovedOn(false);
               setAnswers((list) => [...list, { id: current.id, target: current.action.target, approve }]);
             }}
-            onLater={waiting.length > 1 ? () => { moveFocus.current = true; setNews(""); setIndex(at + 1); } : undefined}
+            onLater={waiting.length > 1 ? () => { moveFocus.current = true; setNews(""); setMovedOn(true); setIndex(at + 1); } : undefined}
           />
         ) : (
           <>
@@ -115,6 +118,7 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
   const rhyme = questionRhyme(item);
   const messages = action.payload.kind.startsWith("message.");
   const warning = approvalNote(item);
+  const why = whyAsking(item).join(" ");
   const pending = state.phase === "pending";
 
   async function answer(approve: boolean) {
@@ -137,7 +141,7 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
         {rhyme && <p className="m-rhyme">{rhyme}</p>}
         <h2 ref={heading} tabIndex={-1}>{plainLine(action)}</h2>
         {messages && <ExactWords payload={action.payload} />}
-        <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{whyAsking(item).join(" ") || "I can't decide this one alone."}</p>
+        {(why || !warning) && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why || "I can't decide this one alone."}</p>}
         <div className="m-panel" {...more.panel}>
           {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
           {!messages && <ExactWords payload={action.payload} />}

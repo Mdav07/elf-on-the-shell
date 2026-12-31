@@ -75,23 +75,25 @@ describe("plain words", () => {
     expect(undoNote(item("done"))).toBe("");
     expect(undoNote(item("suggested"))).toBe("");
     expect(approvalNote(item("asked", { reversible: false }))).toBe("A yes can't be undone.");
-    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("tells someone else");
+    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("be unsent");
     expect(approvalNote(item("asked"))).toBe("");
     expect(approvalNote(item("asked", { contactsPeople: true, plain: "Email Ivy. A sent email can't be undone." }))).toBe("");
   });
   it("shows the exact message before approval", () => {
     expect(payloadDetails({ kind: "message.freeform", to: "ivy@example.com", text: "Hi" })).toEqual([
-      { label: "To", text: "ivy@example.com" }, { label: "Message", text: "Hi" },
+      { label: "To", text: "ivy@example.com" }, { label: "Subject", text: "Your potluck signup" }, { label: "Message", text: "Hi" },
     ]);
+    const words = payloadDetails({ kind: "message.template", templateId: "potluck-nudge", to: "robin@example.com", params: { name: "Robin", dish: "Brownies", swap: "a main dish" } });
+    expect(words.at(-1)!.text).toMatch(/^Hi Robin,\n\nThank you for signing up to bring Brownies\..*a main dish instead\?/s);
   });
   it("does not repeat the reason for asking", () => {
     const r = item("asked", { ask: { code: "other", detail: sample.decision.explanation } });
     expect(whyAsking(r)).toEqual([sample.decision.explanation]);
   });
   it("reports what an approval really led to", () => {
-    expect(answerOutcome({ ...item("failed"), error: "No reply." }, "X", true)).toBe('You said yes to "X", but it didn\'t work. No reply.');
+    expect(answerOutcome({ ...item("failed"), error: "No reply." }, "X", true)).toBe('"X" didn\'t work. No reply.');
     expect(answerOutcome(item("asked"), "X", true)).not.toContain("done");
-    expect(answerOutcome(undefined, "X", false)).toContain("no");
+    expect(answerOutcome(undefined, "X", false)).toContain("left it alone");
   });
   it("copes with a bad date", () => expect(nightDate("nope")).toBe(""));
 });

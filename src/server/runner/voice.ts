@@ -65,7 +65,8 @@ export function summarize(chore: ChoreId, actions: ReportedAction[]): { plain: s
     n("suggested") && `have ${count(n("suggested"), "suggestion", "suggestions")}`,
     n("failed") && `couldn't finish ${count(n("failed"), "thing", "things")}`,
   ].filter((p): p is string => Boolean(p));
-  const plain = parts.length === 0 ? `I checked ${area.looked} and nothing needed doing.` : `I checked ${area.looked}. I ${parts.join(", and ")}.`;
+  const list = parts.length < 2 ? `and ${parts[0]}` : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+  const plain = parts.length === 0 ? `I checked ${area.looked} and nothing needed doing.` : `I checked ${area.looked}${parts.length < 2 ? " " : ", "}${list}.`;
   if (n("failed") || actions.some((a) => a.action.sensitive || a.decision.rule === "sensitive")) return { plain, rhyme: "" };
   return { plain, rhyme: n("done") ? area.busy : actions.length ? area.asking : area.quiet };
 }

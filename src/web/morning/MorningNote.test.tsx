@@ -16,7 +16,7 @@ function edit(chore: string, change: (a: ReportedAction) => ReportedAction): Nig
 describe("MorningNote", () => {
   it("shows the letter, the question card and the way back, without internal names", () => {
     const html = render(nightReport);
-    for (const text of ["Back to the room", "Your calendar", "Question 1 of 1", "No answer means no action", "in my house only"]) expect(html).toContain(text);
+    for (const text of ["Back to the room", "Accept", "Question 1 of 1", "No answer, no action", "The elf"]) expect(html).toContain(text);
     expect(html.indexOf("Question 1 of 1")).toBeLessThan(html.indexOf("Good morning!"));
     expect(html).not.toMatch(/bouncer|coroner|potluck load|crash test|repo.?fixer|helper-reversible|contacts-people/i);
     expect(html).not.toContain("Replay");
@@ -36,14 +36,33 @@ describe("MorningNote", () => {
     expect(html).not.toMatch(/class="m-rhyme[^"]*"><\/p>/);
   });
 
-  it("rhymes only in the greeting, the prank and the cards", () => {
-    expect(render(nightReport).match(/class="m-rhyme"/g)).toHaveLength(3);
+  it("reads as a poem: a rhyme for each thing done, with the plain fact in the past tense", () => {
+    const html = render(nightReport);
+    expect(html).toContain("Beep boop, come on in!");
+    expect(html).toContain("Accepted Robotics Club build night, Fri 6 PM.");
+  });
+
+  it("opens on the questions, and keeps them out of the other tab", () => {
+    const html = render(nightReport);
+    expect(html.match(/role="tab"/g)).toHaveLength(2);
+    expect(html).toMatch(/aria-selected="true"[^>]*>Questions/);
+    const [questions, done] = html.split('class="m-page"').slice(1);
+    expect(questions).toContain(">Approve<");
+    expect(questions).not.toMatch(/^[^>]*hidden/);
+    expect(done).toMatch(/^[^>]*hidden/);
+    expect(done).not.toContain("Sunrise Networking Mixer");
+  });
+
+  it("has no tabs when there is nothing to ask", () => {
+    const html = render(edit("bouncer", (a) => ({ ...a, status: "done" })));
+    expect(html).not.toContain('role="tab"');
+    expect(html).not.toMatch(/class="m-page"[^>]*hidden/);
   });
 
   it("folds the extras but never a failure or a message", () => {
     const visible = (r: NightReport) => render(r).replace(/<div class="m-panel"[^>]*hidden.*?<\/div>(?=<\/li>|<\/div>)/g, "");
     const html = visible(edit("bouncer", (a) => a.status !== "asked" ? a : { ...a, action: { ...a.action, payload: { kind: "message.freeform", to: "ivy@example.com", text: "Hello Ivy" } } }));
-    for (const text of ["GitHub did not respond", "ivy@example.com", "Hello Ivy", "Declining tells the organizer"]) expect(html).toContain(text);
+    for (const text of ["GitHub did not respond", "ivy@example.com", "Hello Ivy", "that can&#x27;t be unsent"]) expect(html).toContain(text);
     for (const text of ["Housing form, sent Dec 15", "You emailed the form", "Could you bring a main"]) expect(html).not.toContain(text);
   });
 

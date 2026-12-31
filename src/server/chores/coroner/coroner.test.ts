@@ -220,7 +220,7 @@ describe("untrusted text and failures", () => {
         target: FORM, ask: { code: "partial-evidence" }, evidence: [{ sourceId: "m1" }],
         reason: 'You sent the email "Housing form" on Dec 15, and its words match this to-do.',
       });
-      expect(skipped).toEqual([{ target: "Your other to-dos", reason: "I couldn't read closely tonight, so I left them alone." }]);
+      expect(skipped).toEqual([{ target: "Your other to-dos", reason: "I couldn't read closely tonight." }]);
     });
 
     test.each<[string, (w: FakeWorld) => void]>([
