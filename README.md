@@ -1,24 +1,61 @@
-# Elf on the Shell
+<p align="center">
+  <img src="docs/readme/banner.png" alt="Elf on the Shell. You snooze. I do your to-dos. Three elves stand in the snow under a string of lights." width="100%">
+</p>
 
-Build your own elf, give it a name, and let it handle your life admin overnight. It lives in a [Fly.io Sprite](https://sprites.dev) and only moves when you aren't looking.
+<p align="center">
+  <a href="https://elf-house-casyg.sprites.app"><img src="https://img.shields.io/badge/VISIT-the_elf's_house-f6bd4b?style=for-the-badge&labelColor=4a2b2a" alt="Visit the elf's house"></a>
+  <a href="https://github.com/Mdav07/elf-on-the-shell/blob/demo-video/elf-demo.mp4"><img src="https://img.shields.io/badge/WATCH-the_1_minute_demo-d9566b?style=for-the-badge&labelColor=4a2b2a" alt="Watch the one-minute demo"></a>
+  <a href="#how-it-runs"><img src="https://img.shields.io/badge/LIVES_IN-a_Fly.io_Sprite-9ed2d6?style=for-the-badge&labelColor=4a2b2a" alt="Lives in a Fly.io Sprite"></a>
+  <a href="https://fly.io/hackmas/"><img src="https://img.shields.io/badge/MADE_FOR-Hack--mas_2026-7fa650?style=for-the-badge&labelColor=4a2b2a" alt="Made for Hack-mas 2026"></a>
+</p>
 
-![The elf's living room the morning after: the elf is peeking out of the Christmas tree, and a letter with six questions is waiting](docs/images/living-room.png)
+<table>
+<tr>
+<td width="150" align="center" valign="top"><img src="docs/readme/signups.png" width="130" alt="A winking elf holding a bitten cookie"></td>
+<td valign="top">
 
-Pick an outfit, skin tone, hair and one extra, choose a name, and decide how much to trust it. Then press the moon to make it night. In the morning the elf is hiding somewhere new, with a letter signed in its name about what it did, and cards for anything it wants to ask first.
+> *"You snored in your bed. I ate gingerbread."*
 
-The house has three rooms: the living room, Santa's workshop and The Shell, which is made of falling code. Nearly everything in them can be clicked, the living room follows your own time of day, and the elf may be hiding in any of them.
+**Elf on the Shell** does your life admin overnight. Build your own elf, name it, and make it night. By morning it has hidden somewhere new and left you a letter: what it did, in rhyme, and what it wants to ask first. It only moves when you aren't looking.
+
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="docs/readme/night.gif" width="760" alt="The lights go out, the elf works through its jobs by lamplight, and in the morning it is hiding in the tree with a letter waiting"></p>
+
+## Visit in two minutes
+
+Go to [the elf's house](https://elf-house-casyg.sprites.app). No account needed, and the people and plans are made up.
+
+1. **Build your elf.** Pick a hat, a face and a name, then choose how far to trust it.
+2. **Press the moon.** It gets to work.
+3. **Open the letter.** Approve, deny or undo.
+4. **Find the elf.** It could be in any of three rooms. Poke everything, especially the presents.
 
 ## What it does overnight
 
-- **Party sheet:** spots two people bringing the same dish, or nobody bringing a main, and writes a swap idea in its own column. It never edits what people wrote.
-- **Invitations:** answers them by your rules, written in plain English. It shows how it understood your rules, and uses them only once you agree.
-- **To-dos:** closes one only when it can quote the proof, such as the email you sent. A big one becomes a small first step.
-- **Tomorrow's calendar:** finds clashes and moves your own solo events out of the way.
-- **Code:** fixes one small issue labeled `elf` in one chosen GitHub repo, runs the tests and opens a pull request. It never merges.
+<table>
+<tr>
+<td align="center" valign="top" width="20%"><img src="docs/readme/signups.png" width="120" alt=""><br><b>Party sheet</b><br><sub>Spots two people bringing the same dish, or nobody bringing a main, and writes a swap idea in its own column.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/invites.png" width="120" alt=""><br><b>Invitations</b><br><sub>Answers them by your rules, in plain English, once you agree it understood them.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/todos.png" width="120" alt=""><br><b>To-dos</b><br><sub>Closes one only when it can quote the proof. A big one becomes a small first step.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/calendar.png" width="120" alt=""><br><b>Calendar</b><br><sub>Finds tomorrow's clashes and moves your own solo events out of the way.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/code.png" width="120" alt=""><br><b>Code</b><br><sub>Fixes one small issue in a GitHub repo you choose, runs the tests and opens a pull request. It never merges.</sub></td>
+</tr>
+</table>
 
-## How much it may do
+## Its house
 
-You pick how far to trust it:
+<p align="center"><img src="docs/images/living-room.png" width="100%" alt="The living room the morning after: the elf is peeking out of the Christmas tree, and a letter is waiting"></p>
+
+| Santa's workshop | The Shell |
+|---|---|
+| ![Santa's workshop: a toy machine, a robot on the workbench, a train and a sack](docs/readme/shop.jpg) | ![The Shell: falling green code, a server rack, a terminal and a gingerbread agent in sunglasses](docs/readme/shell.jpg) |
+
+The sky outside the living room follows your own time of day.
+
+## You're the boss
 
 | | Watch | Helper | Trusted |
 |---|---|---|---|
@@ -31,9 +68,28 @@ Claude can only propose. Every action goes through [one gate](src/server/gate/in
 
 ## How it runs
 
-One Sprite holds everything: a small TypeScript server, a React page and a SQLite database. A Sprites automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. The database stays on the Sprite's disk, so a restart loses nothing.
+```mermaid
+flowchart LR
+  you([You, asleep]) --> page[React page]
+  subgraph sprite [One Fly.io Sprite]
+    page --> server[TypeScript server]
+    server --> gate{The gate}
+    server --> db[(SQLite)]
+  end
+  gate --> connectors[Sprites connectors]
+  connectors --> github[GitHub]
+  connectors -.-> claude[Claude]
+  connectors -.-> discord[Discord]
+```
 
-The elf reaches other services through Sprites connectors, so no keys are kept on the Sprite or in this repo:
+Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
+
+**On the live demo today:** GitHub is connected and really reads a small demo repo. Claude isn't answering there yet, so simple built-in rules make the decisions, and the elf reads code issues but doesn't write fixes.
+
+**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
+
+<details>
+<summary><b>The connectors</b></summary>
 
 | Connector | What it's for |
 |---|---|
@@ -43,11 +99,12 @@ The elf reaches other services through Sprites connectors, so no keys are kept o
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
-**On the live demo today:** GitHub is connected and really reads a small demo repo. Claude isn't answering there yet, so simple built-in rules make the decisions, and the elf reads code issues but doesn't write fixes.
+</details>
 
-**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
+## Get your own elf
 
-## Try it on your computer
+<details>
+<summary><b>On your computer</b>, with sample data</summary>
 
 You need Node 22.13 or newer.
 
@@ -61,7 +118,10 @@ Then open http://localhost:8080. Without connectors it uses only the sample data
 
 `npm run check` runs the type check, tests and build. To put it on your own Sprite, see [docs/setup](docs/setup/README.md) and [scripts/deploy](scripts/deploy/README.md). The [security review](docs/review/security.md) and the [model check](docs/review/model.md) list what was tested.
 
-## Run your own elf
+</details>
+
+<details>
+<summary><b>On your own Sprite</b>, with your own accounts</summary>
 
 Everyone runs their own copy, on their own private [Sprite](https://sprites.dev), with their own accounts:
 
@@ -80,6 +140,8 @@ The elf only picks up issues labeled `elf`. Before each night it closes its old 
 The address stays private unless you add `--public`.
 
 **Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
+
+</details>
 
 ## Made for
 
