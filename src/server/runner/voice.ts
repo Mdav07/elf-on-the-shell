@@ -43,13 +43,13 @@ const AREA: Record<ChoreId, { looked: string; quiet: string; busy: string; askin
 const pick = <T>(items: readonly T[], random: () => number): T => items[Math.min(items.length - 1, Math.floor(random() * items.length))]!;
 const pickOther = <T>(items: readonly T[], last: T | undefined, random: () => number): T => pick(items.filter((i) => i !== last), random);
 
-export function decorate(previous: NightReport | null, random: () => number): Pick<NightReport, "hidingSpot" | "prank" | "greeting" | "signOff"> {
+export function decorate(previous: NightReport | null, random: () => number, elfName: string): Pick<NightReport, "hidingSpot" | "prank" | "greeting" | "signOff"> {
   const prank = pickOther(PRANKS, previous?.prank.id, random);
   return {
     hidingSpot: pickOther<HidingSpot>(HIDING_SPOTS, previous?.hidingSpot, random),
     prank: { id: prank, ...PRANK_LINES[prank] },
     greeting: pickOther(GREETINGS, previous?.greeting, random),
-    signOff: pick(SIGN_OFFS, random),
+    signOff: `${pick(SIGN_OFFS, random)} ${elfName}`,
   };
 }
 

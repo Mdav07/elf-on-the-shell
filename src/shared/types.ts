@@ -1,4 +1,5 @@
 /** Shared contracts. Change only with a team post: every task builds on these. */
+import type { ElfProfile } from "./elf.ts";
 
 export const CHORE_IDS = ["potluck", "bouncer", "coroner", "crash", "repo-fixer"] as const;
 /** Internal only: never show these IDs or the chore names to people. It is all just the elf. */
@@ -127,7 +128,13 @@ export interface BouncerRules {
   confirmedAt?: string;
 }
 
-export interface Settings { onboarded: boolean; trustLevel: TrustLevel; bouncerRules: BouncerRules | null }
+export interface Settings {
+  onboarded: boolean;
+  trustLevel: TrustLevel;
+  bouncerRules: BouncerRules | null;
+  /** The server always fills this in. If it is missing, use DEFAULT_ELF. */
+  elf?: ElfProfile;
+}
 
 /** GET /api/house */
 export interface HouseState {
