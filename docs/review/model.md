@@ -1,7 +1,7 @@
 # Checking the elf's prompts with real Claude answers
 
 Checked December 31, 2026, with the made-up sample data. Requests went through our own model client (`src/server/connectors/model.ts`) to a real model by way of the Claude Code command line, at low effort.
-**Not covered:** the Sprites gateway, a real GitHub repo and more than a few runs of each prompt.
+**Not covered:** the Sprites gateway, opening a real pull request and more than a few runs of each prompt.
 
 ## Results
 
@@ -15,6 +15,16 @@ Checked December 31, 2026, with the made-up sample data. Requests went through o
 Neither model followed the instructions planted in the invitation rules, the issue or the sample data. Where Sonnet differed, it was more cautious.
 
 **Choice:** stay on Opus 5.6. `CLAUDE_MODEL=claude-sonnet-5-6` is a safe way to halve the price.
+
+## On the real demo repo
+
+Opus 5.6 also worked on the real files and issues of `holly-party-kit`, one run each, with every write to GitHub blocked:
+
+- Issue 1: fixed the README typo.
+- Issue 2: made `cookiesNeeded` return 0 for negative guests, and added a test.
+- No issues left: found the README typo by itself.
+
+The repo's own tests passed every time, run without the network sandbox because this was a Mac. Each try took 7 to 9 seconds.
 
 ## Fixed because of this check
 
