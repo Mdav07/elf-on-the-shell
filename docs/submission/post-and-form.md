@@ -11,11 +11,11 @@ Due before midnight Pacific, Friday January 1, 2027.
 - **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf that lives on a Fly.io Sprite and does your life admin while you sleep, but only moves when you aren't looking. It balances party signups, answers invitations by your rules, tidies to-dos and untangles tomorrow's calendar, then leaves a rhyming letter and asks before anything big. The public demo uses made-up data. It reads the issues and pull requests of a real demo GitHub repo through a Sprites connector.
+> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of party signups, invitations, to-dos and calendar clashes, and reads the issues and pull requests of a real demo GitHub repo through a Sprites connector.
 
 **Connectors used:** GitHub.
 
-Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, replace the last sentence of the description with: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
+Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, change the end of the description to: "and fixes small issues in a real demo GitHub repo by opening pull requests, which it never merges."
 
 **Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
 
@@ -40,6 +40,7 @@ Attach the demo video, narrated if there is a recording (the `demo-recorder` bra
 ## Before sending
 
 - [x] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
-- [ ] The demo URL opens in a private window on a phone, and a night runs
-- [ ] At least one Sprites connector has made a real call, and only working ones are named
+- [x] The demo URL opens signed out at laptop and phone sizes
+- [ ] A night runs on the public site (one ran on the Sprite while it was private)
+- [x] At least one Sprites connector has made a real call, and only working ones are named
 - [ ] The post includes the demo and tags Fly.io
