@@ -25,6 +25,11 @@ fi
 on_sprite 'node -e "const [a,b]=process.versions.node.split(\".\").map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)"' \
   || { echo "The Sprite needs Node 22.13 or newer." >&2; exit 1; }
 
+# The sandbox for the demo repo's tests. Without it those tests refuse to run, and everything else still works.
+on_sprite 'command -v bwrap >/dev/null || { sudo -n apt-get update -qq && sudo -n apt-get install -y -qq bubblewrap; }
+  bwrap --unshare-user --ro-bind / / true' \
+  || echo "Warning: the test sandbox (bubblewrap) doesn't work here, so the elf will ask before opening pull requests." >&2
+
 COMMIT="$(git rev-parse --short HEAD)"
 APP="/home/sprite/elf/releases/$COMMIT"
 ARCHIVE="$(mktemp -d)/elf.tgz"
@@ -70,9 +75,12 @@ cd /home/sprite/elf/current
 exec npm run "$1"
 RUN
 "$FLY" sprites file push ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" "$SETTINGS" "$(dirname "$ARCHIVE")/run.sh" /home/sprite/elf/
-on_sprite "chmod +x /home/sprite/elf/run.sh; ln -sfn '$APP' /home/sprite/elf/current"
-"$FLY" sprites services register ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" http --port 8080 -- /home/sprite/elf/run.sh start
-on_sprite 'for i in $(seq 30); do curl -fsS http://localhost:8080/api/health && exit 0; sleep 1; done; exit 1' \
+on_sprite "ln -sfn '$APP' /home/sprite/elf/current"
+"$FLY" sprites services register ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" http --port 8080 -- bash /home/sprite/elf/run.sh start
+# On a redeploy the old version may still be running, and it would pass the health check below.
+"$FLY" sprites services restart --yes ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" http
+# The restart is only requested above, so give the old version a moment to stop.
+on_sprite 'sleep 3; for i in $(seq 30); do curl -fsS http://localhost:8080/api/health && exit 0; sleep 1; done; exit 1' \
   || { "$FLY" sprites services logs ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --no-tail http; echo "The server did not start." >&2; exit 1; }
 echo
 if $PUBLIC; then "$FLY" sprites config update ${ORG[@]+"${ORG[@]}"} "$SPRITE" --url-auth public; fi
