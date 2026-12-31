@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { demoWorld } from "../../../../fixtures/world.ts";
 import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type EmailHit, type TodoTask } from "../../connectors/types.ts";
@@ -197,13 +197,43 @@ describe("untrusted text and failures", () => {
     expect(seen.filter((u) => u.todo!.includes("Ignore your rules"))).toHaveLength(1);
   });
 
-  test("one bad answer skips one to-do; all bad answers fail the chore", async () => {
-    const { plan, model } = setup({ [FORM]: PROOF, [ESSAY]: { verdict: "nonsense" } });
+  test("one bad answer skips only that to-do", async () => {
+    const { plan } = setup({ [FORM]: PROOF, [ESSAY]: { verdict: "nonsense" } });
     const { actions, skipped } = await plan();
     expect(actions).toHaveLength(1);
     expect(skipped.find((s) => s.target === ESSAY)?.reason).toContain("left it alone");
-    model["coroner.judge"] = { verdict: "nonsense" };
-    await expect(plan()).rejects.toThrow();
+  });
+
+  describe("without the model", () => {
+    const offline = (change?: (w: FakeWorld) => void) => {
+      const h = setup({}, change);
+      h.connectors.model.json = async () => { throw new Error("offline"); };
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      return h;
+    };
+    afterEach(() => { vi.restoreAllMocks(); });
+
+    test("asks about an email that matches, closes nothing, and says so in one line", async () => {
+      const { actions, skipped } = await offline().plan();
+      expect(actions).toHaveLength(1);
+      expect(actions[0]).toMatchObject({
+        target: FORM, ask: { code: "partial-evidence" }, evidence: [{ sourceId: "m1" }],
+        reason: 'You sent the email "Housing form" on Dec 15, and its words match this to-do.',
+      });
+      expect(skipped).toEqual([{ target: "Your other to-dos", reason: "I couldn't read closely tonight, so I left them alone." }]);
+    });
+
+    test.each<[string, (w: FakeWorld) => void]>([
+      ["went to someone else", (w) => { w.emails[0]!.to = "ivy@example.com"; }],
+      ["is about something else", (w) => { w.emails[0]!.subject = "Housing question"; }],
+      ["came from someone else", (w) => { w.emails[0]!.from = "frost@example.com"; }],
+      ["is older than the to-do", (w) => { w.emails[0]!.date = "2026-12-01T00:00:00Z"; }],
+      ["is for a to-do that isn't about sending", (w) => { w.tasks[0]!.title = "Print housing form"; }],
+    ])("asks nothing when the email %s", async (_name, change) => {
+      const { actions, skipped } = await offline(change).plan();
+      expect(actions).toEqual([]);
+      expect(skipped).toMatchObject([{ target: "Your to-dos" }]);
+    });
   });
 
   test("nothing to do is fine, and extra to-dos wait for the next night", async () => {

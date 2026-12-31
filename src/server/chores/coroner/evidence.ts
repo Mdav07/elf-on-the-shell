@@ -13,6 +13,8 @@ export interface Candidate {
   date: string;
   /** Email only: who sent it, compared with the owner of the house. */
   sender?: "me" | "known" | "unknown";
+  /** Email only: the To line. */
+  to?: string;
 }
 
 const STOP_WORDS = new Set(
@@ -35,7 +37,7 @@ export function addresses(header: string): string[] {
 export function emailCandidate(hit: EmailHit, sender: Candidate["sender"]): Candidate {
   return {
     key: `email:${hit.id}`, type: "email", sourceId: hit.id, url: hit.url, title: hit.subject,
-    text: `${hit.subject}\n${hit.body.slice(0, 4000)}`, date: hit.date, sender,
+    text: `${hit.subject}\n${hit.body.slice(0, 4000)}`, date: hit.date, sender, to: hit.to,
   };
 }
 
@@ -87,4 +89,23 @@ export function weakness(task: TodoTask, candidate: Candidate, now: Date): { cod
 
 export function toEvidence(candidate: Candidate, summary: string, observedAt: string): Evidence {
   return { type: candidate.type, sourceId: candidate.sourceId, url: candidate.url, summary, observedAt };
+}
+
+const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
+
+/**
+ * For nights without the model: an email the owner sent to the person a "Send X to Y" to-do names, with all of X in
+ * its subject. Good enough to ask about, never to act on: "I'll send the form tomorrow" would match just as well.
+ */
+export function likelySent(task: TodoTask, candidates: Candidate[], now: Date): Candidate | null {
+  const [, thing = "", person = ""] = /^(?:send|e-?mail|mail)\s+(.+)\s+to\s+(.+)$/i.exec(task.title.trim()) ?? [];
+  const things = keywords(thing, Infinity);
+  const people = keywords(person, Infinity);
+  if (things.length === 0 || people.length === 0) return null;
+  return candidates.find((c) => {
+    if (c.type !== "email" || c.sender !== "me" || weakness(task, c, now)) return false;
+    const subject = words(c.title);
+    const to = words(c.to ?? "");
+    return things.every((w) => subject.has(w)) && people.every((w) => to.has(w));
+  }) ?? null;
 }

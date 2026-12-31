@@ -3,7 +3,7 @@ import type { ProposedAction, SkippedItem } from "../../../shared/types.ts";
 import { ConflictError, type TodoTask } from "../../connectors/types.ts";
 import type { Chore, ChoreContext } from "../types.ts";
 import {
-  addresses, emailCandidate, eventCandidate, fileCandidate, keywords, quoteIsReal, rank, toEvidence, weakness, type Candidate,
+  addresses, emailCandidate, eventCandidate, fileCandidate, keywords, likelySent, quoteIsReal, rank, toEvidence, weakness, type Candidate,
 } from "./evidence.ts";
 
 const MAX_TASKS = 15;
@@ -163,6 +163,32 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
   };
 }
 
+/** Only asks, never acts: matching words can't prove that something is finished. */
+function withoutModel(investigations: Investigation[], left: SkippedItem[], ctx: ChoreContext) {
+  const actions = investigations.flatMap(({ task, candidates }): ProposedAction[] => {
+    const match = likelySent(task, candidates, ctx.now());
+    if (!match) return [];
+    const sensitive = SENSITIVE.test(`${task.title}\n${task.notes}`);
+    const when = new Date(match.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ctx.timeZone });
+    return [{
+      chore: "coroner", target: task.title, confidence: 0.5, reversible: true, contactsPeople: false, sensitive, urgent: false,
+      idempotencyKey: `${ctx.nightId}:coroner:${task.id}:complete`,
+      payload: { kind: "task.complete", taskId: task.id },
+      plain: `Mark "${task.title}" as done.`,
+      rhyme: sensitive ? "" : pick(ASK_RHYMES, `${ctx.nightId}${task.id}`),
+      reason: `You sent the email "${match.title}" on ${when}, and its words match this to-do.`,
+      evidence: [toEvidence(match, `${match.title}, sent ${when}`, ctx.now().toISOString())],
+      ask: { code: "partial-evidence", detail: "I could only compare words tonight, so please check." },
+    }];
+  });
+  const others = investigations.length - actions.length;
+  const skipped = others === 0 ? left : [...left, {
+    target: actions.length ? "Your other to-dos" : "Your to-dos",
+    reason: "I couldn't read closely tonight, so I left them alone.",
+  }];
+  return { actions, skipped };
+}
+
 async function decide({ investigations, skipped }: Gathered, ctx: ChoreContext) {
   const actions: ProposedAction[] = [];
   const left = [...skipped];
@@ -178,7 +204,10 @@ async function decide({ investigations, skipped }: Gathered, ctx: ChoreContext) 
       parse: (value) => Judgement.parse(value),
     })));
   const failures = results.filter((r) => r.status === "rejected");
-  if (failures.length > 0 && failures.length === results.length) throw failures[0]!.reason;
+  if (failures.length > 0 && failures.length === results.length) {
+    console.error("No to-do could be judged tonight, so only comparing words", failures[0]!.reason);
+    return withoutModel(investigations, left, ctx);
+  }
 
   results.forEach((result, i) => {
     const investigation = investigations[i]!;
