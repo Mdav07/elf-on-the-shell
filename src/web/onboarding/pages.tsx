@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { RULE_PRESETS } from "../../shared/rule-presets.ts";
 import { TRUST_LEVELS, type TrustLevel } from "../../shared/types.ts";
+import { ElfMaker } from "../adopt/index.ts";
 import { Button, Letter, Tag } from "../theme";
 import { Portrait, RuleArt } from "./art.tsx";
 import type { Flow, FlowEvent } from "./flow.ts";
@@ -22,16 +23,34 @@ export function MeetPage({ send }: PageProps) {
   return <Actions><Button onClick={() => send({ type: "next" })}>Come on in</Button></Actions>;
 }
 
+export function AdoptPage({ flow, send }: PageProps) {
+  return (
+    <div className="ob-form">
+      <div className="ob-body">
+        <ElfMaker
+          value={flow.elf} notice="One shared house: the newest elf moves in."
+          onChange={(elf) => send({ type: "elf", elf })}
+          onSkip={(elf) => { send({ type: "elf", elf }); send({ type: "next" }); }}
+        />
+      </div>
+      <Actions>
+        <Button tone="plain" onClick={() => send({ type: "back" })}>Back</Button>
+        <Button onClick={() => send({ type: "next" })}>Next</Button>
+      </Actions>
+    </div>
+  );
+}
+
 /** `may` is the full story behind the short `line`. Both must stay true to src/server/gate. */
 export const TRUST_COPY: Record<TrustLevel, { name: string; line: string; may: string }> = {
-  watch: { name: "Watch", line: "I only suggest.", may: "I only suggest. I change nothing." },
+  watch: { name: "Watch", line: "Only suggests.", may: "Only suggests. Changes nothing." },
   helper: {
-    name: "Helper", line: "I do what can be undone.",
-    may: "I do things that can be undone, and ask about everything else, like messaging someone.",
+    name: "Helper", line: "Does what can be undone. Asks about the rest.",
+    may: "Does what can be undone. Asks about the rest, like messaging someone. Organizers can see when it accepts an invitation.",
   },
   trusted: {
-    name: "Trusted", line: "I send routine replies too.",
-    may: "I do what Helper does, and send two routine messages without asking: a polite no to invitations your rules turn away, and a set reminder about a signup sheet. Sent messages can't be undone.",
+    name: "Trusted", line: "Also sends routine replies.",
+    may: "Does what Helper does, and sends two routine messages without asking: a polite no to invitations your rules turn away, and a set reminder about a signup sheet. Sent messages can't be undone.",
   },
 };
 

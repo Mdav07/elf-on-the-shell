@@ -1,9 +1,11 @@
 import { useEffect, useReducer, useRef, useState } from "react";
-import type { BouncerRules, TrustLevel } from "../../shared/types.ts";
+import type { Api } from "../../shared/api.ts";
+import type { BouncerRules } from "../../shared/types.ts";
+import { ElfLookContext } from "../elf";
 import { Bubble } from "../theme";
-import { elfPose, PAGES, rulesText, startFlow, step, textToRead, withTimeout } from "./flow.ts";
+import { elfPose, PAGES, rulesText, startFlow, step, textToRead, withTimeout, type SavedChoices } from "./flow.ts";
 import { elfLine } from "./lines.ts";
-import { ConfirmPage, MeetPage, RulesPage, TrustPage } from "./pages.tsx";
+import { AdoptPage, ConfirmPage, MeetPage, RulesPage, TrustPage } from "./pages.tsx";
 import { readableRules } from "./rules.ts";
 import { Stage } from "./Stage.tsx";
 import "./onboarding.css";
@@ -12,17 +14,19 @@ export interface OnboardingProps {
   /** Returns how the elf understood the rules. Rejects with an Error whose message is safe to show. */
   interpretRules: (text: string) => Promise<BouncerRules>;
   /** Saves the choices. Rejects like interpretRules. The parent decides what to show once it resolves. */
-  onFinish: (choice: { trustLevel: TrustLevel; bouncerRules: BouncerRules }) => Promise<void>;
+  onFinish: (choice: Api["POST /api/onboarding"]["body"]) => Promise<void>;
   /** Off by default: in the public demo visitors may only combine preset rules. */
   allowFreeText?: boolean;
   /** Choices already saved, when someone comes back to change them. Read once, on opening. */
-  current?: { trustLevel: TrustLevel; bouncerRules: BouncerRules | null };
+  current?: SavedChoices;
+  /** Shows a way out that saves nothing. */
+  onCancel?: () => void;
 }
 
 const TIMEOUT_MS = 45_000;
 const messageOf = (error: unknown) => (error instanceof Error && error.message) || "Something went wrong.";
 
-export function Onboarding({ interpretRules, onFinish, allowFreeText = false, current }: OnboardingProps) {
+export function Onboarding({ interpretRules, onFinish, allowFreeText = false, current, onCancel }: OnboardingProps) {
   const [flow, send] = useReducer(step, null, () => startFlow(current, allowFreeText));
   const looksAway = useLooksAway(flow.page === "meet");
   const saving = useRef(false);
@@ -55,7 +59,7 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
     saving.current = true;
     send({ type: "saving", saving: { status: "busy" } });
     try {
-      await withTimeout(onFinish({ trustLevel: flow.trustLevel, bouncerRules: flow.reading.rules }), TIMEOUT_MS);
+      await withTimeout(onFinish({ trustLevel: flow.trustLevel, bouncerRules: flow.reading.rules, elf: flow.elf }), TIMEOUT_MS);
       send({ type: "saving", saving: { status: "done" } });
     } catch (error) {
       send({ type: "saving", saving: { status: "failed", error: messageOf(error) } });
@@ -65,16 +69,24 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
   }
 
   const page = { flow, send };
-  // Solo: just the elf. Wall: things on the wall. Duo: the elf beside things on the wall.
-  const layout = view === "trust" ? "wall" : view === "rules" || view === "confirm-ready" ? "duo" : "solo";
+  // Shop: the elf maker, which has its own elf. Solo: just the elf. Wall: things on the wall. Duo: the elf beside things on the wall.
+  const layout = view === "adopt" ? "shop" : view === "trust" ? "wall" : view === "rules" || view === "confirm-ready" ? "duo" : "solo";
+  const showElf = layout === "solo" || layout === "duo";
   const line = <h2 ref={heading} tabIndex={-1} key={view}>{elfLine(flow, pose)}</h2>;
   return (
+    <ElfLookContext value={flow.elf.look}>
     <section className="ob" ref={screen} aria-label="Meet the elf">
       <div className="ob-view" data-layout={layout}>
-        <div className="ob-line">{layout === "wall" ? line : <Bubble>{line}</Bubble>}</div>
-        {layout !== "wall" && <Stage pose={pose} door={flow.page === "rules"} pinned={rulesText(flow).split("\n").filter(Boolean).length} />}
+        {onCancel && !saved && (
+          <button type="button" className="ob-leave" aria-label="Leave without saving" aria-disabled={flow.saving.status === "busy"} onClick={() => { if (!saving.current) onCancel(); }}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
+          </button>
+        )}
+        <div className="ob-line">{showElf ? <Bubble>{line}</Bubble> : line}</div>
+        {showElf && <Stage pose={pose} name={flow.page === "meet" ? undefined : flow.elf.name} door={flow.page === "rules"} pinned={rulesText(flow).split("\n").filter(Boolean).length} />}
         {saved ? <div className="ob-actions" />
           : flow.page === "meet" ? <MeetPage {...page} />
+          : flow.page === "adopt" ? <AdoptPage {...page} />
           : flow.page === "trust" ? <TrustPage {...page} />
           : flow.page === "rules" ? <RulesPage {...page} allowFreeText={allowFreeText} onRead={readRules} />
           : <ConfirmPage {...page} onRead={readRules} onConfirm={confirm} />}
@@ -84,6 +96,7 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
         </p>
       </div>
     </section>
+    </ElfLookContext>
   );
 }
 
