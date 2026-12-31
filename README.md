@@ -57,6 +57,24 @@ Then open http://localhost:8080. Without connectors it uses only the sample data
 
 `npm run check` runs the type check, tests and build. To put it on your own Sprite, see [docs/setup](docs/setup/README.md) and [scripts/deploy](scripts/deploy/README.md). The [security review](docs/review/security.md) and the [model check](docs/review/model.md) list what was tested.
 
+## Run your own elf
+
+Everyone runs their own copy, on their own private [Sprite](https://sprites.dev), with their own accounts:
+
+1. Install the Fly command line tool and sign in with `fly auth login`.
+2. In the Fly dashboard, connect any of GitHub, Claude and Discord. You sign in there, so your keys never touch this repo or the Sprite. [The setup guide](docs/setup/README.md) has the steps.
+3. Commit, then run the deploy with your own time zone and the one repo it may fix:
+
+   ```sh
+   ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
+   ```
+
+4. Run `scripts/deploy/schedule.sh` to have it work every night. It starts paused, so you can try one night first.
+
+The address stays private unless you add `--public`.
+
+**Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
+
 ## Made for
 
 [Hack-mas 2026](https://fly.io/hackmas/), by Madhav and Audrey, with Claude Code. The Fredoka and Nunito fonts are under the [SIL Open Font License](src/web/theme/fonts).
