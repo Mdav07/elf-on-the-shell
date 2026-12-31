@@ -10,17 +10,33 @@ export const AREA_TITLES: Record<Area, string> = {
 };
 const AREA_ORDER: readonly Area[] = ["calendar", "todos", "party", "code"];
 
-export interface AreaGroup { area: Area; title: string; parts: ChoreReport[] }
+export interface AreaGroup {
+  area: Area;
+  title: string;
+  /** Parts of the night that broke. Always shown in full. */
+  failures: { plain: string; error: string }[];
+  /** Everything settled. Open questions live on the cards instead. */
+  items: ReportedAction[];
+}
 
 export function groupByArea(chores: ChoreReport[]): AreaGroup[] {
   return AREA_ORDER.flatMap((area) => {
-    const parts = chores.filter((c) => AREA_OF[c.chore] === area && hasNews(c));
-    return parts.length ? [{ area, title: AREA_TITLES[area], parts }] : [];
+    const parts = chores.filter((c) => AREA_OF[c.chore] === area);
+    const failures = parts.filter((c) => c.status === "failed").map((c) => ({ plain: c.plain, error: c.error ?? "" }));
+    const items = parts.flatMap((c) => c.actions).filter((a) => a.status !== "asked");
+    return failures.length + items.length ? [{ area, title: AREA_TITLES[area], failures, items }] : [];
   });
 }
 
-function hasNews(c: ChoreReport): boolean {
-  return c.status === "failed" || c.actions.length > 0 || c.skipped.length > 0 || c.plain.trim() !== "";
+export interface LeftAlone { target: string; reason: string }
+
+/** Skipped items, plus areas the elf checked without finding anything to do. */
+export function leftAlone(report: NightReport): LeftAlone[] {
+  return report.chores.flatMap((c) => {
+    if (c.skipped.length) return c.skipped;
+    const quiet = c.status === "ok" && c.actions.length === 0 && c.plain.trim() !== "";
+    return quiet ? [{ target: AREA_TITLES[AREA_OF[c.chore]], reason: c.plain }] : [];
+  });
 }
 
 const allActions = (report: NightReport) => report.chores.flatMap((c) => c.actions);
@@ -37,45 +53,21 @@ export function findAction(report: NightReport, id: string): ReportedAction | un
 export type Mood = "busy" | "quiet" | "failed";
 export function nightMood(report: NightReport): Mood {
   if (allActions(report).some((a) => a.status !== "failed")) return "busy";
-  return countFailures(report) > 0 ? "failed" : "quiet";
+  return report.chores.some((c) => c.status === "failed" || c.actions.length > 0) ? "failed" : "quiet";
 }
 
-/** A part that failed because of its own failed actions is counted once per action, not again. */
-function countFailures(report: NightReport): number {
-  return report.chores.reduce((sum, c) => {
-    const failed = c.actions.filter((a) => a.status === "failed").length;
-    return sum + (failed || (c.status === "failed" ? 1 : 0));
-  }, 0);
-}
-
-const count = (n: number, one: string, many: string) => (n ? [`${n} ${n === 1 ? one : many}`] : []);
-
-/** One plain line of totals to sit next to the greeting. */
-export function tallyLine(report: NightReport): string {
-  const actions = allActions(report);
-  const of = (status: ReportedAction["status"]) => actions.filter((a) => a.status === status).length;
-  const parts = [
-    ...count(of("done"), "thing done", "things done"),
-    ...count(of("asked"), "question for you", "questions for you"),
-    ...count(of("suggested"), "idea, not acted on", "ideas, not acted on"),
-    ...count(countFailures(report), "thing that didn't work", "things that didn't work"),
-    ...count(of("denied"), "thing turned down", "things turned down"),
-    ...count(of("undone"), "thing undone", "things undone"),
-    ...count(report.chores.reduce((n, c) => n + c.skipped.length, 0), "thing left alone", "things left alone"),
-  ];
-  return parts.length ? parts.join(" · ") : "Nothing needed changing.";
-}
-
-/** A joke may only sit on work that is really done and is neither sensitive nor broken. "" means show no rhyme at all. */
-export function actionRhyme(r: ReportedAction): string {
-  return r.status === "done" && !r.action.sensitive ? r.action.rhyme.trim() : "";
-}
+/** "" means show no rhyme at all. Sensitive questions never get a joke. */
 export function questionRhyme(r: ReportedAction): string {
   return r.status === "asked" && !r.action.sensitive ? r.action.rhyme.trim() : "";
 }
-export function partRhyme(c: ChoreReport): string {
-  const serious = c.status === "failed" || c.actions.some((a) => a.status === "failed" || a.action.sensitive);
-  return serious ? "" : c.rhyme.trim();
+
+/** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
+export function friendlyCells(text: string): string {
+  return text.replace(/(?:'[^']+'|[\p{L}\p{N}_]+)!\$?[A-Z]{1,3}\$?(\d+)\b/gu, "row $1");
+}
+/** What happens, in one plain sentence. */
+export function plainLine({ payload, plain }: ReportedAction["action"]): string {
+  return payload.kind === "sheet.suggest" ? friendlyCells(plain) : plain;
 }
 
 export interface StatusText { label: string; detail: string }
@@ -84,19 +76,19 @@ export function statusText(r: ReportedAction): StatusText {
   const answered = r.decision.verdict === "ask";
   switch (r.status) {
     case "done":
-      return { label: answered ? "Done, because you said yes" : "Done", detail: "" };
+      return { label: answered ? "Done, you said yes" : "Done", detail: "" };
     case "asked":
       return { label: "Waiting for your answer", detail: "Nothing happens unless you approve it." };
     case "suggested":
-      return { label: "Just an idea", detail: `I changed nothing. ${r.decision.explanation}`.trim() };
+      return { label: "Idea only", detail: r.decision.explanation.trim() };
     case "denied":
       return answered
-        ? { label: "You said no", detail: "I left it alone." }
-        : { label: "Not allowed", detail: `I left it alone. ${r.decision.explanation}`.trim() };
+        ? { label: "You said no", detail: "" }
+        : { label: "Not allowed", detail: r.decision.explanation.trim() };
     case "failed":
       return { label: "Didn't work", detail: r.error?.trim() ?? "" };
     case "undone":
-      return { label: "Undone", detail: "This was done, then put back." };
+      return { label: "Undone", detail: "" };
   }
 }
 
@@ -118,20 +110,29 @@ export function undoNote(r: ReportedAction): string {
   return r.canUndo ? "" : "This one can't be undone.";
 }
 
-/** What approving would commit you to. */
+/** A yes that can't be taken back always says so, but only once: the plain sentence may already do it. */
 export function approvalNote(r: ReportedAction): string {
-  if (sendsMessage(r)) return "Approving tells someone else, and sent messages can't be undone.";
-  return r.action.reversible ? "If you approve, this can be undone later." : "If you approve, this can't be undone.";
+  if (/can't be undone|undo can't/i.test(r.action.plain)) return "";
+  if (sendsMessage(r)) return "A yes tells someone else and can't be unsent.";
+  return r.action.reversible ? "" : "A yes can't be undone.";
 }
 
 export interface Detail { label: string; text: string }
+
+function rowLabel(range: string): string {
+  const row = /[A-Z]\$?(\d+)$/.exec(range)?.[1];
+  return row ? `Row ${row}` : "Suggestion";
+}
 
 /** The exact words and recipients, so nobody approves text they haven't seen. */
 export function payloadDetails(p: ActionPayload): Detail[] {
   switch (p.kind) {
     case "message.freeform": return [{ label: "To", text: p.to }, { label: "Message", text: p.text }];
-    case "message.template": return [{ label: "To", text: p.to }];
-    case "sheet.suggest": return p.cells.map((c) => ({ label: `Cell ${c.range}`, text: c.value }));
+    case "message.template": {
+      const filled = Object.values(p.params).filter((v) => v.trim()).join(", ");
+      return [{ label: "To", text: p.to }, ...(filled ? [{ label: "My usual swap request, filled in with", text: filled }] : [])];
+    }
+    case "sheet.suggest": return p.cells.map((c) => ({ label: rowLabel(c.range), text: c.value }));
     case "task.shrink": return [{ label: "New to-do", text: p.title }, { label: "Notes", text: p.notes }].filter((d) => d.text.trim());
     case "repo.open-pr": return [{ label: "Pull request", text: p.title }, { label: "Files", text: p.files.map((f) => f.path).join(", ") }].filter((d) => d.text);
     default: return [];
