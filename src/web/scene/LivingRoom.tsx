@@ -3,7 +3,7 @@ import type { HouseState } from "../../shared/types.ts";
 import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, ROOM_NAMES, roomOf, sceneKey, SPOT_NAMES, type Place, type RoomId } from "./places.ts";
-import { fridgeNews, pokeLine, type Poke } from "./pokes.ts";
+import { fridgeNews, plansDone, pokeLine, type Poke } from "./pokes.ts";
 import { FLOOR_X, FloorElf, LampShade, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
 import { RoomSwitch } from "./rooms/RoomSwitch.tsx";
 import { ShellRoom } from "./rooms/ShellRoom.tsx";
@@ -66,6 +66,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   const prank = night ? null : (shown.report?.prank.id ?? null);
 
   const news = night ? null : fridgeNews(shown.report);
+  const plans = night ? 0 : plansDone(shown.report);
 
   // What the visitor has opened or switched on. A new night puts everything back.
   const [open, setOpen] = useState<ReadonlySet<Poke>>(new Set());
@@ -98,7 +99,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
     if (next.delete(it)) setQuip(null);
     else {
       next.add(it);
-      setQuip(pokeLine(it, hiding, prank, news));
+      setQuip(pokeLine(it, hiding, prank, news, plans));
     }
     setOpen(next);
   };
@@ -110,7 +111,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <PokesContext.Provider value={{ open, poke }}>
-            {room === "home" && <Room night={night} prank={prank} news={news} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
+            {room === "home" && <Room night={night} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "shell" && <ShellRoom hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "workshop" && <Workshop hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
           </PokesContext.Provider>

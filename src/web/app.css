@@ -24,5 +24,6 @@
 /* The letter fills the window, so its table has no corners, and its page stays clear of the phone's own. */
 .page__main > .m-screen {
   border-radius: 0; border: 0 solid transparent;
-  border-width: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* Its own padding already covers part of the gap. */
+  border-width: max(0px, env(safe-area-inset-top) - 0.8rem) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 1.2rem) env(safe-area-inset-left);
 }

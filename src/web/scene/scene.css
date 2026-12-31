@@ -13,6 +13,10 @@
 @media (hover: hover) { .room__poke:hover { filter: brightness(1.06); } }
 .room__poke:focus-visible { filter: drop-shadow(0 0 2px var(--c-white)) drop-shadow(0 0 6px var(--c-white)) drop-shadow(0 0 6px var(--c-plum)); }
 
+/* Wide windows crop the top of the room, so the lights hang lower there. */
+@media (min-aspect-ratio: 43/25) { .room__lights { transform: translateY(40px); } }
+@media (min-aspect-ratio: 39/20) { .room__lights { transform: translateY(105px); } }
+
 /* Things lying around in the room */
 .room__thing {
   position: absolute;
@@ -54,7 +58,7 @@
 @media (max-width: 700px) and (min-height: 501px), (max-aspect-ratio: 1) { .room__moon[data-small] { left: auto; } }
 @media (max-width: 480px) { .room__moon:not([data-small]) svg { width: 76px; } }
 /* On a phone it keeps to the corner and stays low, so every present can still be tapped. */
-@media (max-width: 700px) {
+@media (max-width: 700px) and (min-height: 501px) {
   .room__letter[data-unread] { left: 1rem; translate: none; }
   .room__letter[data-unread] svg { width: 116px; }
 }

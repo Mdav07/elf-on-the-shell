@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { nightReport } from "../../../fixtures/night-report.ts";
 import type { ActionPayload, ActionStatus, NightReport } from "../../shared/types.ts";
-import { fridgeNews, POKES, pokeLine, type Poke } from "./pokes.ts";
+import { fridgeNews, plansDone, POKES, pokeLine, type Poke } from "./pokes.ts";
 
 test("every poke answers in one short line", () => {
   for (const poke of Object.keys(POKES) as Poke[]) expect(pokeLine(poke, null, null).length).toBeLessThanOrEqual(56);
@@ -31,4 +31,12 @@ test("the fridge's news is short, and a prank or a hidden elf comes first", () =
     expect(said.length).toBeLessThanOrEqual(56);
   }
   expect(pokeLine("fridge", null, "snowman-in-fridge", { kind: "note", many: true })).toContain("shy");
+});
+test("the planner counts only plans that really changed", () => {
+  const plans = (...items: Parameters<typeof night>) => { const r = night(...items); return { ...r, chores: r.chores.map((c) => ({ ...c, chore: "calendar" as const })) }; };
+  expect(plansDone(null)).toBe(0);
+  expect(plansDone(night(["sheet.suggest", "done"]))).toBe(0);
+  expect(plansDone(plans(["calendar.move", "undone"], ["calendar.move", "asked"], ["calendar.move", "done", true]))).toBe(0);
+  expect(plansDone(plans(["calendar.move", "done"], ["calendar.move", "done"]))).toBe(2);
+  for (const n of [1, 2]) expect(pokeLine("planner", null, null, null, n).length).toBeLessThanOrEqual(56);
 });
