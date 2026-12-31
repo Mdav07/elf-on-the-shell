@@ -1,6 +1,6 @@
 import { DEFAULT_ELF, type ElfProfile } from "../../shared/elf.ts";
 import type { RulePresetId } from "../../shared/rule-presets.ts";
-import type { BouncerRules, Settings, TrustLevel } from "../../shared/types.ts";
+import type { InviteRules, Settings, TrustLevel } from "../../shared/types.ts";
 import type { ElfPose } from "../elf/poses.ts";
 import { buildRulesText, splitRulesText } from "./rules.ts";
 
@@ -12,7 +12,7 @@ export type Page = (typeof PAGES)[number];
 export type Reading =
   | { text: string; status: "loading" }
   | { text: string; status: "failed"; error: string }
-  | { text: string; status: "ready"; rules: BouncerRules };
+  | { text: string; status: "ready"; rules: InviteRules };
 
 export type Saving = { status: "no" | "busy" | "done" } | { status: "failed"; error: string };
 
@@ -35,12 +35,12 @@ export const firstPage: Flow = {
 /** Ticked for newcomers, so a hurried visitor isn't stopped. They still see and confirm these before anything is saved. */
 const STARTER_RULES: readonly RulePresetId[] = ["no-mornings", "robotics"];
 
-export type SavedChoices = Pick<Settings, "trustLevel" | "bouncerRules" | "elf">;
+export type SavedChoices = Pick<Settings, "trustLevel" | "inviteRules" | "elf">;
 
 /** Starts from choices that were saved before, if there are any. */
 export function startFlow(saved: SavedChoices | undefined, allowFreeText: boolean): Flow {
   if (!saved) return { ...firstPage, pickedIds: STARTER_RULES };
-  const { pickedIds, freeText } = splitRulesText(saved.bouncerRules?.text ?? "");
+  const { pickedIds, freeText } = splitRulesText(saved.inviteRules?.text ?? "");
   return { ...firstPage, elf: saved.elf ?? DEFAULT_ELF, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
 }
 

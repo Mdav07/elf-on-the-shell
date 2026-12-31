@@ -10,7 +10,7 @@ function question(action: Partial<ProposedAction> = {}, status: ReportedAction["
     id: action.idempotencyKey ?? "a1", status, canUndo: false,
     decision: { verdict: "ask", rule: "others-involved", explanation: "Two other people are invited." },
     action: {
-      idempotencyKey: "a1", chore: "crash", payload: { kind: "calendar.move", eventId: "e1", etag: "1", start: "", end: "" },
+      idempotencyKey: "a1", chore: "calendar", payload: { kind: "calendar.move", eventId: "e1", etag: "1", start: "", end: "" },
       target: "Standup", plain: "Move Standup to 9 AM.", rhyme: "", reason: "", evidence: [], confidence: 0.9,
       reversible: true, contactsPeople: true, sensitive: false, urgent: true, ...action,
     },

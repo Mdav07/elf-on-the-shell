@@ -117,7 +117,7 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
   const observedAt = ctx.now().toISOString();
   const sensitive = judgement.sensitive || SENSITIVE.test(`${task.title}\n${task.notes}`);
   const base = {
-    chore: "coroner" as const, target: task.title, confidence: judgement.confidence,
+    chore: "todos" as const, target: task.title, confidence: judgement.confidence,
     reversible: true, contactsPeople: false, sensitive, urgent: false,
   };
   const say = (lines: string[]) => (sensitive ? "" : pick(lines, `${ctx.nightId}${task.id}`));
@@ -134,7 +134,7 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
     const ask = weakness(task, proof, ctx.now()) ?? unsure;
     return {
       ...base,
-      idempotencyKey: `${ctx.nightId}:coroner:${task.id}:complete`,
+      idempotencyKey: `${ctx.nightId}:todos:${task.id}:complete`,
       payload: { kind: "task.complete", taskId: task.id },
       plain: `Mark "${task.title}" as done.`,
       rhyme: say(ask ? ASK_RHYMES : CLOSE_RHYMES),
@@ -148,7 +148,7 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
   if (!step) return { target: task.title, reason: "No proof that it's done." };
   return {
     ...base,
-    idempotencyKey: `${ctx.nightId}:coroner:${task.id}:shrink`,
+    idempotencyKey: `${ctx.nightId}:todos:${task.id}:shrink`,
     payload: { kind: "task.shrink", taskId: task.id, title: step, notes: shrunkNotes(task) },
     plain: `Rename "${task.title}" to "${step}".`,
     rhyme: say(SHRINK_RHYMES),
@@ -165,8 +165,8 @@ function withoutModel(investigations: Investigation[], left: SkippedItem[], ctx:
     const sensitive = SENSITIVE.test(`${task.title}\n${task.notes}`);
     const when = new Date(match.date).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: ctx.timeZone });
     return [{
-      chore: "coroner", target: task.title, confidence: 0.5, reversible: true, contactsPeople: false, sensitive, urgent: false,
-      idempotencyKey: `${ctx.nightId}:coroner:${task.id}:complete`,
+      chore: "todos", target: task.title, confidence: 0.5, reversible: true, contactsPeople: false, sensitive, urgent: false,
+      idempotencyKey: `${ctx.nightId}:todos:${task.id}:complete`,
       payload: { kind: "task.complete", taskId: task.id },
       plain: `Mark "${task.title}" as done.`,
       rhyme: sensitive ? "" : pick(ASK_RHYMES, `${ctx.nightId}${task.id}`),
@@ -189,7 +189,7 @@ async function decide({ investigations, skipped }: Gathered, ctx: ChoreContext) 
   // One call per to-do, so text in one can't sway the verdict on another.
   const results = await Promise.allSettled(investigations.map(({ task, candidates }) =>
     ctx.connectors.model.json({
-      name: "coroner.judge", system: SYSTEM,
+      name: "todos.judge", system: SYSTEM,
       prompt: `Is this to-do finished? Now: ${ctx.now().toISOString()}.`,
       untrusted: {
         todo: JSON.stringify({ title: task.title, notes: task.notes.slice(0, 1000), due: task.due, lastChanged: task.updated }),
@@ -218,8 +218,8 @@ async function decide({ investigations, skipped }: Gathered, ctx: ChoreContext) 
 
 const changed = (title: string) => new ConflictError(`"${title}" changed since I looked at it`);
 
-export const coroner: Chore<Gathered> = {
-  id: "coroner",
+export const todos: Chore<Gathered> = {
+  id: "todos",
   title: "To-dos",
   gather,
   decide,
@@ -256,4 +256,4 @@ export const coroner: Chore<Gathered> = {
     await tasks.update(task.id, { title: String(record.title), notes: String(record.notes) });
   },
 };
-export default coroner;
+export default todos;

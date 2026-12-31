@@ -84,7 +84,7 @@ function propose(invitation: Invitation, rules: { rule: Rule; sentence: string }
     ...hits.map((h): Evidence => ({ type: "rule", sourceId: `rule-${rules.indexOf(h) + 1}`, summary: h.sentence, observedAt })),
   ];
   return {
-    idempotencyKey: `${ctx.nightId}:bouncer:${verdict.answer}:${keyTail(event)}`, chore: "bouncer",
+    idempotencyKey: `${ctx.nightId}:invites:${verdict.answer}:${keyTail(event)}`, chore: "invites",
     payload: accept ? { kind: "calendar.admit", eventId: event.id } : { kind: "calendar.decline", eventId: event.id, templateId: "event-decline" },
     target: `${title}, ${when(event, ctx.timeZone)}`,
     plain: accept
@@ -106,8 +106,8 @@ const answerFor = (action: ProposedAction): { eventId: string; response: Respons
   throw new Error(`Unsupported action for an invitation: ${payload.kind}`);
 };
 
-export const bouncer: Chore<Invitation[]> = {
-  id: "bouncer",
+export const invites: Chore<Invitation[]> = {
+  id: "invites",
   title: "Invitations",
 
   async gather(ctx) {
@@ -125,7 +125,7 @@ export const bouncer: Chore<Invitation[]> = {
   async decide(invitations, ctx) {
     if (invitations.length === 0) return { actions: [], skipped: [] };
     const skip = (reason: string): SkippedItem => ({ target: invitations.length === 1 ? "1 invitation" : `${invitations.length} invitations`, reason });
-    const saved = ctx.settings.bouncerRules;
+    const saved = ctx.settings.inviteRules;
     if (!saved || saved.interpretation.length === 0) return { actions: [], skipped: [skip("You haven't given me any rules for invitations yet.")] };
     if (!saved.confirmedAt) return { actions: [], skipped: [skip("You haven't confirmed how I read your rules yet.")] };
     const rules = saved.interpretation.flatMap((sentence) => {
@@ -158,4 +158,4 @@ export const bouncer: Chore<Invitation[]> = {
     await ctx.connectors.calendar.setMyResponse(eventId, "needsAction");
   },
 };
-export default bouncer;
+export default invites;

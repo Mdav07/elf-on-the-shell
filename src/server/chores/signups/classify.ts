@@ -63,7 +63,7 @@ export async function classify(entries: Entry[], model: ModelClient): Promise<{ 
   if (readable.length === 0) return { entries: local, usedModel: false };
   try {
     const answer = await model.json({
-      name: "potluck.classify", system: SYSTEM, prompt: "Sort the signup entries.",
+      name: "signups.classify", system: SYSTEM, prompt: "Sort the signup entries.",
       untrusted: { entries: JSON.stringify(readable.map(({ row, dish, type }) => ({ row, dish, type }))) },
       parse: (value) => {
         const { rows } = Answer.parse(value);

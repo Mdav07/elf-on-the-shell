@@ -18,7 +18,7 @@ describe("MorningNote", () => {
     const html = render(nightReport);
     for (const text of ["Back to the room", "Accept", "Question 1 of 1", "No answer, no action", "The elf"]) expect(html).toContain(text);
     expect(html.indexOf("Question 1 of 1")).toBeLessThan(html.indexOf("Good morning!"));
-    expect(html).not.toMatch(/bouncer|coroner|potluck load|crash test|repo.?fixer|helper-reversible|contacts-people/i);
+    expect(html).not.toMatch(/\b(invites|todos)\b|helper-reversible|contacts-people/i);
     expect(html).not.toContain("Replay");
     expect(render(nightReport, { isReplay: true })).toContain("Replay");
     expect(render(nightReport, { elfName: "Pip" })).toContain("your elf Pip");
@@ -27,11 +27,11 @@ describe("MorningNote", () => {
   it("shows an undo button only when undo is possible", () => {
     const buttons = (r: NightReport) => render(r).match(/>Undo</g)?.length ?? 0;
     expect(buttons(nightReport)).toBe(4);
-    expect(buttons(edit("coroner", (a) => ({ ...a, canUndo: false })))).toBe(3);
+    expect(buttons(edit("todos", (a) => ({ ...a, canUndo: false })))).toBe(3);
   });
 
   it("leaves no empty rhyme for sensitive items on the letter or the card", () => {
-    const html = render(edit("bouncer", (a) => ({ ...a, action: { ...a.action, sensitive: true, rhyme: "" } })));
+    const html = render(edit("invites", (a) => ({ ...a, action: { ...a.action, sensitive: true, rhyme: "" } })));
     expect(html).toContain("Decline Sunrise Networking Mixer");
     expect(html).not.toMatch(/class="m-rhyme[^"]*"><\/p>/);
   });
@@ -54,20 +54,20 @@ describe("MorningNote", () => {
   });
 
   it("has no tabs when there is nothing to ask", () => {
-    const html = render(edit("bouncer", (a) => ({ ...a, status: "done" })));
+    const html = render(edit("invites", (a) => ({ ...a, status: "done" })));
     expect(html).not.toContain('role="tab"');
     expect(html).not.toMatch(/class="m-page"[^>]*hidden/);
   });
 
   it("folds the extras but never a failure or a message", () => {
     const visible = (r: NightReport) => render(r).replace(/<div class="m-panel"[^>]*hidden.*?<\/div>(?=<\/li>|<\/div>)/g, "");
-    const html = visible(edit("bouncer", (a) => a.status !== "asked" ? a : { ...a, action: { ...a.action, payload: { kind: "message.freeform", to: "ivy@example.com", text: "Hello Ivy" } } }));
+    const html = visible(edit("invites", (a) => a.status !== "asked" ? a : { ...a, action: { ...a.action, payload: { kind: "message.freeform", to: "ivy@example.com", text: "Hello Ivy" } } }));
     for (const text of ["GitHub did not respond", "ivy@example.com", "Hello Ivy", "that can&#x27;t be unsent"]) expect(html).toContain(text);
     for (const text of ["Housing form, sent Dec 15", "You emailed the form", "Could you bring a main"]) expect(html).not.toContain(text);
   });
 
   it("never shows source IDs or links unsafe evidence", () => {
-    const html = render(edit("coroner", (a) => ({
+    const html = render(edit("todos", (a) => ({
       ...a, resultUrl: "data:text/html,x",
       action: { ...a.action, evidence: [{ ...a.action.evidence[0]!, sourceId: "hash-9f8e7d", url: "javascript:alert(1)" }] },
     })));

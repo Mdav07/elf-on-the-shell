@@ -23,11 +23,11 @@ export const SPOT_NAMES: Record<HidingSpot, string> = {
 
 /** What the elf is busy with right now. Never the internal chore name. */
 export const BUSY_WITH: Record<ChoreId, string> = {
-  potluck: "reading the party sheet",
-  bouncer: "sorting your invitations",
-  coroner: "tidying your to-dos",
-  crash: "running through tomorrow's calendar",
-  "repo-fixer": "mending some code",
+  signups: "reading the party sheet",
+  invites: "sorting your invitations",
+  todos: "tidying your to-dos",
+  calendar: "running through tomorrow's calendar",
+  code: "mending some code",
 };
 
 export const openQuestions = (house: HouseState): number =>

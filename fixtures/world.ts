@@ -41,7 +41,7 @@ export function demoWorld(): FakeWorld {
     ],
     files: [{ id: "f1", name: "History essay outline", modifiedTime: "2026-12-05T12:00:00Z", url: "https://drive.example.com/f1" }],
     sheets: {
-      potluck: {
+      signups: {
         A1: "Name", B1: "Dish", C1: "Type", D1: "Elf suggestions",
         A2: "Ivy", B2: "Brownies", C2: "Dessert",
         A3: "Noel", B3: "Sugar cookies", C3: "Dessert",

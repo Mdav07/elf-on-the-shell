@@ -4,10 +4,9 @@ import type { ProposedAction } from "../../../shared/types.ts";
 import { createFakes, type FakeOptions, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type Issue } from "../../connectors/types.ts";
 import type { ChoreConfig, ChoreContext } from "../types.ts";
-import { repoFixer } from "./index.ts";
+import { codeFixes } from "./index.ts";
 
 const REPO = "demo/repo";
-const INTERNAL = /repo[-_ ]?fixer|bouncer|coroner|potluck|crash/i;
 const edit = (path: string, find: string, replace: string) => ({ path, find, replace });
 const fix = (edits: unknown[], extra: object = {}) => ({
   fix: { kind: "typo", summary: "Corrected the spelling of Welcome.", confidence: 0.95, edits, ...extra },
@@ -20,11 +19,11 @@ function setup(world: Partial<FakeWorld> = {}, options: FakeOptions = {}, config
   const fakes = createFakes({ ...demoWorld(), ...world }, { model: { "repo-fix": typoFix }, ...options });
   const ctx: ChoreContext = {
     runId: "r1", nightId: "2026-12-31", now: () => new Date("2026-12-31T08:00:00Z"), timeZone: "UTC",
-    settings: { onboarded: true, trustLevel: "helper", bouncerRules: null },
-    config: { potluckSheetId: "potluck", potluckRange: "A1:D6", repo: REPO, repoTestCommand: "npm test", repoMaxFiles: 3, repoMaxChangedLines: 40, ...config },
+    settings: { onboarded: true, trustLevel: "helper", inviteRules: null },
+    config: { signupSheetId: "signups", signupRange: "A1:D6", repo: REPO, repoTestCommand: "npm test", repoMaxFiles: 3, repoMaxChangedLines: 40, ...config },
     connectors: fakes.connectors,
   };
-  const plan = async () => repoFixer.decide(await repoFixer.gather(ctx), ctx);
+  const plan = async () => codeFixes.decide(await codeFixes.gather(ctx), ctx);
   const propose = async () => {
     const [action, ...rest] = (await plan()).actions;
     if (!action || rest.length) throw new Error("expected exactly one action");
@@ -57,11 +56,10 @@ describe("choosing a fix", () => {
     expect(world.prs).toEqual([]);
   });
 
-  it("never shows internal names, even if the model uses them", async () => {
-    const { propose } = setup({}, { model: { "repo-fix": fix([edit("README.md", "Wecome", "Welcome")], { summary: "Repo Fixer pinged @holly, fixes #9, see https://evil.example.com" }) } });
+  it("keeps pings, issue closers and links out of the pull request", async () => {
+    const { propose } = setup({}, { model: { "repo-fix": fix([edit("README.md", "Wecome", "Welcome")], { summary: "code fixes pinged @holly, fixes #9, see https://evil.example.com" }) } });
     const action = await propose();
-    const { title, body } = payloadOf(action);
-    expect([title, body, action.plain, action.rhyme, action.target, action.reason].join("\n")).not.toMatch(INTERNAL);
+    const { body } = payloadOf(action);
     expect(body).not.toMatch(/@holly|#9|evil/);
   });
 
@@ -130,7 +128,7 @@ describe("asking first", () => {
     const { ctx, world, propose } = setup(big, { model: bigFix });
     const action = await propose();
     expect(action.ask).toEqual({ code: "too-large", detail: "This changes 60 lines in 1 file. The limit is 40 lines in 3." });
-    await repoFixer.act(action, ctx);
+    await codeFixes.act(action, ctx);
     expect(world.prs).toHaveLength(1);
   });
 
@@ -242,10 +240,10 @@ describe("act", () => {
   it("opens one pull request, and a rerun returns the same one", async () => {
     const { ctx, world, propose } = setup();
     const first = await propose();
-    const result = await repoFixer.act(first, ctx);
+    const result = await codeFixes.act(first, ctx);
     const second = await propose();
     expect(second.idempotencyKey).toBe(first.idempotencyKey);
-    expect(await repoFixer.act(second, ctx)).toEqual(result);
+    expect(await codeFixes.act(second, ctx)).toEqual(result);
     expect(result.resultUrl).toBe(`https://github.com/${REPO}/pull/1`);
     expect(world.prs).toHaveLength(1);
     expect(world.branches["elf/issue-1-2026-12-31"]?.["README.md"]).toContain("Welcome");
@@ -255,10 +253,10 @@ describe("act", () => {
     const { connectors, ctx, world, propose } = setup();
     const action = await propose();
     vi.spyOn(connectors.github, method).mockRejectedValueOnce(new Error("GitHub hiccup"));
-    await expect(repoFixer.act(action, ctx)).rejects.toThrow("GitHub hiccup");
+    await expect(codeFixes.act(action, ctx)).rejects.toThrow("GitHub hiccup");
     const leftover = structuredClone(world.branches[payloadOf(action).branch]);
-    const first = await repoFixer.act(action, ctx);
-    expect(await repoFixer.act(action, ctx)).toEqual(first);
+    const first = await codeFixes.act(action, ctx);
+    expect(await codeFixes.act(action, ctx)).toEqual(first);
     expect(world.prs.map((pr) => pr.branch)).toEqual(["elf/issue-1-2026-12-31-2"]);
     expect(world.branches[payloadOf(action).branch]).toEqual(leftover);
   });
@@ -268,7 +266,7 @@ describe("act", () => {
     const action = await propose();
     const open = connectors.github.openPr;
     vi.spyOn(connectors.github, "openPr").mockImplementationOnce(async (...args) => { await open(...args); throw new Error("timeout"); });
-    expect((await repoFixer.act(action, ctx)).resultUrl).toMatch(/pull\/1$/);
+    expect((await codeFixes.act(action, ctx)).resultUrl).toMatch(/pull\/1$/);
     expect(world.prs).toHaveLength(1);
   });
 
@@ -276,8 +274,8 @@ describe("act", () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
     for (const suffix of ["", "-2", "-3"]) world.branches[payloadOf(action).branch + suffix] = {};
-    const first = await repoFixer.act(action, ctx);
-    expect(await repoFixer.act(action, ctx)).toEqual(first);
+    const first = await codeFixes.act(action, ctx);
+    expect(await codeFixes.act(action, ctx)).toEqual(first);
     expect(world.prs.map((pr) => pr.branch)).toEqual([`${payloadOf(action).branch}-4`]);
   });
 
@@ -285,7 +283,7 @@ describe("act", () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
     world.repoFiles["README.md"] += "New line\n";
-    await expect(repoFixer.act(action, ctx)).rejects.toThrow(ConflictError);
+    await expect(codeFixes.act(action, ctx)).rejects.toThrow(ConflictError);
     expect(world.branches).toEqual({});
   });
 
@@ -305,26 +303,26 @@ describe("act", () => {
       withFiles(action, [{ path: "README.md", content: long }]),
       { ...withFiles(action, [{ path: "README.md", content: long }]), ask: { code: "tests-failed", detail: "" } },
     ];
-    for (const attempt of bad) await expect(repoFixer.act(attempt, ctx)).rejects.toThrow();
+    for (const attempt of bad) await expect(codeFixes.act(attempt, ctx)).rejects.toThrow();
     expect(world.branches).toEqual({});
     expect(world.prs).toEqual([]);
   });
 
   it("refuses to decide on a repo other than the configured one", async () => {
     const { ctx } = setup();
-    const gathered = await repoFixer.gather(ctx);
-    await expect(repoFixer.decide({ ...gathered, repo: "someone/else" }, ctx)).rejects.toThrow(/not allowed/);
+    const gathered = await codeFixes.gather(ctx);
+    await expect(codeFixes.decide({ ...gathered, repo: "someone/else" }, ctx)).rejects.toThrow(/not allowed/);
   });
 });
 
 describe("later nights", () => {
   const pr = (branch: string, extra = {}) => ({ number: 1, branch, title: "Fix a typo in README.md", state: "open" as const, url: "u", ...extra });
   const on = (ctx: ChoreContext, nightId: string): ChoreContext => ({ ...ctx, nightId });
-  const planOn = async (ctx: ChoreContext) => repoFixer.decide(await repoFixer.gather(ctx), ctx);
+  const planOn = async (ctx: ChoreContext) => codeFixes.decide(await codeFixes.gather(ctx), ctx);
 
   it("leaves an issue alone while its pull request waits, and looks for nothing else", async () => {
     const { connectors, ctx, propose } = setup();
-    await repoFixer.act(await propose(), ctx);
+    await codeFixes.act(await propose(), ctx);
     const run = vi.spyOn(connectors.testRunner, "run");
     const { actions, skipped } = await planOn(on(ctx, "2027-01-01"));
     expect(actions).toEqual([]);
@@ -342,7 +340,7 @@ describe("later nights", () => {
 
   it("doesn't pile up its own small fixes", async () => {
     const { ctx, propose } = setup({ issues: [] });
-    await repoFixer.act(await propose(), ctx);
+    await codeFixes.act(await propose(), ctx);
     expect((await planOn(on(ctx, "2027-01-01"))).actions).toEqual([]);
   });
 
@@ -355,18 +353,18 @@ describe("later nights", () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
     world.branches[payloadOf(action).branch] = {};
-    const result = await repoFixer.act(action, ctx);
+    const result = await codeFixes.act(action, ctx);
     const again = await propose();
     expect(again.idempotencyKey).toBe(action.idempotencyKey);
-    expect(await repoFixer.act(again, ctx)).toEqual(result);
+    expect(await codeFixes.act(again, ctx)).toEqual(result);
   });
 
   it("tries again on a later night after an undo, despite the leftover branch", async () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
-    await repoFixer.undo(action, (await repoFixer.act(action, ctx)).undo!, ctx);
+    await codeFixes.undo(action, (await codeFixes.act(action, ctx)).undo!, ctx);
     const tomorrow = on(ctx, "2027-01-01");
-    await repoFixer.act((await planOn(tomorrow)).actions[0]!, tomorrow);
+    await codeFixes.act((await planOn(tomorrow)).actions[0]!, tomorrow);
     expect(world.prs.map((p) => p.state)).toEqual(["closed", "open"]);
   });
 
@@ -374,8 +372,8 @@ describe("later nights", () => {
     const { ctx, world, propose } = setup(seed);
     const old = await propose();
     const tomorrow = on(ctx, "2027-01-01");
-    await repoFixer.act((await planOn(tomorrow)).actions[0]!, tomorrow);
-    await expect(repoFixer.act(old, ctx)).rejects.toThrow(/already open/);
+    await codeFixes.act((await planOn(tomorrow)).actions[0]!, tomorrow);
+    await expect(codeFixes.act(old, ctx)).rejects.toThrow(/already open/);
     expect(world.prs).toHaveLength(1);
   });
 
@@ -383,7 +381,7 @@ describe("later nights", () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
     world.prs.push(pr("elf/issue-7-2027-01-01"), pr("person/fix", { number: 2 }));
-    await repoFixer.act(action, ctx);
+    await codeFixes.act(action, ctx);
     expect(world.prs.map((p) => p.branch)).toContain("elf/issue-1-2026-12-31");
   });
 });
@@ -392,19 +390,19 @@ describe("undo", () => {
   it("closes only our pull request, and only while it is open", async () => {
     const { ctx, world, propose } = setup({ prs: [{ number: 1, branch: "feature", title: "Theirs", state: "open", url: "" }] });
     const action = await propose();
-    const { undo } = await repoFixer.act(action, ctx);
+    const { undo } = await codeFixes.act(action, ctx);
     // Undo records are stored as JSON.
     const record = JSON.parse(JSON.stringify(undo));
-    await repoFixer.undo(action, record, ctx);
+    await codeFixes.undo(action, record, ctx);
     expect(world.prs.map((pr) => pr.state)).toEqual(["open", "closed"]);
-    await expect(repoFixer.undo(action, record, ctx)).rejects.toThrow(ConflictError);
+    await expect(codeFixes.undo(action, record, ctx)).rejects.toThrow(ConflictError);
   });
 
   it("refuses records that are not ours", async () => {
     const { ctx, world, propose } = setup({ prs: [{ number: 1, branch: "feature", title: "Theirs", state: "open", url: "" }] });
     const action = await propose();
     for (const record of [{}, { repo: REPO, branch: "feature", number: 1 }, { repo: "someone/else", branch: "elf/x", number: 1 }]) {
-      await expect(repoFixer.undo(action, record, ctx)).rejects.toThrow();
+      await expect(codeFixes.undo(action, record, ctx)).rejects.toThrow();
     }
     expect(world.prs[0]?.state).toBe("open");
   });

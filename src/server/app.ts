@@ -2,7 +2,7 @@ import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
-import { TRUST_LEVELS, type BouncerRules, type HouseState } from "../shared/types.ts";
+import { TRUST_LEVELS, type InviteRules, type HouseState } from "../shared/types.ts";
 import { getLatestReport, getSettings, getValue, saveSettings, setValue } from "./db/index.ts";
 import { elfInput } from "./elf.ts";
 import { ActionStateError, errorText, execute, getAction, refreshReport, refuse, undo } from "./gate/log.ts";
@@ -14,7 +14,7 @@ export interface DemoGuard {
   sampleData: boolean;
 }
 export interface AppDeps extends RunnerDeps {
-  interpretRules(text: string): Promise<BouncerRules>;
+  interpretRules(text: string): Promise<InviteRules>;
   demo: DemoGuard;
   /** In the public demo, each line of the rules must be one of these. Null means any text is fine. */
   allowedRuleTexts: readonly string[] | null;
@@ -24,7 +24,7 @@ const MAX_RULES = 1000;
 /** One rule per line, tidied, so spacing and repeats can't fill the database with copies of the same rules. */
 const tidyRules = (text: string) => [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))].join("\n");
 const interpretedKey = (text: string) => `rules.interpreted.${text}`;
-const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), bouncerRules: z.object({ text: z.string().max(MAX_RULES) }), elf: z.unknown().optional() });
+const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), inviteRules: z.object({ text: z.string().max(MAX_RULES) }), elf: z.unknown().optional() });
 const RulesText = z.object({ text: z.string().trim().max(MAX_RULES) });
 const Answer = z.object({ approve: z.boolean() });
 
@@ -87,7 +87,7 @@ export function createApp(deps: AppDeps): Hono {
     if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
     const text = tidyRules(input.text);
     if (deps.allowedRuleTexts && !text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
-    const saved = getValue<BouncerRules>(db, interpretedKey(text));
+    const saved = getValue<InviteRules>(db, interpretedKey(text));
     if (saved) return c.json(saved);
     try {
       const rules = await deps.interpretRules(text);
@@ -106,12 +106,12 @@ export function createApp(deps: AppDeps): Hono {
     // In the public demo everyone sees the same elf, so its name must come from the list.
     const elf = input.elf === undefined ? getSettings(db).elf : elfInput(deps.allowedRuleTexts === null).safeParse(input.elf).data;
     if (!elf) return fail(c, "I don't know that elf. Please pick a name and look from the shelf.", 400);
-    const text = tidyRules(input.bouncerRules.text);
+    const text = tidyRules(input.inviteRules.text);
     // Only the server's own reading of the rules is ever used, never one sent by the page.
-    const rules = text === "" ? { text: "", interpretation: [] } : getValue<BouncerRules>(db, interpretedKey(text));
+    const rules = text === "" ? { text: "", interpretation: [] } : getValue<InviteRules>(db, interpretedKey(text));
     if (!rules) return fail(c, "Please check how I understood your rules first.", 409);
     const confirmedAt = (deps.now ?? (() => new Date()))().toISOString();
-    saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, bouncerRules: { ...rules, confirmedAt }, elf });
+    saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, inviteRules: { ...rules, confirmedAt }, elf });
     return c.json(houseState(deps));
   });
 

@@ -6,7 +6,7 @@ import { openDb, type Db } from "../db/index.ts";
 import { ActionStateError, execute, getAction, record, recoverInterrupted, refuse, undo } from "./log.ts";
 
 const action: ProposedAction = {
-  idempotencyKey: "n1:coroner:t", chore: "coroner", payload: { kind: "task.complete", taskId: "t" }, target: "Laundry", plain: "", rhyme: "",
+  idempotencyKey: "n1:todos:t", chore: "todos", payload: { kind: "task.complete", taskId: "t" }, target: "Laundry", plain: "", rhyme: "",
   reason: "", evidence: [], confidence: 1, reversible: true, contactsPeople: false, sensitive: false, urgent: false,
 };
 const allow = { verdict: "allow", rule: "reversible", explanation: "" } as const;
@@ -17,7 +17,7 @@ let chore: Chore;
 beforeEach(() => {
   db = openDb();
   db.exec("INSERT INTO runs (id, night_id, trigger, status, started_at) VALUES ('r', 'n1', 'demo', 'done', '')");
-  chore = { id: "coroner", title: "", gather: vi.fn(), decide: vi.fn(), act: vi.fn(async () => ({ undo: { was: "open" } })), undo: vi.fn(async () => {}) };
+  chore = { id: "todos", title: "", gather: vi.fn(), decide: vi.fn(), act: vi.fn(async () => ({ undo: { was: "open" } })), undo: vi.fn(async () => {}) };
 });
 
 test("recording the same action again returns the first one", () => {
@@ -82,6 +82,6 @@ test("a conflict, or a failure nobody approved, stays failed", async () => {
   vi.mocked(chore.act).mockRejectedValueOnce(new ConflictError("That event changed")).mockRejectedValueOnce(new Error("offline"));
   const asked = record(db, "r", action, asking).stored;
   expect(await execute(db, asked.id, "asked", chore, ctx)).toMatchObject({ status: "failed", error: "That event changed" });
-  const allowed = record(db, "r", { ...action, idempotencyKey: "n1:coroner:u" }, allow).stored;
+  const allowed = record(db, "r", { ...action, idempotencyKey: "n1:todos:u" }, allow).stored;
   expect(await execute(db, allowed.id, "ready", chore, ctx)).toMatchObject({ status: "failed" });
 });

@@ -78,7 +78,7 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
   const who = nameOf(entry);
   const rhymes = RHYMES[reason];
   const base = {
-    chore: "potluck" as const, target: entry.dish ? `${who}: ${dish}` : who, reason: `${why}.`,
+    chore: "signups" as const, target: entry.dish ? `${who}: ${dish}` : who, reason: `${why}.`,
     evidence: [{
       type: "sheet" as const, sourceId: `${sheet.sheetId}:${entry.cell}`, observedAt: ctx.now().toISOString(),
       summary: matches ? `Rows ${matches.row} and ${entry.row} list the same dish` : `Row ${entry.row} of the signup sheet`,
@@ -87,15 +87,15 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
     sensitive: SENSITIVE.test(`${entry.dish} ${matches?.dish ?? ""}`),
   };
   const actions: ProposedAction[] = [{
-    ...base, idempotencyKey: `${ctx.nightId}:potluck:suggest:${keyTail(entry)}`,
+    ...base, idempotencyKey: `${ctx.nightId}:signups:suggest:${keyTail(entry)}`,
     payload: { kind: "sheet.suggest", sheetId: sheet.sheetId, cells: [{ range: entry.cell, value: note }] },
     plain: `Write a swap idea for ${who} in ${entry.cell}.`,
     rhyme: rhymes[entry.row % rhymes.length]!, reversible: true, contactsPeople: false,
   }];
   if (EMAIL.test(entry.email) && entry.dish) {
     actions.push({
-      ...base, idempotencyKey: `${ctx.nightId}:potluck:nudge:${keyTail(entry)}`,
-      payload: { kind: "message.template", templateId: "potluck-nudge", to: entry.email, params: { name: who, dish, swap: idea } },
+      ...base, idempotencyKey: `${ctx.nightId}:signups:nudge:${keyTail(entry)}`,
+      payload: { kind: "message.template", templateId: "signup-nudge", to: entry.email, params: { name: who, dish, swap: idea } },
       plain: `Email ${who} about bringing ${idea}.`,
       rhyme: "A jingle, a nudge. They won't hold a grudge.",
       reversible: false, contactsPeople: true,
@@ -108,8 +108,8 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
 function clarify(entry: Classified, sheet: Signup, ctx: ChoreContext): ProposedAction {
   const who = nameOf(entry);
   return {
-    idempotencyKey: `${ctx.nightId}:potluck:clarify:${keyTail(entry)}`, chore: "potluck", target: `Row ${entry.row} of the signup sheet`,
-    payload: { kind: "message.freeform", to: entry.email, text: "Hi! We couldn't tell which dish you signed up to bring to the potluck. Could you update your row in the signup sheet?" },
+    idempotencyKey: `${ctx.nightId}:signups:clarify:${keyTail(entry)}`, chore: "signups", target: `Row ${entry.row} of the signup sheet`,
+    payload: { kind: "message.freeform", to: entry.email, text: "Hi! We couldn't tell which dish you signed up to bring to the signups. Could you update your row in the signup sheet?" },
     plain: `Email ${who} to ask which dish they meant.`,
     rhyme: "I scratched at my hat. What dish is that?",
     reason: "The dish entry doesn't name a dish.", confidence: 0.6, reversible: false, contactsPeople: true, urgent: false,
@@ -120,7 +120,7 @@ function clarify(entry: Classified, sheet: Signup, ctx: ChoreContext): ProposedA
 }
 
 async function currentEntry(action: ProposedAction, ctx: ChoreContext): Promise<Entry> {
-  const sheet = await readSignup(ctx.connectors.sheets, ctx.config.potluckSheetId, ctx.config.potluckRange);
+  const sheet = await readSignup(ctx.connectors.sheets, ctx.config.signupSheetId, ctx.config.signupRange);
   const entry = sheet.entries.find((e) => action.idempotencyKey.endsWith(`:${keyTail(e)}`));
   if (!entry) throw new ConflictError("That signup changed since the elf read it");
   return entry;
@@ -132,11 +132,11 @@ const undoShape = (record: Record<string, unknown>) => {
   return { cell, wrote };
 };
 
-export const potluck: Chore<Signup> = {
-  id: "potluck",
+export const signups: Chore<Signup> = {
+  id: "signups",
   title: "Party sheet",
 
-  gather: (ctx) => readSignup(ctx.connectors.sheets, ctx.config.potluckSheetId, ctx.config.potluckRange),
+  gather: (ctx) => readSignup(ctx.connectors.sheets, ctx.config.signupSheetId, ctx.config.signupRange),
 
   async decide(sheet, ctx) {
     if (!sheet.entries.some((e) => e.dish)) return { actions: [], skipped: [{ target: "Potluck sheet", reason: "Nobody has signed up with a dish yet." }] };
@@ -160,7 +160,7 @@ export const potluck: Chore<Signup> = {
       case "sheet.suggest": {
         const entry = await currentEntry(action, ctx);
         const [write] = payload.cells;
-        if (payload.cells.length !== 1 || !write || write.range !== entry.cell || payload.sheetId !== ctx.config.potluckSheetId) {
+        if (payload.cells.length !== 1 || !write || write.range !== entry.cell || payload.sheetId !== ctx.config.signupSheetId) {
           throw new Error("The elf may only write in its own suggestions column");
         }
         if (entry.suggestion && entry.suggestion !== write.value) throw new ConflictError("Someone already wrote in that suggestion cell");
@@ -182,7 +182,7 @@ export const potluck: Chore<Signup> = {
     if (action.payload.kind !== "sheet.suggest") throw new Error("A sent email can't be undone");
     const { cell, wrote } = undoShape(record);
     const { sheets } = ctx.connectors;
-    const sheet = await readSignup(sheets, ctx.config.potluckSheetId, ctx.config.potluckRange);
+    const sheet = await readSignup(sheets, ctx.config.signupSheetId, ctx.config.signupRange);
     // The entry may be gone by now, but the cell must still hold exactly what the elf wrote.
     const [[now = ""] = []] = await sheets.read(sheet.sheetId, cell);
     if (now === "") return;
@@ -190,4 +190,4 @@ export const potluck: Chore<Signup> = {
     await sheets.write(sheet.sheetId, [{ range: cell, value: "" }]);
   },
 };
-export default potluck;
+export default signups;

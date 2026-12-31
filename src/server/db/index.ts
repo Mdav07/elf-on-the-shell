@@ -43,7 +43,7 @@ export function setValue(db: Db, key: string, value: unknown): void {
     .run(key, JSON.stringify(value));
 }
 
-const DEFAULT_SETTINGS: Settings = { onboarded: false, trustLevel: "helper", bouncerRules: null };
+const DEFAULT_SETTINGS: Settings = { onboarded: false, trustLevel: "helper", inviteRules: null };
 export function getSettings(db: Db): Settings & { elf: ElfProfile } {
   const saved = getValue<Settings>(db, "settings") ?? DEFAULT_SETTINGS;
   return { ...saved, elf: readElf(saved.elf) };

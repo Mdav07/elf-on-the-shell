@@ -5,7 +5,7 @@ import { createFakes, type ModelScript } from "../../connectors/fakes.ts";
 import { ConflictError } from "../../connectors/types.ts";
 import type { ChoreContext } from "../types.ts";
 import { dishKey } from "./classify.ts";
-import { potluck } from "./index.ts";
+import { signups } from "./index.ts";
 
 type Row = [name: string, dish: string, type?: string, suggestion?: string, email?: string];
 function setup(rows: Row[] | null, model: ModelScript = {}) {
@@ -13,17 +13,17 @@ function setup(rows: Row[] | null, model: ModelScript = {}) {
   if (rows) {
     const cells: Record<string, string> = { A1: "Name", B1: "Dish", C1: "Type", D1: "Elf suggestions", E1: "Email" };
     rows.forEach((row, i) => row.forEach((value, c) => { cells[`${"ABCDE"[c]}${i + 2}`] = value ?? ""; }));
-    world.sheets = { potluck: cells };
+    world.sheets = { signups: cells };
   }
   const fakes = createFakes(world, { model });
   const ctx: ChoreContext = {
     runId: "r1", nightId: "n1", now: () => new Date("2026-12-31T08:00:00Z"), timeZone: "UTC",
-    settings: { onboarded: true, trustLevel: "helper", bouncerRules: null },
-    config: { potluckSheetId: "potluck", potluckRange: "A1:E20", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
+    settings: { onboarded: true, trustLevel: "helper", inviteRules: null },
+    config: { signupSheetId: "signups", signupRange: "A1:E20", repo: "", repoTestCommand: "", repoMaxFiles: 0, repoMaxChangedLines: 0 },
     connectors: fakes.connectors,
   };
-  const plan = async () => potluck.decide(await potluck.gather(ctx), ctx);
-  return { ...fakes, ctx, plan, sheet: () => fakes.world.sheets.potluck! };
+  const plan = async () => signups.decide(await signups.gather(ctx), ctx);
+  return { ...fakes, ctx, plan, sheet: () => fakes.world.sheets.signups! };
 }
 const values = (plan: Awaited<ReturnType<ReturnType<typeof setup>["plan"]>>) =>
   plan.actions.flatMap((a) => (a.payload.kind === "sheet.suggest" ? a.payload.cells : []));
@@ -43,12 +43,12 @@ test("acting only fills suggestion cells, a rerun adds nothing, and undo restore
   const before = { ...sheet() };
   const { actions } = await plan();
   const records = [];
-  for (const a of actions) records.push((await potluck.act(a, ctx)).undo!);
+  for (const a of actions) records.push((await signups.act(a, ctx)).undo!);
   const changed = Object.keys(sheet()).filter((k) => (sheet()[k] ?? "") !== (before[k] ?? ""));
   expect(changed.length).toBe(actions.length);
   expect(changed.every((k) => /^D[2-9]/.test(k))).toBe(true);
   expect((await plan()).actions).toEqual([]);
-  for (const [i, a] of actions.entries()) await potluck.undo(a, records[i]!, ctx);
+  for (const [i, a] of actions.entries()) await signups.undo(a, records[i]!, ctx);
   expect(Object.entries(sheet()).filter(([, v]) => v)).toEqual(Object.entries(before));
 });
 
@@ -74,10 +74,10 @@ test("refuses to act when the entry changed or the cell was filled in", async ()
   const { plan, ctx, sheet } = setup(null);
   const action = (await plan()).actions[0]!;
   sheet().D4 = "Robin: I'll bring soup";
-  await expect(potluck.act(action, ctx)).rejects.toThrow(ConflictError);
+  await expect(signups.act(action, ctx)).rejects.toThrow(ConflictError);
   sheet().D4 = "";
   sheet().B4 = "Turkey";
-  await expect(potluck.act(action, ctx)).rejects.toThrow(ConflictError);
+  await expect(signups.act(action, ctx)).rejects.toThrow(ConflictError);
   expect(sheet().D4).toBe("");
 });
 
@@ -85,16 +85,16 @@ test("refuses a write outside its own column", async () => {
   const { plan, ctx, sheet } = setup(null);
   const action = structuredClone((await plan()).actions[0]!);
   if (action.payload.kind === "sheet.suggest") action.payload.cells[0]!.range = "B4";
-  await expect(potluck.act(action, ctx)).rejects.toThrow(/suggestions column/);
+  await expect(signups.act(action, ctx)).rejects.toThrow(/suggestions column/);
   expect(sheet().B4).toBe("Brownies");
 });
 
 test("undo leaves a suggestion someone edited", async () => {
   const { plan, ctx, sheet } = setup(null);
   const action = (await plan()).actions[0]!;
-  const { undo } = await potluck.act(action, ctx);
+  const { undo } = await signups.act(action, ctx);
   sheet().D4 += " OK!";
-  await expect(potluck.undo(action, undo!, ctx)).rejects.toThrow(ConflictError);
+  await expect(signups.undo(action, undo!, ctx)).rejects.toThrow(ConflictError);
 });
 
 test("nudges use the template, and unclear entries become a question", async () => {
@@ -108,7 +108,7 @@ test("nudges use the template, and unclear entries become a question", async () 
   const question = actions.find((a) => a.payload.kind === "message.freeform")!;
   expect(question.ask).toBeDefined();
   expect(actions.filter((a) => a.contactsPeople)).toHaveLength(2);
-  await potluck.act(nudge, ctx);
+  await signups.act(nudge, ctx);
   expect(world.sentMail).toEqual([{ to: "robin@example.com", ...emailText(nudge.payload as Parameters<typeof emailText>[0]) }]);
   expect(world.sentMail[0]!.body).toContain("Could you bring a main dish instead?");
 });
@@ -121,8 +121,8 @@ test("mentions of an allergy are marked sensitive", async () => {
 test("the model can match look-alikes, but a bad answer falls back to name matching", async () => {
   const rows: Row[] = [["A", "Hot dogs", "Main"], ["B", "Frankfurters", "Main"]];
   const answer = (sameDishAs: number) => ({ rows: [{ row: 2, sameDishAs: 2, category: "main", isDish: true }, { row: 3, sameDishAs, category: "main", isDish: true }] });
-  expect(values(await setup(rows, { "potluck.classify": answer(2) }).plan())).toHaveLength(1);
-  const fallback = await setup(rows, { "potluck.classify": answer(99) }).plan();
+  expect(values(await setup(rows, { "signups.classify": answer(2) }).plan())).toHaveLength(1);
+  const fallback = await setup(rows, { "signups.classify": answer(99) }).plan();
   expect(fallback.actions).toEqual([]);
   expect(fallback.skipped.map((s) => s.target)).toContain("Look-alike dishes");
 });

@@ -4,7 +4,7 @@ import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction }
 /** The letter is grouped by what changed. Chore IDs stay internal. */
 export type Area = "calendar" | "todos" | "party" | "code";
 const AREA_OF: Record<ChoreId, Area> = {
-  bouncer: "calendar", crash: "calendar", coroner: "todos", potluck: "party", "repo-fixer": "code",
+  invites: "calendar", calendar: "calendar", todos: "todos", signups: "party", code: "code",
 };
 export const AREA_TITLES: Record<Area, string> = {
   calendar: "Your calendar", todos: "Your to-dos", party: "The party sheet", code: "Your code",

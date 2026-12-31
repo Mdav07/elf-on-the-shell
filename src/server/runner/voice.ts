@@ -18,23 +18,23 @@ const PRANK_LINES: Record<PrankId, { plain: string; rhyme: string }> = {
 };
 
 const AREA: Record<ChoreId, { looked: string; quiet: string; busy: string; asking: string }> = {
-  potluck: {
+  signups: {
     looked: "the party sheet", quiet: "The table is balanced, from pudding to pie. I licked just one spoon and I waved it goodbye.",
     busy: "I counted the dishes by soft candlelight, and scribbled a swap so the feast comes out right.", asking: "The feast needs a word, but I thought I'd ask you.",
   },
-  bouncer: {
+  invites: {
     looked: "your invitations", quiet: "No knocks at the door and no bells in the snow. No one to let in, and no one to say no.",
     busy: "I stood by the door with my list and my light, and sorted the guests who came knocking tonight.", asking: "There's a knock at the door. Shall I open it, too?",
   },
-  coroner: {
+  todos: {
     looked: "your to-dos", quiet: "Your list looks quite lively, so I let it be. I hung one small bauble on number three.",
     busy: "Your list had some cobwebs, so I took my broom, and swept out a corner to give you some room.", asking: "Is this one all finished? I'd rather ask you.",
   },
-  crash: {
+  calendar: {
     looked: "tomorrow's calendar", quiet: "I sledded your day from the start to the end. Not one single bump, not one hairpin bend!",
     busy: "I sledded your day and went bump, bonk and boing! So I moved a few things to keep everything going.", asking: "Two plans in one spot! Which is it, of the two?",
   },
-  "repo-fixer": {
+  code: {
     looked: "your code", quiet: "I peeked at your code with my wee little light. It's cozy in there, so I left it all night.",
     busy: "A bug in your code had crawled in from the snow. I made a small fix. Take a look, then say go.", asking: "I found a small snag. Shall I show it to you?",
   },

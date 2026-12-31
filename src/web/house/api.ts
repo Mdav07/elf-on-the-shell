@@ -1,5 +1,5 @@
 import type { Api } from "../../shared/api.ts";
-import type { BouncerRules, HouseState } from "../../shared/types.ts";
+import type { InviteRules, HouseState } from "../../shared/types.ts";
 
 /** The message is written for people and safe to show. */
 export class HouseError extends Error {
@@ -31,7 +31,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
 export const api = {
   house: () => request<HouseState>("/api/house"),
   makeNight: () => request<Api["POST /api/night"]["response"]>("/api/night", {}),
-  interpretRules: (text: string) => request<BouncerRules>("/api/rules/interpret", { text }),
+  interpretRules: (text: string) => request<InviteRules>("/api/rules/interpret", { text }),
   finishOnboarding: (choices: Api["POST /api/onboarding"]["body"]) => request<HouseState>("/api/onboarding", choices),
   answer: (id: string, approve: boolean) => request<HouseState>(`/api/questions/${encodeURIComponent(id)}`, { approve }),
   undo: (id: string) => request<HouseState>(`/api/actions/${encodeURIComponent(id)}/undo`, {}),
