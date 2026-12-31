@@ -56,6 +56,8 @@ export interface RoomProps {
   prank: PrankId | null;
   /** What the elf left in the fridge last night. */
   news: FridgeNews | null;
+  /** How many plans it changed last night. */
+  plans: number;
   hiding: HidingSpot | null;
   /** The elf has just been found. */
   sheepish: boolean;
@@ -63,15 +65,15 @@ export interface RoomProps {
   wrapElf: (elf: ReactNode) => ReactNode;
 }
 
-export function Room({ night, prank, news, hiding, sheepish, wrapElf }: RoomProps) {
+export function Room({ night, prank, news, plans, hiding, sheepish, wrapElf }: RoomProps) {
   const at = (spot: HidingSpot, elf: ReactNode) => (hiding === spot ? wrapElf(elf) : null);
   return (
     <>
       <Walls />
       <Window night={night}>{at("window", <Peek sheepish={sheepish} x={360} y={291} width={140} />)}</Window>
-      <Bookshelf>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
+      <Bookshelf plans={plans}>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
       <Fireplace lit={hiding !== "fireplace"}>{at("fireplace", <Peek sheepish={sheepish} x={610} y={402} width={130} upsideDown />)}</Fireplace>
-      <StringLights tangled={prank === "tangled-lights"} />
+      <g className="room__lights"><StringLights tangled={prank === "tangled-lights"} /></g>
       <Stockings upsideDown={prank === "upside-down-stocking"}>{at("stocking", <Peek sheepish={sheepish} x={497} y={336} width={92} />)}</Stockings>
       <SideTable
         hat={prank === "hat-on-lamp"}
@@ -201,7 +203,7 @@ function Books({ x, y, spec }: { x: number; y: number; spec: readonly [w: number
   );
 }
 
-function Bookshelf({ children }: { children: ReactNode }) {
+function Bookshelf({ plans, children }: { plans: number; children: ReactNode }) {
   const shaken = useOpen("globe");
   return (
     <g>
@@ -227,9 +229,43 @@ function Bookshelf({ children }: { children: ReactNode }) {
         </g></g>
       </Pokable>
       <Books x={122} y={566} spec={[[22, 50, c.mustard], [26, 56, c.sky], [20, 46, c.berry], [22, 52, c.plum]]} />
-      <rect x={54} y={528} width={56} height={38} rx={7} fill={c.paper} {...thin} />
-      <path d="M72 546 H92" {...thin} />
+      <Planner plans={plans} />
     </g>
+  );
+}
+
+/** A desk calendar. Open, it has one tick for each plan the elf changed last night. */
+function Planner({ plans }: { plans: number }) {
+  const open = useOpen("planner");
+  return (
+    <Pokable id="planner">
+      {/* Easier to hit with a thumb */}
+      <rect x={46} y={500} width={72} height={68} fill="transparent" />
+      <g className={open ? "room__pop" : undefined}>
+        {open ? (
+          <>
+            <rect x={36} y={452} width={128} height={114} rx={10} fill={c.paper} {...thin} />
+            <path d="M36 480 V462 Q36 452 46 452 H154 Q164 452 164 462 V480Z" fill={c.berry} {...thin} />
+            <path d="M66 444 V460 M134 444 V460" {...thin} />
+            {Array.from({ length: 6 }, (_, i) => {
+              const x = 48 + (i % 3) * 37, y = 490 + Math.floor(i / 3) * 36;
+              return (
+                <g key={i}>
+                  <rect x={x} y={y} width={30} height={28} rx={5} fill={i < plans ? c.mossLight : c.paperDeep} stroke={c.ink} strokeWidth={3} />
+                  {i < plans && <path d={`M${x + 8} ${y + 14} l5 6 l9 -11`} stroke={c.ink} strokeWidth={4} />}
+                </g>
+              );
+            })}
+          </>
+        ) : (
+          <>
+            <rect x={56} y={518} width={52} height={48} rx={6} fill={c.paper} {...thin} />
+            <path d="M56 533 V524 Q56 518 62 518 H102 Q108 518 108 524 V533Z" fill={c.berry} {...thin} />
+            <path d="M68 545 h.01 M82 545 h.01 M96 545 h.01 M68 556 h.01 M82 556 h.01" stroke={c.ink} strokeWidth={5.5} />
+          </>
+        )}
+      </g>
+    </Pokable>
   );
 }
 

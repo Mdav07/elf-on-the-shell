@@ -21,6 +21,12 @@ function remember(runId: string | undefined) {
   try { if (runId) localStorage.setItem(READ_KEY, runId); } catch { /* see above */ }
 }
 
+/** Whether this browser has been through setup. The house is shared, but everyone gets to meet the elf and make their own. */
+const MET_KEY = "elf-met";
+function hasMet(): boolean {
+  try { return localStorage.getItem(MET_KEY) !== null; } catch { return false; }
+}
+
 type Screen = "room" | "note" | "rules";
 
 export function App() {
@@ -31,13 +37,19 @@ export function App() {
 
   const [readRun, setReadRun] = useState(lastRead);
   const [nightfall, setNightfall] = useState(false);
+  const [met, setMet] = useState(hasMet);
+  const leaveRules = () => {
+    try { localStorage.setItem(MET_KEY, "yes"); } catch { /* only forgotten, as above */ }
+    setMet(true);
+    setScreen("room");
+  };
 
   const running = nightfall || house?.status === "running";
   useEffect(() => { if (!running) setStartedHere(false); }, [running]);
 
   // Move keyboard and screen-reader focus along with the screen, but not on first load.
   const main = useRef<HTMLDivElement>(null);
-  const shown = !house ? "loading" : !house.settings.onboarded ? "rules" : screen === "note" && !house.report ? "room" : screen;
+  const shown = !house ? "loading" : !house.settings.onboarded || !met ? "rules" : screen === "note" && !house.report ? "room" : screen;
   const before = useRef(shown);
   useEffect(() => {
     if (before.current !== shown && before.current !== "loading") {
@@ -52,10 +64,10 @@ export function App() {
   const canLeave = shown === "note" || (shown === "rules" && house?.settings.onboarded === true);
   useEffect(() => {
     if (!canLeave) return;
-    const leave = (e: KeyboardEvent) => { if (e.key === "Escape") setScreen("room"); };
+    const leave = (e: KeyboardEvent) => { if (e.key === "Escape") { if (shown === "rules") leaveRules(); else setScreen("room"); } };
     addEventListener("keydown", leave);
     return () => removeEventListener("keydown", leave);
-  }, [canLeave]);
+  }, [canLeave, shown]);
 
   if (!house) return <Waiting problem={offline} onRetry={() => void refresh()} />;
 
@@ -90,12 +102,12 @@ export function App() {
       <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
-            current={house.settings.onboarded ? house.settings : undefined}
-            onCancel={house.settings.onboarded ? () => setScreen("room") : undefined}
+            current={met && house.settings.onboarded ? house.settings : undefined}
+            onCancel={house.settings.onboarded ? leaveRules : undefined}
             interpretRules={api.interpretRules}
             onFinish={async (choices) => {
               await change(api.finishOnboarding(choices));
-              setScreen("room");
+              leaveRules();
             }}
           />
         )}

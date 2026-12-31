@@ -48,7 +48,7 @@ const STICKERS: Record<Area | "prank", ReactNode> = {
   ),
 };
 
-const ARROWS = { close: "M8 8 L24 24 M24 8 L8 24", up: "M8 20 L16 12 L24 20", back: "M12 8 L6 14 L12 20 M6 14 H19 C28 14 28 25 19 25 H13" };
+const ARROWS = { more: "M7 16 h.01 M16 16 h.01 M25 16 h.01", close: "M8 8 L24 24 M24 8 L8 24", up: "M8 20 L16 12 L24 20", back: "M12 8 L6 14 L12 20 M6 14 H19 C28 14 28 25 19 25 H13" };
 
 export function Arrow({ kind }: { kind: keyof typeof ARROWS }) {
   return (

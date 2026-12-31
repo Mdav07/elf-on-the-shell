@@ -24,7 +24,7 @@ export interface OnboardingProps {
 }
 
 const TIMEOUT_MS = 45_000;
-const messageOf = (error: unknown) => (error instanceof Error && error.message) || "Something went wrong.";
+const messageOf = (error: unknown) => (error instanceof Error && error.message) || "I dropped my pencil! Please try again.";
 
 export function Onboarding({ interpretRules, onFinish, allowFreeText = false, current, onCancel }: OnboardingProps) {
   const [flow, send] = useReducer(step, null, () => startFlow(current, allowFreeText));
