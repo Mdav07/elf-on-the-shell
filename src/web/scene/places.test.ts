@@ -12,7 +12,7 @@ const seeded = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 21
 
 test("the elf starts the morning in the spot the night run chose", () => {
   expect(firstPlace(morning)).toEqual({ kind: "hidden", spot: "cookie-jar" });
-  expect(firstPlace(empty).kind).toBe("hidden");
+  expect(firstPlace(empty)).toMatchObject({ kind: "floor", pose: "mischief" });
 });
 
 test("looking away always moves the elf", () => {

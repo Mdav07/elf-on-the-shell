@@ -16,3 +16,5 @@
 .page--waiting { display: grid; place-content: center; justify-items: center; gap: 1rem; }
 .page--welcome { display: grid; min-height: 100svh; place-content: center; justify-items: center; gap: 1.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The letter fills the window, so its table has no corners. */
+.page__main > .m-screen { border-radius: 0; }

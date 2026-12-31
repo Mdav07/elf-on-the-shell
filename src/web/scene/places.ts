@@ -41,7 +41,9 @@ export const sceneKey = (house: HouseState): string =>
 export function firstPlace(house: HouseState): Place {
   if (house.status === "running") return { kind: "floor", spot: "right", pose: "working" };
   if (house.status === "failed") return { kind: "floor", spot: "middle", pose: "sorry" };
-  return { kind: "hidden", spot: house.report?.hidingSpot ?? "gift-pile" };
+  // Before the first night it stands in the open and whispers, so nobody has to hunt for it yet.
+  if (!house.report) return { kind: "floor", spot: "middle", pose: "mischief" };
+  return { kind: "hidden", spot: house.report.hidingSpot };
 }
 
 const pick = <T,>(items: readonly T[], random: () => number): T =>
