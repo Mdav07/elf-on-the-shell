@@ -18,7 +18,7 @@ export type Condition =
 export interface Rule { effect: Effect; conditions: Condition[] }
 
 const EFFECT: Record<Effect, string> = { yes: "Say yes to", no: "Say no to", ask: "Ask you about" };
-const TIMES = { startsBefore: "starting before", startsAfter: "starting after", endsAfter: "ending after" } as const;
+const TIMES = { startsBefore: "starting before", startsAfter: "starting at or after", endsAfter: "ending after" } as const;
 const UNSUPPORTED = "I can't use this one yet: ";
 
 const clock = (m: number) => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}`;
@@ -39,7 +39,7 @@ export const unsupportedSentence = (text: string): string => `${UNSUPPORTED}"${t
 
 const DAY = `(?:${DAYS.join("|")})`;
 const PARTS: [RegExp, (m: RegExpExecArray) => Condition][] = [
-  [/^(starting before|starting after|ending after) (\d{1,2}):(\d\d) (AM|PM)/, (m) => ({
+  [/^(starting before|starting at or after|ending after) (\d{1,2}):(\d\d) (AM|PM)/, (m) => ({
     type: (Object.keys(TIMES) as (keyof typeof TIMES)[]).find((k) => TIMES[k] === m[1])!,
     minutes: (Number(m[2]) % 12) * 60 + Number(m[3]) + (m[4] === "PM" ? 720 : 0),
   })],
@@ -93,7 +93,7 @@ export function matches(rule: Rule, event: CalendarEvent, timeZone: string): boo
   return rule.conditions.every((c) => {
     switch (c.type) {
       case "startsBefore": return !event.allDay && start.minutes < c.minutes;
-      case "startsAfter": return !event.allDay && start.minutes > c.minutes;
+      case "startsAfter": return !event.allDay && start.minutes >= c.minutes;
       case "endsAfter": return !event.allDay && start.minutes + length > c.minutes;
       case "title": return c.words.some((w) => hasWord(event.title, w));
       case "from": return event.organizer.email.toLowerCase() === c.email.toLowerCase();

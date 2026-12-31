@@ -101,14 +101,14 @@ test.runIf(sandboxWorks)("the sandbox hides the network, files, processes and en
   const secret = join(temp, "secret.txt");
   await writeFile(secret, "hunter2");
   const script = `
-    const { existsSync, readdirSync } = require("node:fs");
+    const { existsSync } = require("node:fs");
     const at = "http://127.0.0.1:${(server.address() as AddressInfo).port}";
     fetch(at).then(() => "reached", () => "blocked").then((net) => console.log(JSON.stringify({
       net, secret: existsSync(${JSON.stringify(secret)}), home: existsSync("/home") || existsSync("/root") || existsSync("/.fly"),
-      parent: readdirSync("/proc").includes("${process.pid}"), env: Object.keys(process.env).filter((k) => /VITEST|NODE_ENV/.test(k)), cwd: process.cwd() })));`;
+      processes: existsSync("/proc"), env: Object.keys(process.env).filter((k) => /VITEST|NODE_ENV/.test(k)), cwd: process.cwd() })));`;
   try {
     const { exitCode, output } = await runner({ "probe.cjs": script }, { isolation: "bubblewrap" }).run(repo, [], { command: "node probe.cjs", timeoutMs: 20_000 });
-    expect({ exitCode, ...JSON.parse(output) }).toEqual({ exitCode: 0, net: "blocked", secret: false, home: false, parent: false, env: [], cwd: "/work" });
+    expect({ exitCode, ...JSON.parse(output) }).toEqual({ exitCode: 0, net: "blocked", secret: false, home: false, processes: false, env: [], cwd: "/work" });
   } finally { server.close(); }
 });
 
