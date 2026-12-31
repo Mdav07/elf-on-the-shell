@@ -62,6 +62,8 @@
   .room__letter[data-unread] { left: 1rem; translate: none; }
   .room__letter[data-unread] svg { width: 116px; }
 }
+/* Large text wraps instead of running under the letter. */
+@media (max-width: 480px) { .room__moon { max-width: calc(100% - 116px - 3rem); } }
 /* The shaken globe comes closer for a good look. */
 .room__big { transform: scale(1.8); transform-box: fill-box; transform-origin: 50% 100%; }
 .room__caption { padding: 0.4rem 0.75rem; border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); }
@@ -154,7 +156,7 @@
 .room__door[aria-current] { background: var(--c-mustard); }
 .room__door:focus-visible { outline: 3px solid var(--c-white); outline-offset: 2px; box-shadow: 0 0 0 7px var(--c-ink); }
 .room__giggle { position: absolute; top: -13px; right: -9px; width: 32px; transform: rotate(14deg); }
-@media (max-width: 480px) { .room__doors { right: 4.9rem; left: auto; gap: 0.15rem; translate: none; } }
+@media (max-width: 480px) { .room__doors { right: calc(62px + max(1rem, env(safe-area-inset-right))); left: auto; gap: 2px; translate: none; } }
 @media (max-width: 360px) { .room__doors { gap: 0; } .room__door { width: 38px; height: 44px; padding: 4px; } }
 /* A phone on its side: beside the tag, because the bubble takes the middle */
 @media (max-height: 500px) {

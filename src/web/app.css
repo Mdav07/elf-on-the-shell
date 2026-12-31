@@ -5,6 +5,12 @@
 .page__sample { left: max(1rem, env(safe-area-inset-left)); max-width: 17rem; }
 /* The label is small, but the spot to tap isn't. */
 .page__sample summary { width: fit-content; margin: -8px 0; padding: 8px 0; list-style: none; cursor: pointer; }
+/* On a phone, large text wraps instead of covering the room buttons. */
+@media (max-width: 480px) {
+  .page__sample { left: max(16px, env(safe-area-inset-left)); }
+  .page__sample summary { max-width: calc(100vw - 254px); }
+  .page__sample .t-tag { padding-inline: min(0.75em, 11px); border-radius: 18px; font-size: min(0.9375rem, 24px); }
+}
 .page__sample summary::-webkit-details-marker { display: none; }
 .page__sample p { margin: 0.5rem 0 0; padding: 0.6rem 0.9rem; border: 3px solid var(--c-ink); border-radius: 16px; background: var(--c-white); }
 /* The elf's line would peek out from behind the explanation. */

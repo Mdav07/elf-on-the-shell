@@ -17,6 +17,8 @@ Due before midnight Pacific, Friday January 1, 2027.
 
 Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, replace the last sentence of the description with: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
 
+**Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
+
 ## Post
 
 For X (under 280 characters, counting any link as 23):
