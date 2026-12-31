@@ -48,7 +48,7 @@ The measured night is one run, described in the [model check](model.md). It went
 ## Before going public
 
 1. Set a monthly spending cap on the Claude account. This is the only hard limit on cost.
-2. Decide whether `.plans/` should be public. It holds the planning notes, with Madhav's and Audrey's first names, and no contact details.
+2. Done: `.plans/`, the planning notes, is no longer tracked. Older commits still hold it, with first names and no contact details.
 3. Choose a license. Without one, others can read the code but have no clear right to reuse it.
 4. Set a spending limit on the Sprite too; it has none now: `fly sprites spend-limit set elf-house <usd>`.
 5. Use a GitHub account that can reach only the demo repo, and use that repo for nothing else: each demo night closes every pull request on an `elf/` branch.
