@@ -1,4 +1,3 @@
-import type { ProposedAction } from "../../shared/types.ts";
 import { ConflictError, type GitHubClient } from "../connectors/types.ts";
 import type { Db } from "../db/index.ts";
 import type { DemoHouse } from "./house.ts";
@@ -39,20 +38,20 @@ export function createDemo({ db, house, github, repo, limits = DEFAULT_LIMITS, n
     return { allowed: true, reason: null, nextRunAt: null, runsLeftToday };
   }
 
-  /** Closes pull requests from earlier nights. A failure is logged and tried again before the next night. */
-  async function closeOldPrs(runId: string): Promise<void> {
+  /**
+   * Closes every pull request the elf left open, found by branch name so that retries and crashed nights are
+   * covered too. The client leaves out pull requests from forks. A failure is logged and tried again next night.
+   */
+  async function closeOldPrs(): Promise<void> {
     if (!github || !repo) return;
-    const rows = db.prepare("SELECT id, action FROM actions WHERE run_id != ? AND status = 'done' AND undo IS NOT NULL AND chore = 'repo-fixer'")
-      .all(runId) as { id: string; action: string }[];
-    for (const row of rows) {
-      const { payload } = JSON.parse(row.action) as ProposedAction;
-      if (payload.kind !== "repo.open-pr" || payload.repo !== repo) continue;
-      try {
-        for (const pr of await github.findOpenPrs(repo, payload.branch)) await github.closePr(repo, pr.number);
-        db.prepare("UPDATE actions SET undo = NULL WHERE id = ?").run(row.id);
-      } catch (error) {
-        console.error("Could not close an old demo pull request", error);
+    try {
+      for (const pr of await github.listOpenPrs(repo)) {
+        if (!pr.branch.startsWith("elf/")) continue;
+        await github.closePr(repo, pr.number)
+          .catch((error: unknown) => console.error(`Could not close old demo pull request ${pr.number}`, error));
       }
+    } catch (error) {
+      console.error("Could not look for old demo pull requests", error);
     }
   }
 
@@ -69,10 +68,12 @@ export function createDemo({ db, house, github, repo, limits = DEFAULT_LIMITS, n
     async reset(runId: string): Promise<void> {
       const running = db.prepare("SELECT id FROM runs WHERE status = 'running'").get() as { id: string } | undefined;
       if (running?.id !== runId) throw new ConflictError("Someone else is using the house.");
-      await closeOldPrs(runId);
+      // A night that crashed and carried on keeps what it already did, so its note stays true.
+      if (db.prepare("SELECT 1 FROM actions WHERE run_id = ?").get(runId)) return;
+      await closeOldPrs();
       // Old answers and undos refer to things that are about to be replaced.
-      db.prepare("UPDATE actions SET status = 'denied', error = 'The house was reset before this was answered.' WHERE run_id != ? AND status = 'asked'").run(runId);
-      db.prepare("UPDATE actions SET undo = NULL WHERE run_id != ? AND chore != 'repo-fixer'").run(runId);
+      db.prepare("UPDATE actions SET status = 'denied', error = 'The house was reset before this was answered.' WHERE status = 'asked'").run();
+      db.prepare("UPDATE actions SET undo = NULL").run();
       await house.reset();
     },
   };
