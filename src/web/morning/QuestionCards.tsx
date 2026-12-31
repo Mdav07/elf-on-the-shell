@@ -162,7 +162,7 @@ function Question({ item, position, heading, announce, onTight, onAnswer, onLate
         {rhyme && <p className="m-rhyme">{rhyme}</p>}
         <h2 ref={heading} tabIndex={-1}>{plainLine(action)}</h2>
         <ExactWords payload={action.payload} />
-        {(why || !warning) && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why || "I can't decide this one alone."}</p>}
+        {why && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why}</p>}
         <div className="m-panel" {...more.panel}>
           {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
           <EvidenceList action={action} />

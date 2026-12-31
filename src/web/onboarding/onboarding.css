@@ -60,7 +60,6 @@
 .ob-lights i[data-lit="true"] { background: var(--c-mustard); }
 
 .ob-problem { padding: 0.6rem 1.1rem; border: 3px solid var(--c-ink); border-radius: 16px; background: var(--c-blush); }
-.ob-small { font-weight: 700; text-align: center; }
 .ob [role="alert"]:empty { display: none; }
 
 /* Native inputs in the storybook style */
