@@ -8,9 +8,9 @@ export function elfLine(flow: Flow, pose: ElfPose): string {
     case "meet":
       if (pose === "mischief") return "What cookie?";
       if (pose === "hiding") return "Nobody here.";
-      return "I do your life admin while you sleep. Look away!";
+      return "You snooze,\nI do your to-dos!";
     case "adopt": return "Which elf is yours?";
-    case "trust": return `How much do you trust ${flow.elf.name}?`;
+    case "trust": return "May I peek, tweak or speak?";
     case "rules": return "Any calendar rules?";
     case "confirm":
       if (flow.reading?.status === "ready") return "Did I get it right?";

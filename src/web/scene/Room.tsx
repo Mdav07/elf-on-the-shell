@@ -216,6 +216,8 @@ function Bookshelf({ children }: { children: ReactNode }) {
       <Books x={50} y={482} spec={[[22, 52, c.moss], [18, 44, c.paper], [26, 56, c.berryDark]]} />
       {/* snow globe */}
       <Pokable id="globe">
+        {/* Easier to hit with a thumb */}
+        <rect x={136} y={414} width={64} height={72} fill="transparent" />
         <g className={shaken ? "room__big" : undefined}><g className={shaken ? "room__shake" : undefined}>
           <circle cx={168} cy={445} r={21} fill="#b9dfe2" {...thin} />
           <path d="M160 458 L168 434 L176 458Z" fill={PINE} />
@@ -267,6 +269,8 @@ function Fireplace({ lit: ready, children }: { lit: boolean; children: ReactNode
       <rect x={722} y={250} width={18} height={30} rx={5} fill={c.white} {...thin} />
       <path d="M731 248 C722 238 730 232 731 224 C736 232 740 240 731 248Z" fill={c.mustard} {...thin} />
       <Pokable id="clock">
+        {/* Easier to hit with a thumb */}
+        <rect x={474} y={221} width={64} height={64} fill="transparent" />
         {cuckoo && (
           <g className="room__pop">
             <path d="M506 228 V206" {...line} />

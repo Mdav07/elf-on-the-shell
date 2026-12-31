@@ -2,19 +2,28 @@
 .page { position: relative; min-height: 100svh; background: var(--c-plum); }
 .page__main { outline: none; }
 .page__sample, .page__rules { position: absolute; z-index: 2; top: max(1rem, env(safe-area-inset-top)); }
-.page__sample { left: 1rem; max-width: 17rem; }
-.page__sample summary { width: fit-content; list-style: none; cursor: pointer; }
+.page__sample { left: max(1rem, env(safe-area-inset-left)); max-width: 17rem; }
+/* The label is small, but the spot to tap isn't. */
+.page__sample summary { width: fit-content; margin: -8px 0; padding: 8px 0; list-style: none; cursor: pointer; }
 .page__sample summary::-webkit-details-marker { display: none; }
 .page__sample p { margin: 0.5rem 0 0; padding: 0.6rem 0.9rem; border: 3px solid var(--c-ink); border-radius: 16px; background: var(--c-white); }
-.page__rules { right: 1rem; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* The elf's line would peek out from behind the explanation. */
+.page:has(.page__sample[open]) .room__says:not([role="alert"]) { visibility: hidden; }
+.page__rules { right: max(1rem, env(safe-area-inset-right)); width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .page__rules svg { display: block; }
 .page__rules:focus-visible, .page__sample summary:focus-visible { outline: 4px solid var(--c-ink); outline-offset: 3px; border-radius: 99px; }
+/* On a phone on its side, the key lies on the floor: in the corner it would cover the cookie jar. */
+@media (max-height: 500px) { .page__rules { top: auto; bottom: max(1rem, env(safe-area-inset-bottom)); } }
 .page__offline {
-  position: fixed; z-index: 3; inset: 1rem auto auto 50%; translate: -50%; margin: 0; padding: 0.5rem 1rem;
+  position: fixed; z-index: 3; inset: max(1rem, env(safe-area-inset-top)) auto auto 50%; translate: -50%; box-sizing: border-box; width: max-content; max-width: calc(100% - 2rem); margin: 0; padding: 0.5rem 1rem;
   border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); color: #97243f; font-weight: 800;
 }
 .page--waiting { display: grid; place-content: center; justify-items: center; gap: 1rem; }
 .page--welcome { display: grid; min-height: 100svh; place-content: center; justify-items: center; gap: 1.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* The letter fills the window, so its table has no corners. */
-.page__main > .m-screen { border-radius: 0; }
+/* The letter fills the window, so its table has no corners, and its page stays clear of the phone's own. */
+.page__main > .m-screen {
+  border-radius: 0; border: 0 solid transparent;
+  /* Its own padding already covers part of the gap. */
+  border-width: max(0px, env(safe-area-inset-top) - 0.8rem) env(safe-area-inset-right) max(0px, env(safe-area-inset-bottom) - 1.2rem) env(safe-area-inset-left);
+}

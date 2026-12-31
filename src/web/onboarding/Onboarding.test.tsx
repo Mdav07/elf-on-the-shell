@@ -22,7 +22,7 @@ describe("onboarding pages", () => {
     for (const word of ["Delete", "merge", "medical", "legal", "financial", "exams", "my own words", "clash", "sender"]) expect(html).toContain(word);
   });
   it("states exactly what Helper does", () => {
-    expect(renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />)).toContain("Does what can be undone. Asks about the rest.");
+    expect(renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />)).toContain("Does what can be undone. Else, asks.");
   });
   it("offers a way out only when there is somewhere to go", () => {
     const page = (onCancel?: () => void) => renderToStaticMarkup(

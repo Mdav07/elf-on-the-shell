@@ -36,7 +36,8 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
     const elf = el?.querySelector(".room__elf")?.getBoundingClientRect();
     if (!el || !elf || !follow.current) return;
     const view = el.getBoundingClientRect();
-    el.scrollLeft += elf.left + elf.width / 2 - (view.left + view.width / 2);
+    // A little left of the middle, because the moon hangs on the right.
+    el.scrollLeft += elf.left + elf.width / 2 - (view.left + view.width * 0.43);
   };
   useLayoutEffect(() => {
     follow.current = place.kind === "floor" || moves === 0;
