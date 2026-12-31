@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { nightReport } from "../../../fixtures/night-report";
 import type { ActionStatus, NightReport, ReportedAction, Verdict } from "../../shared/types";
 import {
-  actionRhyme, answerOutcome, approvalNote, askedActions, groupByArea, isConflict, nightDate, nightMood, partRhyme,
-  payloadDetails, questionRhyme, safeLink, signature, statusText, tallyLine, undoNote, whyAsking,
+  answerOutcome, approvalNote, askedActions, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
+  payloadDetails, plainLine, questionRhyme, safeLink, signature, statusText, undoNote, whyAsking,
 } from "./note";
 
 const sample = nightReport.chores[0]!.actions[0]!;
@@ -17,18 +17,26 @@ describe("grouping", () => {
   it("puts both calendar parts together, in a fixed order", () => {
     const groups = groupByArea(nightReport.chores);
     expect(groups.map((g) => g.title)).toEqual(["Your calendar", "Your to-dos", "The party sheet", "Your code"]);
-    expect(groups[0]!.parts.map((p) => p.chore)).toEqual(["bouncer", "crash"]);
+    expect(groups[0]!.items.map((a) => a.id)).toEqual(["a2", "a4"]);
   });
-  it("drops parts with nothing to say but keeps silent failures", () => {
-    expect(groupByArea([{ ...part, plain: " " }])).toEqual([]);
-    expect(groupByArea([{ ...part, plain: "", status: "failed" }])).toHaveLength(1);
+  it("leaves open questions to the cards and always keeps failures", () => {
+    expect(groupByArea([{ ...part, actions: [item("asked")] }])).toEqual([]);
+    expect(groupByArea([part])).toEqual([]);
+    expect(groupByArea([{ ...part, status: "failed", error: "No reply.", actions: [item("done")] }])[0]).toMatchObject({
+      failures: [{ plain: part.plain, error: "No reply." }], items: [{ status: "done" }],
+    });
+  });
+  it("lists skipped items and quiet checks as left alone", () => {
+    expect(leftAlone(nightReport)).toEqual([{ target: "Return library books", reason: "No proof that it's done." }]);
+    expect(leftAlone(night([{ ...part, plain: "Nothing needed doing." }]))).toEqual([{ target: "The party sheet", reason: "Nothing needed doing." }]);
+    expect(leftAlone(night([{ ...part, status: "failed" }, { ...part, plain: " " }]))).toEqual([]);
   });
   it("asks only about items still waiting", () => {
     expect(askedActions(nightReport).map((a) => a.id)).toEqual(["q1"]);
   });
 });
 
-describe("mood and totals", () => {
+describe("mood", () => {
   it("tells busy, quiet and failed nights apart", () => {
     expect(nightMood(nightReport)).toBe("busy");
     expect(nightMood(night([]))).toBe("quiet");
@@ -36,27 +44,21 @@ describe("mood and totals", () => {
     expect(nightMood(night([part, { ...part, status: "failed" }]))).toBe("failed");
     expect(nightMood(night([{ ...part, actions: [item("failed")] }]))).toBe("failed");
   });
-  it("counts every outcome, and a failed part once", () => {
-    expect(tallyLine(nightReport)).toBe("4 things done · 1 question for you · 1 thing that didn't work · 1 thing left alone");
-    expect(tallyLine(night([{ ...part, status: "failed", actions: [item("failed")] }]))).toBe("1 thing that didn't work");
-    expect(tallyLine(night([]))).toBe("Nothing needed changing.");
-  });
 });
 
-describe("rhymes", () => {
-  it("jokes only about finished, ordinary work", () => {
-    expect(actionRhyme(item("done"))).toBe(sample.action.rhyme);
-    for (const s of ["failed", "denied", "suggested", "undone", "asked"] as const) expect(actionRhyme(item(s))).toBe("");
-    expect(actionRhyme(item("done", { sensitive: true }))).toBe("");
-    expect(questionRhyme(item("asked", { sensitive: true }))).toBe("");
-    expect(actionRhyme(item("done", { rhyme: "  " }))).toBe("");
-  });
-  it("silences a part with any failed or sensitive item", () => {
-    expect(partRhyme({ ...part, actions: [item("done")] })).toBe(part.rhyme);
-    expect(partRhyme({ ...part, actions: [item("done"), item("failed")] })).toBe("");
-    expect(partRhyme({ ...part, actions: [item("asked", { sensitive: true })] })).toBe("");
-    expect(partRhyme({ ...part, status: "failed" })).toBe("");
-  });
+it("keeps jokes off sensitive or answered questions", () => {
+  expect(questionRhyme(item("asked"))).toBe(sample.action.rhyme);
+  expect(questionRhyme(item("asked", { sensitive: true }))).toBe("");
+  expect(questionRhyme(item("asked", { rhyme: "  " }))).toBe("");
+  expect(questionRhyme(item("done"))).toBe("");
+});
+
+it("names rows, not cells", () => {
+  expect(friendlyCells("Write a swap idea for Robin in Signup!F7. It stays.")).toBe("Write a swap idea for Robin in row 7. It stays.");
+  expect(friendlyCells("In 'Party list'!$AB$12, ok")).toBe("In row 12, ok");
+  expect(friendlyCells("Hooray! B12 vitamins")).toBe("Hooray! B12 vitamins");
+  expect(plainLine({ ...sample.action, plain: "See Signup!F7" })).toBe("See row 7");
+  expect(payloadDetails({ kind: "sheet.suggest", sheetId: "s", cells: [{ range: "Signup!F7", value: "Soup?" }] })).toEqual([{ label: "Row 7", text: "Soup?" }]);
 });
 
 describe("plain words", () => {
@@ -72,7 +74,10 @@ describe("plain words", () => {
     expect(undoNote({ ...item("done"), canUndo: false })).toBe("This one can't be undone.");
     expect(undoNote(item("done"))).toBe("");
     expect(undoNote(item("suggested"))).toBe("");
-    expect(approvalNote(item("asked", { reversible: false }))).toContain("can't be undone");
+    expect(approvalNote(item("asked", { reversible: false }))).toBe("A yes can't be undone.");
+    expect(approvalNote(item("asked", { contactsPeople: true }))).toContain("tells someone else");
+    expect(approvalNote(item("asked"))).toBe("");
+    expect(approvalNote(item("asked", { contactsPeople: true, plain: "Email Ivy. A sent email can't be undone." }))).toBe("");
   });
   it("shows the exact message before approval", () => {
     expect(payloadDetails({ kind: "message.freeform", to: "ivy@example.com", text: "Hi" })).toEqual([
