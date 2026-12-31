@@ -272,12 +272,13 @@ describe("act", () => {
     expect(world.prs).toHaveLength(1);
   });
 
-  it("stops rather than pile up branches", async () => {
+  it("gets past several leftover branches", async () => {
     const { ctx, world, propose } = setup();
     const action = await propose();
     for (const suffix of ["", "-2", "-3"]) world.branches[payloadOf(action).branch + suffix] = {};
-    await expect(repoFixer.act(action, ctx)).rejects.toThrow(ConflictError);
-    expect(world.prs).toEqual([]);
+    const first = await repoFixer.act(action, ctx);
+    expect(await repoFixer.act(action, ctx)).toEqual(first);
+    expect(world.prs.map((pr) => pr.branch)).toEqual([`${payloadOf(action).branch}-4`]);
   });
 
   it("refuses if the file changed since approval", async () => {
@@ -313,6 +314,77 @@ describe("act", () => {
     const { ctx } = setup();
     const gathered = await repoFixer.gather(ctx);
     await expect(repoFixer.decide({ ...gathered, repo: "someone/else" }, ctx)).rejects.toThrow(/not allowed/);
+  });
+});
+
+describe("later nights", () => {
+  const pr = (branch: string, extra = {}) => ({ number: 1, branch, title: "Fix a typo in README.md", state: "open" as const, url: "u", ...extra });
+  const on = (ctx: ChoreContext, nightId: string): ChoreContext => ({ ...ctx, nightId });
+  const planOn = async (ctx: ChoreContext) => repoFixer.decide(await repoFixer.gather(ctx), ctx);
+
+  it("leaves an issue alone while its pull request waits, and looks for nothing else", async () => {
+    const { connectors, ctx, propose } = setup();
+    await repoFixer.act(await propose(), ctx);
+    const run = vi.spyOn(connectors.testRunner, "run");
+    const { actions, skipped } = await planOn(on(ctx, "2027-01-01"));
+    expect(actions).toEqual([]);
+    expect(skipped).toEqual([
+      { target: "Issue #1: Greeting has a typo", reason: "A pull request for it is already waiting for your review." },
+      { target: "Another small fix", reason: "An earlier pull request is still waiting for your review." },
+    ]);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("moves on to the next issue, however many are waiting", async () => {
+    const { propose } = setup({ issues: [1, 2, 3, 11].map((n) => issue(n, "Wecome")), prs: [1, 2, 3].map((n) => pr(`elf/issue-${n}-2026-12-30`, { number: n })) });
+    expect(payloadOf(await propose()).branch).toBe("elf/issue-11-2026-12-31");
+  });
+
+  it("doesn't pile up its own small fixes", async () => {
+    const { ctx, propose } = setup({ issues: [] });
+    await repoFixer.act(await propose(), ctx);
+    expect((await planOn(on(ctx, "2027-01-01"))).actions).toEqual([]);
+  });
+
+  it.each([pr("person/fix"), pr("elf/issue-1-2026-12-30", { state: "closed" })])("isn't held up by $branch, $state", async (other) => {
+    const { propose } = setup({ prs: [other] });
+    expect(payloadOf(await propose()).branch).toBe("elf/issue-1-2026-12-31");
+  });
+
+  it("proposes the same action on a rerun of the same night, even from a retry branch", async () => {
+    const { ctx, world, propose } = setup();
+    const action = await propose();
+    world.branches[payloadOf(action).branch] = {};
+    const result = await repoFixer.act(action, ctx);
+    const again = await propose();
+    expect(again.idempotencyKey).toBe(action.idempotencyKey);
+    expect(await repoFixer.act(again, ctx)).toEqual(result);
+  });
+
+  it("tries again on a later night after an undo, despite the leftover branch", async () => {
+    const { ctx, world, propose } = setup();
+    const action = await propose();
+    await repoFixer.undo(action, (await repoFixer.act(action, ctx)).undo!, ctx);
+    const tomorrow = on(ctx, "2027-01-01");
+    await repoFixer.act((await planOn(tomorrow)).actions[0]!, tomorrow);
+    expect(world.prs.map((p) => p.state)).toEqual(["closed", "open"]);
+  });
+
+  it.each([["an issue", {}], ["its own fix", { issues: [] }]])("a late approval for %s doesn't repeat a newer pull request", async (_name, seed) => {
+    const { ctx, world, propose } = setup(seed);
+    const old = await propose();
+    const tomorrow = on(ctx, "2027-01-01");
+    await repoFixer.act((await planOn(tomorrow)).actions[0]!, tomorrow);
+    await expect(repoFixer.act(old, ctx)).rejects.toThrow(/already open/);
+    expect(world.prs).toHaveLength(1);
+  });
+
+  it("a late approval still works when the open pull request is for something else", async () => {
+    const { ctx, world, propose } = setup();
+    const action = await propose();
+    world.prs.push(pr("elf/issue-7-2027-01-01"), pr("person/fix", { number: 2 }));
+    await repoFixer.act(action, ctx);
+    expect(world.prs.map((p) => p.branch)).toContain("elf/issue-1-2026-12-31");
   });
 });
 
