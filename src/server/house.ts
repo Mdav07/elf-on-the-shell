@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { dirname } from "node:path";
 import { promisify } from "node:util";
 import type { Hono } from "hono";
 import { RULE_PRESETS } from "../shared/rule-presets.ts";
@@ -11,6 +12,7 @@ import { repoFixer } from "./chores/repo-fixer/index.ts";
 import type { Chore } from "./chores/types.ts";
 import { createFakes } from "./connectors/fakes.ts";
 import { withLiveConnectors } from "./connectors/live.ts";
+import { createTestRunner } from "./connectors/test-runner.ts";
 import type { Connectors } from "./connectors/types.ts";
 import { openDb } from "./db/index.ts";
 import { createDemo, createSampleHouse, SAMPLE_SHEET, samplePages } from "./demo/index.ts";
@@ -23,7 +25,8 @@ export interface House extends AppDeps { pages: Hono; live: string[] }
 
 /** Puts the whole house together. The server and the nightly command both use this. */
 export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
-  const db = openDb(env.DB_PATH ?? "data/elf.db");
+  const dbPath = env.DB_PATH ?? "data/elf.db";
+  const db = openDb(dbPath);
   const timeZone = env.ELF_TIME_ZONE ?? "America/Chicago";
   const sample = createSampleHouse(db, { timeZone });
   const base: Connectors = {
@@ -35,6 +38,7 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
   const { connectors, live } = withLiveConnectors(base, { env: { ...env, MAIL_ALLOWED: env.MAIL_ALLOWED || SAMPLE_GUESTS }, repo: env.ELF_REPO ?? "" });
   // Without a live GitHub there is no repo, so a made-up pull request can never look real.
   const repo = live.includes("GitHub") ? env.ELF_REPO ?? "" : "";
+  if (repo) connectors.testRunner = createTestRunner({ github: connectors.github, allowedRepo: repo, privateFolders: [dirname(dbPath)] });
   const demo = createDemo({ db, house: sample, repo, github: repo ? connectors.github : undefined });
   return {
     db, connectors, live, timeZone, pages: samplePages(sample, timeZone),

@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { createTestRunner, writeInside, type TestRunnerOptions } from "./test-runner.ts";
+import { assertHoldsNothingPrivate, createTestRunner, writeInside, type TestRunnerOptions } from "./test-runner.ts";
 
 const repo = "holly/demo";
 let temp: string;
@@ -116,4 +116,13 @@ test.runIf(sandboxWorks)("the sandbox also stops a process that detaches itself"
   const marker = `elf-${process.pid}-${Date.now()}`;
   await runner({}, { isolation: "bubblewrap" }).run(repo, [], { command: `setsid sh -c 'sleep 60; echo ${marker}' & sleep 0.2`, timeoutMs: 5000 });
   await expect.poll(() => execFileSync("ps", ["-eo", "args"]).toString().includes(marker)).toBe(false);
+});
+
+test("refuses to share a Node folder that holds private files", async () => {
+  for (const folder of ["/", "/home/sprite", "/home/sprite/elf"]) {
+    await expect(assertHoldsNothingPrivate(folder, ["/home/sprite/elf"])).rejects.toThrow("private files");
+  }
+  for (const folder of ["/home/sprite/.nvm/node", "/home/sprite/elf-node", "/opt/node"]) {
+    await expect(assertHoldsNothingPrivate(folder, ["/home/sprite/elf", "/home/sprite"])).resolves.toBeUndefined();
+  }
 });
