@@ -3,7 +3,7 @@ import type { HidingSpot, PrankId } from "../../shared/types.ts";
 import { Elf, ELF_FLOOR_Y, ELF_LEDGE_Y } from "../elf/index.ts";
 import { palette as c } from "../theme/index.ts";
 import type { FloorSpot } from "./places.ts";
-import { POKES, type Poke } from "./pokes.ts";
+import { POKES, type FridgeNews, type Poke } from "./pokes.ts";
 
 export const ROOM = { width: 1200, height: 720 } as const;
 const FLOOR = 566;
@@ -54,6 +54,8 @@ export function FloorElf({ spot, pose, sheepish }: { spot: FloorSpot; pose: Para
 export interface RoomProps {
   night: boolean;
   prank: PrankId | null;
+  /** What the elf left in the fridge last night. */
+  news: FridgeNews | null;
   hiding: HidingSpot | null;
   /** The elf has just been found. */
   sheepish: boolean;
@@ -61,7 +63,7 @@ export interface RoomProps {
   wrapElf: (elf: ReactNode) => ReactNode;
 }
 
-export function Room({ night, prank, hiding, sheepish, wrapElf }: RoomProps) {
+export function Room({ night, prank, news, hiding, sheepish, wrapElf }: RoomProps) {
   const at = (spot: HidingSpot, elf: ReactNode) => (hiding === spot ? wrapElf(elf) : null);
   return (
     <>
@@ -76,7 +78,7 @@ export function Room({ night, prank, hiding, sheepish, wrapElf }: RoomProps) {
         elf={at("lamp", <Elf label="" sheepish={sheepish} at={{ x: 311, y: 330, width: 98 }} />)}
       />
       <Tree>{at("christmas-tree", <Peek sheepish={sheepish} x={888} y={352} width={118} />)}</Tree>
-      <Fridge snowman={prank === "snowman-in-fridge"} />
+      <Fridge snowman={prank === "snowman-in-fridge"} news={news} />
       <CookieJar robbed={prank === "stolen-cookie"}>{at("cookie-jar", <Peek sheepish={sheepish} x={1112} y={268} width={98} />)}</CookieJar>
       <Rug />
       <Gifts>{at("gift-pile", <Peek sheepish={sheepish} x={985} y={553} width={138} />)}</Gifts>
@@ -394,7 +396,7 @@ function Tree({ children }: { children: ReactNode }) {
   );
 }
 
-function Fridge({ snowman }: { snowman: boolean }) {
+function Fridge({ snowman, news }: { snowman: boolean; news: FridgeNews | null }) {
   const poked = useOpen("fridge");
   const open = snowman !== poked;
   return (
@@ -411,7 +413,7 @@ function Fridge({ snowman }: { snowman: boolean }) {
           <path d="M1101 473 Q1110 481 1120 475" {...thin} />
           <path d="M1090 484 Q1113 496 1137 484" stroke={c.ink} strokeWidth={15} />
           <path d="M1090 484 Q1113 496 1137 484" stroke={c.berry} strokeWidth={7} />
-          <path d="M1113 512 h.01 M1113 530 h.01" stroke={c.ink} strokeWidth={8} /></> : <Groceries />}
+          <path d="M1113 512 h.01 M1113 530 h.01" stroke={c.ink} strokeWidth={8} /></> : <><Groceries />{news && <LeftInFridge {...news} />}</>}
           {/* the door, swung open */}
           <path d="M1180 366 L1214 350 V606 L1180 572Z" fill={c.sky} {...line} />
         </g>
@@ -447,6 +449,29 @@ function Groceries() {
       <circle cx={1096} cy={534} r={12} fill={c.moss} {...thin} />
       <rect x={1132} y={522} width={24} height={42} rx={5} fill={c.berry} {...thin} />
       <path d="M1138 542 H1150" stroke={c.white} strokeWidth={5} />
+    </g>
+  );
+}
+
+/** The elf's own pencil notes on the pie, or a posted letter. Two sheets stand for any number above one. */
+function LeftInFridge({ kind, many }: FridgeNews) {
+  const sheet = kind === "note" ? (
+    <>
+      <path d="M-24 -26 H24 V14 L12 28 H-24Z" fill={c.mustard} {...line} />
+      <path d="M24 14 H12 V28" fill={c.paper} {...thin} />
+      <path d="M-13 -12 H13 M-13 0 H13 M-13 12 H2" {...thin} />
+    </>
+  ) : (
+    <>
+      <rect x={-29} y={-20} width={58} height={40} rx={5} fill={c.white} {...line} />
+      <path d="M-27 -16 L0 6 L27 -16" {...thin} />
+      <circle cy={5} r={7} fill={c.berry} {...thin} />
+    </>
+  );
+  return (
+    <g className="room__left">
+      {many && <g transform="translate(1096 474) rotate(-14)">{sheet}</g>}
+      <g transform="translate(1122 482) rotate(7)">{sheet}</g>
     </g>
   );
 }
