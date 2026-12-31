@@ -10,7 +10,7 @@ import { Bubble, Button, palette as c, Tag } from "./theme/index.ts";
 import "./app.css";
 
 /** Sample-data nights finish in a blink, so keep the room dark long enough to see one happen. */
-const SHORTEST_NIGHT_MS = 4000;
+const SHORTEST_NIGHT_MS = 5000;
 
 type Screen = "room" | "note" | "rules";
 
