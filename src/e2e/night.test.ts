@@ -67,7 +67,6 @@ describe("a normal night", () => {
     const withoutPrs = (state: unknown) => ({ ...(state as object), prs: [] });
     expect(withoutPrs(accounts(h.world))).toEqual(withoutPrs(after));
   });
-  // Known bug, reported to the owner. When it's fixed this goes red: change it to a plain test.
   test("a second night doesn't open another pull request for the same issue", async () => {
     const h = openHouse();
     await h.moveIn("trusted");

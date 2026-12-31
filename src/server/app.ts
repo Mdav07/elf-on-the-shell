@@ -1,5 +1,6 @@
 import { Hono, type Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
+import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
 import { TRUST_LEVELS, type BouncerRules, type HouseState } from "../shared/types.ts";
 import { getLatestReport, getSettings, getValue, saveSettings, setValue } from "./db/index.ts";
@@ -20,6 +21,8 @@ export interface AppDeps extends RunnerDeps {
 }
 
 const MAX_RULES = 1000;
+/** One rule per line, tidied, so spacing and repeats can't fill the database with copies of the same rules. */
+const tidyRules = (text: string) => [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))].join("\n");
 const interpretedKey = (text: string) => `rules.interpreted.${text}`;
 const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), bouncerRules: z.object({ text: z.string().max(MAX_RULES) }), elf: z.unknown().optional() });
 const RulesText = z.object({ text: z.string().trim().max(MAX_RULES) });
@@ -42,6 +45,13 @@ export function houseState(deps: AppDeps): HouseState {
 export function createApp(deps: AppDeps): Hono {
   const { db, log = console.error } = deps;
   const app = new Hono();
+  app.use("*", secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", "data:"], fontSrc: ["'self'", "data:"],
+      objectSrc: ["'none'"], baseUri: ["'none'"], formAction: ["'self'"], frameAncestors: ["'none'"],
+    },
+    xFrameOptions: "DENY", referrerPolicy: "no-referrer",
+  }));
   const choreFor = (id: string) => {
     const chore = deps.chores.find((c) => c.id === id);
     if (!chore) throw new Error(`No chore ${id}`);
@@ -75,12 +85,13 @@ export function createApp(deps: AppDeps): Hono {
   app.post("/api/rules/interpret", async (c) => {
     const input = await body(c, RulesText);
     if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
-    if (deps.allowedRuleTexts && !input.text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line.trim()))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
-    const saved = getValue<BouncerRules>(db, interpretedKey(input.text));
+    const text = tidyRules(input.text);
+    if (deps.allowedRuleTexts && !text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
+    const saved = getValue<BouncerRules>(db, interpretedKey(text));
     if (saved) return c.json(saved);
     try {
-      const rules = await deps.interpretRules(input.text);
-      setValue(db, interpretedKey(input.text), rules);
+      const rules = await deps.interpretRules(text);
+      setValue(db, interpretedKey(text), rules);
       return c.json(rules);
     } catch (error) {
       log(`Rules failed: ${errorText(error)}`);
@@ -95,7 +106,7 @@ export function createApp(deps: AppDeps): Hono {
     // In the public demo everyone sees the same elf, so its name must come from the list.
     const elf = input.elf === undefined ? getSettings(db).elf : elfInput(deps.allowedRuleTexts === null).safeParse(input.elf).data;
     if (!elf) return fail(c, "I don't know that elf. Please pick a name and look from the shelf.", 400);
-    const text = input.bouncerRules.text.trim();
+    const text = tidyRules(input.bouncerRules.text);
     // Only the server's own reading of the rules is ever used, never one sent by the page.
     const rules = text === "" ? { text: "", interpretation: [] } : getValue<BouncerRules>(db, interpretedKey(text));
     if (!rules) return fail(c, "Please check how I understood your rules first.", 409);

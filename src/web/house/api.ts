@@ -2,7 +2,14 @@ import type { Api } from "../../shared/api.ts";
 import type { BouncerRules, HouseState } from "../../shared/types.ts";
 
 /** The message is written for people and safe to show. */
-export class HouseError extends Error {}
+export class HouseError extends Error {
+  /** The HTTP status, or 0 when no answer came back. */
+  readonly status: number;
+  constructor(message: string, status = 0) {
+    super(message);
+    this.status = status;
+  }
+}
 
 const OFFLINE = "I can't reach the house right now. Please try again in a moment.";
 
@@ -17,7 +24,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   }
   // A proxy or a waking server can answer with something that isn't JSON.
   const data = (await response.json().catch(() => null)) as (T & { error?: string }) | null;
-  if (!response.ok || data === null) throw new HouseError(data?.error ?? OFFLINE);
+  if (!response.ok || data === null) throw new HouseError(data?.error ?? OFFLINE, response.status);
   return data;
 }
 

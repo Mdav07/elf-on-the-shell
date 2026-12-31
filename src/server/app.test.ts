@@ -102,3 +102,17 @@ test("demo visitors can't write their own elf name, but a private house can", as
   expect((await moveIn({ ...bramble, name: "Mary Ann" })).status).toBe(200);
   expect((await house()).settings.elf!.name).toBe("Mary Ann");
 });
+test("spacing and repeats of the same rules are read and saved only once", async () => {
+  const rule = "Nothing before 10am";
+  for (const text of [rule, `  ${rule} `, `${rule}\n${rule}`, `${rule}\n\n  ${rule}`]) {
+    expect((await post("/api/rules/interpret", { text })).status).toBe(200);
+  }
+  expect(deps.interpretRules).toHaveBeenCalledTimes(1);
+  expect(deps.db.prepare("SELECT COUNT(*) AS n FROM kv WHERE key LIKE 'rules.%'").get()).toEqual({ n: 1 });
+  expect((await post("/api/onboarding", { trustLevel: "helper", bouncerRules: { text: ` ${rule}\n${rule}` } })).status).toBe(200);
+});
+test("pages can't be framed or load outside scripts", async () => {
+  const { headers } = await createApp(deps).request("/api/health");
+  expect(headers.get("x-frame-options")).toBe("DENY");
+  expect(headers.get("content-security-policy")).toMatch(/default-src 'self'.*frame-ancestors 'none'/);
+});

@@ -58,6 +58,9 @@ body {
   outline-offset: 3px;
 }
 
+/* Headings and panels the page focuses itself, for screen readers. Nobody tabs to these, so no ring. */
+:where([tabindex="-1"]):focus-visible { outline: none; }
+
 /* Button */
 .t-button {
   min-height: 48px;
