@@ -133,7 +133,7 @@ const undoShape = (record: Record<string, unknown>) => {
 
 export const potluck: Chore<Signup> = {
   id: "potluck",
-  title: "Potluck Load Balancer",
+  title: "Party sheet",
 
   gather: (ctx) => readSignup(ctx.connectors.sheets, ctx.config.potluckSheetId, ctx.config.potluckRange),
 
