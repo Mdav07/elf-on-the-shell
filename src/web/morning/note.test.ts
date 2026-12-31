@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { nightReport } from "../../../fixtures/night-report";
 import type { ActionStatus, NightReport, ReportedAction, Verdict } from "../../shared/types";
 import {
-  answerOutcome, approvalNote, askedActions, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
+  answerOutcome, approvalNote, askedActions, doneRhyme, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
   payloadDetails, plainLine, questionRhyme, safeLink, signature, statusText, undoNote, whyAsking,
 } from "./note";
 
@@ -51,6 +51,10 @@ it("keeps jokes off sensitive or answered questions", () => {
   expect(questionRhyme(item("asked", { sensitive: true }))).toBe("");
   expect(questionRhyme(item("asked", { rhyme: "  " }))).toBe("");
   expect(questionRhyme(item("done"))).toBe("");
+});
+it("never repeats a question's rhyme once it is done", () => {
+  expect(doneRhyme(item("done"))).toBe(sample.action.rhyme);
+  expect(doneRhyme(item("done", {}, "ask"))).toBe("");
 });
 
 it("names rows, not cells", () => {

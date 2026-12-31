@@ -66,6 +66,13 @@ describe("MorningNote", () => {
     for (const text of ["Housing form, sent Dec 15", "You emailed the form", "Could you bring a main"]) expect(html).not.toContain(text);
   });
 
+  it("shows what would be written before anyone approves it", () => {
+    const html = render(edit("invites", (a) => a.status !== "asked" ? a : { ...a, action: { ...a.action, payload: { kind: "task.shrink", taskId: "t1", title: "Open the essay", notes: "Write one line" } as ReportedAction["action"]["payload"] } }));
+    const beforeFold = html.slice(html.indexOf("m-card__words")).split('class="m-panel"')[0];
+    expect(beforeFold).toContain("Open the essay");
+    expect(beforeFold).toContain("Write one line");
+  });
+
   it("never shows source IDs or links unsafe evidence", () => {
     const html = render(edit("todos", (a) => ({
       ...a, resultUrl: "data:text/html,x",

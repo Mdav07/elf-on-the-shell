@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { NightReport, ReportedAction } from "../../shared/types";
 import { Elf } from "../elf";
 import { Button, Card, palette } from "../theme";
@@ -29,6 +29,8 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
   const [news, setNews] = useState("");
   // "Later" moves on, so what the last answer did no longer belongs on the card.
   const [movedOn, setMovedOn] = useState(false);
+  // The card whose words need the elf's space.
+  const [tightId, setTightId] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const moveFocus = useRef(false);
 
@@ -53,7 +55,7 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
   const failed = last?.approve === true && lastItem?.status === "failed";
 
   return (
-    <section className="m-cards" aria-label="Questions from the elf">
+    <section className="m-cards" data-tight={(current && current.id === tightId) || undefined} aria-label="Questions from the elf">
       <div className="m-cards__elf">
         {current
           ? <Elf pose="holding-card" size="100%" label="" card={<CardNumber text={`${position} of ${total}`} />} />
@@ -68,6 +70,7 @@ function CardStack({ report, onAnswer, onSeeDone }: QuestionCardsProps) {
             heading={heading}
             position={`Question ${position} of ${total}`}
             announce={setNews}
+            onTight={() => setTightId(current.id)}
             onAnswer={async (approve) => {
               moveFocus.current = true;
               try {
@@ -106,20 +109,40 @@ interface QuestionProps {
   position: string;
   heading: RefObject<HTMLHeadingElement | null>;
   announce: (text: string) => void;
+  /** Called when the words don't all fit. */
+  onTight: () => void;
   onAnswer: (approve: boolean) => Promise<void>;
   onLater?: (() => void) | undefined;
 }
 
-function Question({ item, position, heading, announce, onAnswer, onLater }: QuestionProps) {
+function Question({ item, position, heading, announce, onTight, onAnswer, onLater }: QuestionProps) {
   const { state, run } = useTask();
   const more = useMore();
   const [choice, setChoice] = useState(true);
   const { action } = item;
   const rhyme = questionRhyme(item);
-  const messages = action.payload.kind.startsWith("message.");
   const warning = approvalNote(item);
   const why = whyAsking(item).join(" ");
   const pending = state.phase === "pending";
+
+  const words = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  const [below, setBelow] = useState(false);
+  const measure = () => {
+    const el = words.current;
+    if (!el || !el.clientHeight) return;
+    const extra = el.scrollHeight - el.clientHeight;
+    setScrolls(extra > 1);
+    setBelow(extra - el.scrollTop > 1);
+    if (extra > 1) onTight();
+  };
+  // After every render, because opening the details or losing the elf changes what fits.
+  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(measure);
+    if (words.current) observer.observe(words.current);
+    return () => observer.disconnect();
+  }, []);
 
   async function answer(approve: boolean) {
     const result = await run(() => {
@@ -135,16 +158,15 @@ function Question({ item, position, heading, announce, onAnswer, onLater }: Ques
 
   return (
     <>
-      <div className="m-card__words">
+      <div className="m-card__words" ref={words} onScroll={measure} data-below={below || undefined} tabIndex={scrolls ? 0 : undefined}>
         <p className="m-hidden">{position}</p>
         {action.urgent && <p><b className="m-urgent">Time-sensitive</b></p>}
         {rhyme && <p className="m-rhyme">{rhyme}</p>}
         <h2 ref={heading} tabIndex={-1}>{plainLine(action)}</h2>
-        {messages && <ExactWords payload={action.payload} />}
+        <ExactWords payload={action.payload} />
         {(why || !warning) && <p className="m-small"><span className="m-hidden">Why I'm asking: </span>{why || "I can't decide this one alone."}</p>}
         <div className="m-panel" {...more.panel}>
           {action.reason && <p><b>Why I'd do it:</b> {action.reason}</p>}
-          {!messages && <ExactWords payload={action.payload} />}
           <EvidenceList evidence={action.evidence} />
         </div>
       </div>

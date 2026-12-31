@@ -134,6 +134,9 @@
 .m-card { display: flex; box-sizing: border-box; flex-direction: column; gap: 0.6rem; min-width: 0; min-height: 0; padding: 1rem 1.1rem; border: 0; background: none; box-shadow: none; }
 .m-card > * { flex: none; }
 .m-card > .m-card__words { display: grid; flex: 0 1 auto; gap: 0.5rem; min-height: 0; overflow-y: auto; }
+/* Words that fade out at the bottom edge go on below it */
+.m-card__words[data-below] { mask-image: linear-gradient(to top, transparent, #000 3.5rem); }
+.m-card__words:focus-visible { outline: 3px solid var(--c-plum); outline-offset: 2px; }
 .m-card h2 { font-size: clamp(1.25rem, 4vw, 1.5rem); text-wrap: pretty; }
 .m-urgent { padding: 0.1rem 0.6rem; border: 2px solid var(--c-ink); border-radius: 6px; background: var(--c-mustard); color: var(--c-ink); }
 .m-cards .m-outcome { padding-bottom: 0.5rem; border-bottom: 2.5px dashed var(--c-ink-soft); font-size: 1rem; }
@@ -163,5 +166,7 @@
   .m-tools .m-undo, .m-tools .m-final { grid-column: 2; justify-self: start; }
   .m-entry:not([data-open="true"]) :is(.m-undo, .m-final) { display: none; }
 }
+/* When the words don't all fit, they get the elf's space */
+@media (max-width: 719px) { .m-cards[data-tight] .m-cards__elf { display: none; } }
 /* Short screens, such as a phone on its side: the words matter more than the elf */
 @media (max-height: 480px) { .m-cards__elf { display: none; } }
