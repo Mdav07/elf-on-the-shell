@@ -1,9 +1,10 @@
 import { expect, test } from "vitest";
+import { DEFAULT_ELF } from "../../shared/elf.ts";
 import { getLatestReport, getSettings, openDb, saveSettings } from "./index.ts";
 
 test("settings start with Helper and are saved", () => {
   const db = openDb();
-  expect(getSettings(db)).toEqual({ onboarded: false, trustLevel: "helper", bouncerRules: null });
+  expect(getSettings(db)).toEqual({ onboarded: false, trustLevel: "helper", bouncerRules: null, elf: DEFAULT_ELF });
   saveSettings(db, { onboarded: true, trustLevel: "watch", bouncerRules: null });
   expect(getSettings(db).trustLevel).toBe("watch");
   expect(getLatestReport(db)).toBeNull();

@@ -102,7 +102,7 @@ async function work(deps: RunnerDeps, night: { runId: string; nightId: string; t
   }
   const report: NightReport = {
     ...night, trustLevel: ctx.settings.trustLevel, startedAt, finishedAt: now().toISOString(),
-    ...decorate(getLatestReport(db), deps.random ?? Math.random), chores,
+    ...decorate(getLatestReport(db), deps.random ?? Math.random, getSettings(db).elf.name), chores,
   };
   db.prepare("UPDATE runs SET status = 'done', finished_at = ?, report = ? WHERE id = ?").run(report.finishedAt, JSON.stringify(report), night.runId);
   return report;
