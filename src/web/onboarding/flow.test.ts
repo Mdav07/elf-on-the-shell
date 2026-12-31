@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RULE_PRESETS } from "../../shared/rule-presets.ts";
-import { elfPose, firstPage, step, textToRead, withTimeout, type Flow, type FlowEvent } from "./flow.ts";
+import { elfPose, firstPage, startFlow, step, textToRead, withTimeout, type Flow, type FlowEvent } from "./flow.ts";
 
 const run = (flow: Flow, ...events: FlowEvent[]) => events.reduce(step, flow);
 const [one, two] = RULE_PRESETS;
@@ -19,6 +19,12 @@ describe("onboarding flow", () => {
   it("starts on Helper with no rules chosen", () => {
     expect(firstPage).toMatchObject({ page: "meet", trustLevel: "helper", pickedIds: [] });
     expect(run(firstPage, back).page).toBe("meet");
+  });
+  it("starts from saved choices, without typed rules when typing is off", () => {
+    const current = { trustLevel: "watch" as const, bouncerRules: { text: `${text}\nNo karaoke`, interpretation: [] } };
+    expect(startFlow(current, false)).toMatchObject({ trustLevel: "watch", pickedIds: [one.id], freeText: "" });
+    expect(startFlow(current, true).freeText).toBe("No karaoke");
+    expect(startFlow(undefined, false)).toBe(firstPage);
   });
   it("needs a rule before it continues", () => {
     const flow = run(onRules, { type: "read-rules" });

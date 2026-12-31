@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { RULE_PRESETS } from "../../shared/rule-presets.ts";
-import { buildRulesText, FREE_TEXT_MAX, readableRules } from "./rules.ts";
+import { buildRulesText, FREE_TEXT_MAX, readableRules, splitRulesText } from "./rules.ts";
 
 const [first, second] = RULE_PRESETS;
 
@@ -15,6 +15,13 @@ describe("buildRulesText", () => {
   it("adds typed rules after presets, trimmed and capped", () => {
     expect(buildRulesText([first.id], " No karaoke \n\n")).toBe(`${first.text}\nNo karaoke`);
     expect(buildRulesText([], "x".repeat(FREE_TEXT_MAX + 50))).toHaveLength(FREE_TEXT_MAX);
+  });
+});
+
+describe("splitRulesText", () => {
+  it("undoes buildRulesText", () => {
+    expect(splitRulesText(buildRulesText([second.id, first.id], "No karaoke"))).toEqual({ pickedIds: [first.id, second.id], freeText: "No karaoke" });
+    expect(splitRulesText("")).toEqual({ pickedIds: [], freeText: "" });
   });
 });
 
