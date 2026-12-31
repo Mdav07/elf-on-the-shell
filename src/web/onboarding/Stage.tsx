@@ -8,7 +8,7 @@ const ELF_WIDTH = 280;
 const elfScale = ELF_WIDTH / ELF_VIEWBOX.width;
 
 /** The elf in its room. It is never animated here: someone is looking. */
-export function Stage({ pose, door = false, pinned = 0 }: { pose: ElfPose; door?: boolean; pinned?: number }) {
+export function Stage({ pose, name, door = false, pinned = 0 }: { pose: ElfPose; name?: string; door?: boolean; pinned?: number }) {
   const hiding = pose === "hiding";
   const y = hiding ? GIFT_TOP - ELF_LEDGE_Y * elfScale : FEET - ELF_FLOOR_Y * elfScale;
   return (
@@ -20,7 +20,19 @@ export function Stage({ pose, door = false, pinned = 0 }: { pose: ElfPose; door?
         {hiding && <Gift x={82} y={GIFT_TOP} width={236} height={124} />}
       </g>
       <Elf pose={pose} at={{ x: (400 - ELF_WIDTH) / 2, y, width: ELF_WIDTH }} />
+      {name && <Nameplate name={name} />}
     </svg>
+  );
+}
+
+/** Hidden from screen readers: the page says the name in words. */
+function Nameplate({ name }: { name: string }) {
+  const width = Math.max(90, [...name].length * 17 + 44);
+  return (
+    <g aria-hidden="true">
+      <rect x={200 - width / 2} y={354} width={width} height={42} rx={11} fill={c.mustard} stroke={c.ink} strokeWidth={5} />
+      <text x={200} y={385} textAnchor="middle" fill={c.ink} fontFamily="var(--font-display)" fontSize={30} fontWeight={600}>{name}</text>
+    </g>
   );
 }
 

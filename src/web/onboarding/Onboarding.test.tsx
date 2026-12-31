@@ -21,6 +21,16 @@ describe("onboarding pages", () => {
     expect(html.match(/<input[^>]*checked=""[^>]*>/g)).toEqual([expect.stringContaining('value="helper"')]);
     for (const word of ["Delete", "merge", "medical", "legal", "financial", "exams", "my own words", "clash", "sender"]) expect(html).toContain(word);
   });
+  it("states exactly what Helper does", () => {
+    expect(renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />)).toContain("Does what can be undone. Asks about the rest.");
+  });
+  it("offers a way out only when there is somewhere to go", () => {
+    const page = (onCancel?: () => void) => renderToStaticMarkup(
+      <Onboarding interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} onCancel={onCancel} />,
+    );
+    expect(page()).not.toContain("Leave without saving");
+    expect(page(noop)).toContain("Leave without saving");
+  });
   it("has no text box unless free text is allowed", () => {
     expect(rulesPage(false)).not.toMatch(/<textarea|type="text"/);
     expect(rulesPage(true)).toContain("<textarea");
