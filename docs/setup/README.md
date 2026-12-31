@@ -11,6 +11,7 @@ Do these in order. Never paste a key or token into chat, the repo or a terminal 
 4. **Add the connectors** in the [Fly dashboard](https://fly.io/dashboard) under **Sprites → Connectors → Add connector**. For each one, set **Name prefix** to `elf-` so no other Sprite can use it.
    - **GitHub:** approve with the account from step 3.
    - **Claude:** link your Claude organization or enter an API key. Set a monthly spend cap if you link it.
+   - **OpenRouter, instead of Claude:** turn on the one managed by Fly. It runs the same Claude model, needs no other account, and its use goes on your Fly bill, so set a spending limit. If both are connected, the elf uses OpenRouter. A Claude subscription can't be linked: the Claude connector needs API credit or an API key.
    - **Discord:** create a bot in the [Discord Developer Portal](https://discord.com/developers/applications), add it to a server you own with only View Channel and Send Messages, then enter its token in the Fly form.
 5. **Copy the Discord channel ID.** In Discord, turn on Developer Mode, right-click the channel and choose Copy Channel ID. This is not a secret, so it is fine to share with the agents.
 6. **Consider adding a card on Fly.** The account has $1 of credit. A card gives $5 of usage a month, but use beyond that is billed.

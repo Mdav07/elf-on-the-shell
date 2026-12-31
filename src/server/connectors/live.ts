@@ -2,6 +2,7 @@ import { createDiscord } from "./discord.ts";
 import { createGitHub } from "./github.ts";
 import { guardMail } from "./mail-guard.ts";
 import { createModel } from "./model.ts";
+import { OPENROUTER_MODEL, openRouterFetch } from "./openrouter.ts";
 import type { Connectors } from "./types.ts";
 
 type Env = Record<string, string | undefined>;
@@ -17,7 +18,11 @@ export function withLiveConnectors(base: Connectors, { env, repo }: { env: Env; 
     connectors.github = createGitHub({ baseUrl: env.GITHUB_GATEWAY_URL, allowedRepo: repo });
     live.push("GitHub");
   }
-  if (env.CLAUDE_GATEWAY_URL) {
+  if (env.OPENROUTER_GATEWAY_URL) {
+    const baseUrl = env.OPENROUTER_GATEWAY_URL;
+    connectors.model = createModel({ baseUrl, model: env.OPENROUTER_MODEL || OPENROUTER_MODEL, fetch: openRouterFetch(baseUrl) });
+    live.push("Claude through OpenRouter");
+  } else if (env.CLAUDE_GATEWAY_URL) {
     connectors.model = createModel({ baseUrl: env.CLAUDE_GATEWAY_URL, model: env.CLAUDE_MODEL || undefined });
     live.push("Claude");
   }
