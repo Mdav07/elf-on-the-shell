@@ -27,7 +27,7 @@ All five are in scope at equal depth. The class-skipping chore (Error Budget) wa
 | **Potluck Load Balancer** | Signup sheet | Finds duplicate and missing dishes. Writes swap ideas in a separate suggestions column. Never edits people's entries. | A nudge would need anything beyond the fixed template |
 | **The Bouncer** | Incoming events, plain-English rules | Admits or rejects events by your rules. Shows how it understood the rules before first using them. | Rules conflict or don't cover the event |
 | **The Coroner** | To-dos, plus email, files and past events as evidence | Closes a to-do only with hard evidence it can link. Otherwise shrinks it to a small first step. | Evidence is partial |
-| **Crash Test Dummy** | Tomorrow's calendar | A character runs through the day and crashes into conflicts. Moves only your own solo events. | Anyone else is on the event; the card includes a suggested fix |
+| **Crash Test Dummy** | Tomorrow's calendar | The elf runs through the day and crashes into conflicts. Moves only your own solo events. | Anyone else is on the event; the card includes a suggested fix |
 | **Repo Fixer** | One allow-listed GitHub repo | Takes a small issue labeled `elf`. If there is none, picks its own small fix (typo, broken link, failing test). Runs tests and opens one pull request. Never merges. | The fix is larger than expected or tests fail |
 
 To-dos live in Google Tasks **(default)**, which the Google Workspace connector covers.
@@ -87,11 +87,18 @@ Helper is preselected **(default)**. The level can be changed later.
 - Morning notes look handmade and Christmas themed: letter paper, candy-cane borders, wax seal, stickers, signed by the elf.
 - The elf drops the jokes for failures and sensitive items.
 
+### One elf, no feature names
+
+- Chore names (Potluck Load Balancer, The Bouncer, The Coroner, Crash Test Dummy, Repo Fixer) are internal only. People never see them, or a menu or list of features.
+- This covers the page, onboarding, rhymes, question cards, Discord posts, calendar and sheet text, pull requests, errors, the README, the demo video and the social post.
+- Everything is simply something the elf did: "I tidied your to-dos", not "The Coroner closed a task". Group notes by what changed (calendar, to-dos, party sheet, code), not by chore.
+- Internal IDs such as `coroner` may stay in code, but must never be rendered. There is no separate crash-dummy character: the elf plays every part.
+
 ### Screens
 
 1. **Onboarding:** meet the elf, pick a trust level, write Bouncer rules, confirm how the elf understood them.
 2. **Living room:** the scene, with the elf hiding in it.
-3. **Morning note:** what it did, chore by chore, with evidence and undo.
+3. **Morning note:** what it did, grouped by what changed, with evidence and undo.
 4. **Question cards:** approve or deny.
 
 Also needed **(default)**: empty, running, failed and "someone else is using the house" states; keyboard access; reduced-motion support.

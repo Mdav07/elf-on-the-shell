@@ -1,6 +1,7 @@
 /** Shared contracts. Change only with a team post: every task builds on these. */
 
 export const CHORE_IDS = ["potluck", "bouncer", "coroner", "crash", "repo-fixer"] as const;
+/** Internal only: never show these IDs or the chore names to people. It is all just the elf. */
 export type ChoreId = (typeof CHORE_IDS)[number];
 
 export const TRUST_LEVELS = ["watch", "helper", "trusted"] as const;
