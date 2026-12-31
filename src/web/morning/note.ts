@@ -62,9 +62,9 @@ export function questionRhyme(r: ReportedAction): string {
   return r.status === "asked" && !r.action.sensitive ? r.action.rhyme.trim() : "";
 }
 
-/** Jokes sit only on work that is really done, and never on anything sensitive. */
+/** Jokes sit only on work that is really done, and never on anything sensitive. An item that was a question has a rhyme that still asks. */
 export function doneRhyme(r: ReportedAction): string {
-  return r.status === "done" && !r.action.sensitive ? r.action.rhyme.trim() : "";
+  return r.status === "done" && r.decision.verdict !== "ask" && !r.action.sensitive ? r.action.rhyme.trim() : "";
 }
 
 /** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
