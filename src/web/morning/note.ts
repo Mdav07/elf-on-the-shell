@@ -50,10 +50,12 @@ export function findAction(report: NightReport, id: string): ReportedAction | un
   return allActions(report).find((a) => a.id === id);
 }
 
-/** "quiet" and "failed" nights must not open with a boast about finished chores. */
-export type Mood = "busy" | "quiet" | "failed";
+/** Only a "busy" night, when something really changed, may open with a boast about finished chores. */
+export type Mood = "busy" | "ideas" | "quiet" | "failed";
 export function nightMood(report: NightReport): Mood {
-  if (allActions(report).some((a) => a.status !== "failed")) return "busy";
+  const actions = allActions(report);
+  if (actions.some((a) => a.status === "done" || a.status === "undone")) return "busy";
+  if (actions.some((a) => a.status !== "failed")) return "ideas";
   return report.chores.some((c) => c.status === "failed" || c.actions.length > 0) ? "failed" : "quiet";
 }
 
@@ -129,7 +131,9 @@ export function undoNote(r: ReportedAction): string {
 /** A yes that can't be taken back always says so, but only once: the plain sentence may already do it. */
 export function approvalNote(r: ReportedAction): string {
   if (/can't be undone|undo can't/i.test(r.action.plain)) return "";
-  if (sendsMessage(r)) return "They'll hear about it, and that can't be unsent.";
+  if (r.action.payload.kind.startsWith("message.")) return "Once it's sent, it can't be unsent.";
+  // A calendar answer can be changed later, but the notice about it can't be taken back.
+  if (sendsMessage(r)) return "They'll be told, and undo can't untell them.";
   if (r.action.payload.kind === "calendar.admit") return "The organizer will see your yes.";
   return r.action.reversible ? "" : "A yes can't be undone.";
 }
@@ -156,15 +160,24 @@ export function payloadDetails(p: ActionPayload): Detail[] {
   }
 }
 
+/** Proof worth showing next to this item: nothing the reason already quotes, and without the item's own title again. */
+export function freshEvidence({ target, reason, evidence }: ReportedAction["action"]): ReportedAction["action"]["evidence"] {
+  return evidence.filter((e) => !reason.includes(e.summary)).map((e) => {
+    const rest = e.summary.startsWith(`${target}, `) ? e.summary.slice(target.length + 2) : "";
+    return rest ? { ...e, summary: rest[0]!.toUpperCase() + rest.slice(1) } : e;
+  });
+}
+
 export interface SafeLink { href: string; host: string }
 
+export const SAMPLE_HOST = "sample data";
 /** The house's own sample pages, such as /sample/email/form-sent. */
 const SAMPLE_PAGE = /^\/sample\/(email|event|task|file)\/[\w-]+$/;
 
 /** Links come from outside text, so only plain web addresses and our sample pages become clickable. */
 export function safeLink(url: string | undefined): SafeLink | null {
   if (!url) return null;
-  if (SAMPLE_PAGE.test(url)) return { href: url, host: "sample data" };
+  if (SAMPLE_PAGE.test(url)) return { href: url, host: SAMPLE_HOST };
   try {
     const u = new URL(url);
     const web = u.protocol === "https:" || u.protocol === "http:";
