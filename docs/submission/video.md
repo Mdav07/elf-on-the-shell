@@ -1,4 +1,6 @@
-# Demo video: 2:00
+# Demo video: 2:00 (optional)
+
+The 30-second version in [shot-list.md](shot-list.md) is the main plan. Use this one only if there is time.
 
 No official length limit was found, and video is optional. Two minutes is our choice. A video is still the easiest way to meet the required "short demo" in the post.
 
@@ -8,21 +10,21 @@ Everything here is [VERIFY] until the build is final. If a shot does not work, c
 
 | Time | On screen | Narration |
 |---|---|---|
-| 0:00-0:10 | Living room, elf on the shelf, perfectly still. Click another tab, wait, click back. The elf is somewhere else. | "This elf is not moving. I look away for a second. And now it's over there. It only moves when you're not looking." |
+| 0:00-0:10 | Living room, elf on the rug, perfectly still. Click another tab, wait, click back. The elf is somewhere else. | "This elf is not moving. I look away for a second. And now it's over there. It only moves when you're not looking." |
 | 0:10-0:20 | Quick cuts of building and naming an elf. Caption: "Elf on the Shell, running on a Fly.io Sprite". [VERIFY] | "You build your own elf and name it. It lives in a Fly.io Sprite, and handles your life admin overnight." |
-| 0:20-0:32 | Click "make it night". The room goes dark. Switch tabs. Caption: "Demo house. Calendar, sheet and to-dos are sample data; GitHub is real". If the wait is cut, caption "Sped up". | "Normally it runs on a nightly schedule. For the demo, I'll press 'make it night' and politely look elsewhere." |
+| 0:20-0:32 | Click "make it night". The room goes dark. Switch tabs. Caption: "Demo house. Calendar, sheet and to-dos are sample data". Add "; GitHub is real" only once GitHub is connected. If the wait is cut, caption "Sped up". | "Normally it runs on a nightly schedule. For the demo, I'll press 'make it night' and politely look elsewhere." |
 | 0:32-0:40 | Return to the tab. Morning, new hiding spot, note open. | "Morning. New hiding spot, and a note about what it did." |
 | 0:40-0:49 | Potluck item: the gap and the suggested swap. | "The signups had too many desserts. It suggests a swap, but never edits anyone's entry." |
 | 0:49-0:57 | Event item beside the plain-English rule. | "It checked my events against rules I wrote in plain English." |
 | 0:57-1:07 | Two to-dos: one closed with evidence open, one shrunk. | "It closed this to-do because it found proof. This one had no proof, so it made it smaller instead." |
-| 1:07-1:15 | Calendar item, before and after. | "It fixed a calendar clash by moving my solo event. Anything with other people stays put." |
+| 1:07-1:15 | Calendar item, before and after. | "It fixed a calendar clash by moving my solo event. Anything with other people waits for my yes." |
 | 1:15-1:24 | GitHub pull request, showing it is open. | "And it opened a pull request for a small repo issue. It never merges. That's my job." |
 | 1:24-1:34 | Question card. Read it, answer it. | "When something needs permission, it leaves a card, and waits for my answer." |
 | 1:34-1:41 | Click undo on the calendar item. It returns to its old time. | "If I disagree, I can undo it." |
 | 1:41-1:53 | Trust settings: Watch, Helper, Trusted. | "I choose how much to trust it: watch, help, or send routine replies too. Deleting and merging always need a yes." |
 | 1:53-2:00 | Look away and back once more. Elf in a new spot. End card: demo URL, repo URL, @flydotio. | "Try it yourself. Just don't expect to catch it." |
 
-The example details (too many desserts, a clash, a small issue) must match the final demo data. [VERIFY]
+The made-up week changes each night, in a cycle of three, and "too many desserts" is true only in the first. A reset database starts there, so record on night 1, 4, 7 and so on.
 
 ## Before recording
 
@@ -50,8 +52,10 @@ The example details (too many desserts, a clash, a small issue) must match the f
 ## Fallback plan
 
 1. Google connector missing: show those chores on made-up data and add the caption "Simulated Google data". Say so in the form too.
-2. A chore is broken: cut its row and give the time to the question card.
-3. Live night run is slow or fails: record a run that completed earlier. Caption it with the run's time.
-4. Usage cap reached: use clips from practice takes. Record practice for this reason.
-5. No time for the full video by 1:00 PM Pacific Jan 1: record 30 seconds covering the opening, "make it night", the note, one question card and undo. That still counts as a short demo.
-6. No video at all: post three screenshots and the public demo URL. Video is optional.
+2. Claude not connected: no to-do is closed or shrunk, so film the housing form question at 0:57 instead and say "It thinks this one's done, but it isn't sure. So it asks."
+3. GitHub not connected: there is no pull request, so cut 1:15 to 1:24.
+4. A chore is broken: cut its row and give the time to the question card.
+5. Live night run is slow or fails: record a run that completed earlier. Caption it with the run's time.
+6. Usage cap reached: use clips from practice takes. Record practice for this reason.
+7. No time for the full video by 1:00 PM Pacific Jan 1: record 30 seconds covering the opening, "make it night", the note, one question card and undo. That still counts as a short demo.
+8. No video at all: post three screenshots and the public demo URL. Video is optional.

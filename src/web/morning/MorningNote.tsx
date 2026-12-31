@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { NightReport } from "../../shared/types";
 import { Elf } from "../elf";
 import { Button, Letter } from "../theme";
-import { Mark, Postmark, Sticker } from "./Art";
+import { Arrow, Mark, Postmark, Sticker } from "./Art";
 import { Entry } from "./Entry";
 import { MoreButton, useMore } from "./More";
 import { askedActions, groupByArea, leftAlone, nightMood, signature, type LeftAlone } from "./note";
@@ -74,7 +74,7 @@ function Morning({ report, isReplay, elfName, onAnswer, onUndo, onClose }: Morni
           </div>
         )}
         {isReplay && <p className="m-replay"><b>Replay</b></p>}
-        <Button tone="plain" className="m-close" aria-label="Back to the room" onClick={onClose}><span aria-hidden="true">✕</span></Button>
+        <Button tone="plain" className="m-close" aria-label="Back to the room" onClick={onClose}><Arrow kind="close" /></Button>
       </div>
       {hasQuestions && (
         <div className="m-page" {...page("questions")}>
