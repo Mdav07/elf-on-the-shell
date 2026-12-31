@@ -30,7 +30,8 @@ export function App() {
   const before = useRef(shown);
   useEffect(() => {
     if (before.current !== shown && before.current !== "loading") {
-      main.current?.focus({ preventScroll: true });
+      // The letter moves focus to its own title.
+      if (shown !== "note") main.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
     before.current = shown;
