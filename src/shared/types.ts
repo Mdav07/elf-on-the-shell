@@ -138,5 +138,10 @@ export interface HouseState {
   /** True when the report is an old night shown because the demo hit its cap. */
   isReplay: boolean;
   currentChore: ChoreId | null;
-  demo: { nextRunAt: string | null; runsLeftToday: number };
+  demo: {
+    nextRunAt: string | null;
+    runsLeftToday: number;
+    /** True when calendar, sheet, to-dos and mail are sample data kept in the house, not live accounts. Always say so on the page. */
+    sampleData: boolean;
+  };
 }

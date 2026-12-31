@@ -8,7 +8,7 @@ import { isRunning, NightBusyError, recoverStaleNight, scheduledNightId, startNi
 
 const propose = (chore: ChoreId, id: string, extra: Partial<ProposedAction> = {}): ProposedAction => ({
   idempotencyKey: `n:${chore}:${id}`, chore, payload: { kind: "task.complete", taskId: id }, target: id, plain: `Mark ${id} as done.`, rhyme: "", reason: "",
-  evidence: [], confidence: 0.95, reversible: true, contactsPeople: false, sensitive: false, urgent: false, ...extra,
+  evidence: [{ type: "task", sourceId: id, summary: "Proof", observedAt: "" }], confidence: 0.95, reversible: true, contactsPeople: false, sensitive: false, urgent: false, ...extra,
 });
 const fakeChore = (id: ChoreId, actions: ProposedAction[] = []): Chore => ({
   id, title: id, gather: vi.fn(async () => null), decide: vi.fn(async () => ({ actions, skipped: [] })),
@@ -38,7 +38,7 @@ test("one failing chore doesn't stop the others", async () => {
   const bad = fakeChore("bouncer");
   bad.gather = async () => { throw new Error("offline"); };
   const report = await startNight(deps([bad, fakeChore("crash")]), night).finished;
-  expect(report.chores).toMatchObject([{ status: "failed", error: "offline", rhyme: "" }, { status: "ok" }]);
+  expect(report.chores).toMatchObject([{ status: "failed", error: "Something got in the way, so I stopped.", rhyme: "" }, { status: "ok" }]);
 });
 test("a chore that hangs is cut off before it can act", async () => {
   const slow = fakeChore("bouncer");
