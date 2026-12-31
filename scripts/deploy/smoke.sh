@@ -29,7 +29,7 @@ if [[ -z "$URL" ]]; then bad "no URL found"; else
   esac
 fi
 
-for name in github claude discord; do
+for name in github openrouter claude discord; do
   MATCH="$("$FLY" sprites connectors find ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --json "$name" 2>/dev/null | field match || true)"
   if [[ "$MATCH" == connected ]]; then ok "$name connector: connected"; else note "$name connector: ${MATCH:-unknown}"; fi
 done
@@ -55,7 +55,15 @@ if [ -n "${GITHUB_GATEWAY_URL:-}" ]; then
   if [ -n "${ELF_REPO:-}" ]; then check "the GitHub repo" "$GITHUB_GATEWAY_URL/repos/$ELF_REPO"
   else echo "note GitHub is connected but no repo is chosen: deploy with ELF_REPO"; fi
 fi
-[ -z "${CLAUDE_GATEWAY_URL:-}" ] || check Claude "$CLAUDE_GATEWAY_URL/v1/models" -H "anthropic-version: 2023-06-01"
+if [ -n "${OPENROUTER_GATEWAY_URL:-}" ]; then
+  # Claude goes through OpenRouter. Its key page needs a working credential and costs nothing.
+  code=404
+  for prefix in /v1 "" /api/v1; do
+    [ "$code" = 404 ] && code=$(curl -sS -o /dev/null -m 20 -w "%{http_code}" "$OPENROUTER_GATEWAY_URL$prefix/key" 2>/dev/null)
+  done
+  [ "$code" = 200 ] && echo "ok OpenRouter answers through the gateway" || echo "bad OpenRouter answered ${code:-nothing}"
+fi
+[ -n "${OPENROUTER_GATEWAY_URL:-}" ] || [ -z "${CLAUDE_GATEWAY_URL:-}" ] || check Claude "$CLAUDE_GATEWAY_URL/v1/models" -H "anthropic-version: 2023-06-01"
 [ -z "${DISCORD_GATEWAY_URL:-}" ] || check "the Discord channel" "$DISCORD_GATEWAY_URL/channels/${DISCORD_CHANNEL_ID:-}"
 # The repo's tests must not be able to reach the gateway.
 box() { bwrap --unshare-all --unshare-user --die-with-parent --ro-bind / / --dev /dev "$@" 2>/dev/null; }
