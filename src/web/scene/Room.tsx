@@ -78,7 +78,7 @@ export function Room({ light, minutes, prank, news, plans, hiding, sheepish, wra
       <Window light={light}>{at("window", <Peek sheepish={sheepish} x={360} y={291} width={140} />)}</Window>
       <Bookshelf plans={plans}>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
       <Fireplace minutes={minutes} lit={hiding !== "fireplace"}>{at("fireplace", <Peek sheepish={sheepish} x={610} y={402} width={130} upsideDown />)}</Fireplace>
-      <g className="room__lights"><StringLights tangled={prank === "tangled-lights"} /></g>
+      <StringLights tangled={prank === "tangled-lights"} />
       <Stockings upsideDown={prank === "upside-down-stocking"}>{at("stocking", <Peek sheepish={sheepish} x={497} y={336} width={92} />)}</Stockings>
       <SideTable
         hat={prank === "hat-on-lamp"}
@@ -185,7 +185,7 @@ export function StringLights({ tangled }: { tangled: boolean }) {
     ? TANGLE.mids.slice(1, -1)
     : [[60, 34], [140, 44], [230, 45], [320, 38], [470, 38], [555, 47], [640, 48], [725, 39], [880, 38], [970, 45], [1060, 45], [1145, 34]] as const;
   return (
-    <g>
+    <g className="room__lights">
       <path d={tangled ? TANGLE.d : swag} {...line} />
       {bulbs.map(([x, y], i) => <Bulb key={i} x={x} y={y} i={i} />)}
     </g>

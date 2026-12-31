@@ -76,7 +76,7 @@ export function createApp(deps: AppDeps): Hono {
   app.onError((error, c) => {
     if (error instanceof ActionStateError || error instanceof NightBusyError || error instanceof ConflictError) return c.json({ error: error.message }, 409);
     log(`Request failed: ${errorText(error)}`);
-    return c.json({ error: "Something went wrong. The elf wrote it down." }, 500);
+    return c.json({ error: "That didn't work, and the elf wrote it down. Please try again." }, 500);
   });
 
   app.get("/api/health", (c) => c.json({ ok: true }));
