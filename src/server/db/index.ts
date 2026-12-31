@@ -1,8 +1,10 @@
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import type { ElfProfile } from "../../shared/elf.ts";
 import type { ActionStatus, ChoreId, Decision, NightReport, ProposedAction, Settings } from "../../shared/types.ts";
 import type { UndoRecord } from "../chores/types.ts";
+import { readElf } from "../elf.ts";
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -42,7 +44,10 @@ export function setValue(db: Db, key: string, value: unknown): void {
 }
 
 const DEFAULT_SETTINGS: Settings = { onboarded: false, trustLevel: "helper", bouncerRules: null };
-export const getSettings = (db: Db): Settings => getValue<Settings>(db, "settings") ?? DEFAULT_SETTINGS;
+export function getSettings(db: Db): Settings & { elf: ElfProfile } {
+  const saved = getValue<Settings>(db, "settings") ?? DEFAULT_SETTINGS;
+  return { ...saved, elf: readElf(saved.elf) };
+}
 export const saveSettings = (db: Db, settings: Settings): void => setValue(db, "settings", settings);
 
 /** Latest finished night. */

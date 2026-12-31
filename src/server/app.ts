@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { z } from "zod";
 import { TRUST_LEVELS, type BouncerRules, type HouseState } from "../shared/types.ts";
 import { getLatestReport, getSettings, getValue, saveSettings, setValue } from "./db/index.ts";
+import { elfInput } from "./elf.ts";
 import { ActionStateError, errorText, execute, getAction, refreshReport, refuse, undo } from "./gate/log.ts";
 import { contextFor, currentChore, isRunning, NightBusyError, recoverStaleNight, startNight, type RunnerDeps } from "./runner/index.ts";
 import { ConflictError } from "./connectors/types.ts";
@@ -23,7 +24,7 @@ const MAX_RULES = 1000;
 /** One rule per line, tidied, so spacing and repeats can't fill the database with copies of the same rules. */
 const tidyRules = (text: string) => [...new Set(text.split("\n").map((line) => line.trim()).filter(Boolean))].join("\n");
 const interpretedKey = (text: string) => `rules.interpreted.${text}`;
-const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), bouncerRules: z.object({ text: z.string().max(MAX_RULES) }) });
+const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), bouncerRules: z.object({ text: z.string().max(MAX_RULES) }), elf: z.unknown().optional() });
 const RulesText = z.object({ text: z.string().trim().max(MAX_RULES) });
 const Answer = z.object({ approve: z.boolean() });
 
@@ -102,12 +103,15 @@ export function createApp(deps: AppDeps): Hono {
     const input = await body(c, Onboarding);
     if (!input) return fail(c, "Something was missing from those choices.", 400);
     if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
+    // In the public demo everyone sees the same elf, so its name must come from the list.
+    const elf = input.elf === undefined ? getSettings(db).elf : elfInput(deps.allowedRuleTexts === null).safeParse(input.elf).data;
+    if (!elf) return fail(c, "I don't know that elf. Please pick a name and look from the shelf.", 400);
     const text = tidyRules(input.bouncerRules.text);
     // Only the server's own reading of the rules is ever used, never one sent by the page.
     const rules = text === "" ? { text: "", interpretation: [] } : getValue<BouncerRules>(db, interpretedKey(text));
     if (!rules) return fail(c, "Please check how I understood your rules first.", 409);
     const confirmedAt = (deps.now ?? (() => new Date()))().toISOString();
-    saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, bouncerRules: { ...rules, confirmedAt } });
+    saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, bouncerRules: { ...rules, confirmedAt }, elf });
     return c.json(houseState(deps));
   });
 
