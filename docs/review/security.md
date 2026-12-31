@@ -1,7 +1,7 @@
 # Security and privacy review
 
-Reviewed December 31, 2026. It covers the code on `main` at 32d1c43 plus the test runner on `t3-google-deploy` (2471e1d).
-I read the code and sent hostile requests to a local server. The live Sprite, real connectors and real Claude calls were not available, so they are not covered.
+Reviewed December 31, 2026, against `main` at f025546 plus `t3-review-fixes` (ea8119c).
+I read the code, sent hostile requests to a local server, and checked the private Sprite read-only. Real GitHub, Claude and Discord connectors weren't set up yet, so they are not covered.
 
 **Result:** nothing found in the code or history that should stop the repo from going public. Before the demo goes public, set a spending cap and do the checks under "Before going public".
 
@@ -13,6 +13,8 @@ I read the code and sent hostile requests to a local server. The live Sprite, re
 | Pages sent no browser security headers. | Added a content security policy, a ban on framing, and related headers. |
 | The nightly limits could only be changed in code. | `ELF_NIGHTS_PER_DAY` and `ELF_REST_MINUTES` set them. A bad value stops the server. |
 | The permission gate didn't check the repo, which chore was acting, the message template or missing evidence, and raw errors could reach the page. | Fixed on `main` in 7371836, with tests. |
+| A file path containing `..` could reach another GitHub repo, or even another connector. | The connector refuses such paths (`t3-review-fixes`). The code-fixing part already did. |
+| A night resumed after a crash reset the house, undoing work its note said was done. | It now keeps that work. |
 
 ## What I checked
 
@@ -22,6 +24,8 @@ I read the code and sent hostile requests to a local server. The live Sprite, re
 - **Hostile text:** outside text is passed to Claude separately, marked as data. Code checks every answer: a to-do closes only if the quoted proof really is in the email. The page and `/sample` pages escape text.
 - **GitHub:** the repo is checked in the gate, the chore and the connector. There is no merge function, and commits to the default branch are refused.
 - **Email:** only listed addresses can receive it. In the sample house, mail is saved and never sent.
+- **Links:** the morning letter opens only plain web addresses and our own sample pages. `javascript:` and disguised links stay as text.
+- **Live Sprite:** private, and strangers are sent to a sign-in page. The folder it shares with the repo's tests holds only Node.
 - **Discord:** posts go to one fixed channel and can't ping anyone.
 - **Repo tests:** they run with no network, no server settings and no view of the elf's files. If that sandbox is missing, nothing runs.
 
@@ -46,6 +50,7 @@ These are estimates, not measurements. Check the real cost of one night in the C
 1. Set a monthly spending cap on the Claude account. This is the only hard limit on cost.
 2. Decide whether `.plans/` should be public. It holds the planning notes, with Madhav's and Audrey's first names, and no contact details.
 3. Choose a license. Without one, others can read the code but have no clear right to reuse it.
-4. On the Sprite, confirm that `bwrap` works, and that `dirname $(dirname $(readlink -f $(which node)))` is not a home folder. The sandbox shares that folder with the repo's tests, so a home folder would expose the elf's files.
-5. Use a GitHub account that can reach only the demo repo.
-6. Recheck the finished morning note: links should open only `https://` or `/sample/` addresses.
+4. Set a spending limit on the Sprite too; it has none now: `fly sprites spend-limit set elf-house <usd>`.
+5. Use a GitHub account that can reach only the demo repo, and use that repo for nothing else: each demo night closes every pull request on an `elf/` branch.
+6. Once the connectors are set up, run one real night and check its cost, its pull request and its Discord post.
+7. Keep the Fly organization name out of posts, screenshots and the video. It contains Madhav's email address.
