@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { emailText } from "../../../shared/messages.ts";
 import type { ProposedAction, SkippedItem } from "../../../shared/types.ts";
 import { ConflictError } from "../../connectors/types.ts";
 import type { Chore, ChoreContext } from "../types.ts";
@@ -96,7 +97,7 @@ function actionsFor(swap: Swap, sheet: Signup, ctx: ChoreContext, usedModel: boo
       ...base, idempotencyKey: `${ctx.nightId}:potluck:nudge:${keyTail(entry)}`,
       payload: { kind: "message.template", templateId: "potluck-nudge", to: entry.email, params: { name: who, dish, swap: idea } },
       plain: `Email ${who} at ${entry.email} to ask about bringing ${idea}. A sent email can't be undone.`,
-      rhyme: "A jingle, a nudge, a polite little note: \"One swap, if you please?\" is all that I wrote.",
+      rhyme: "A jingle, a nudge, and a note with a bow: \"One swap, if you please?\" is the whole of it, though.",
       reversible: false, contactsPeople: true,
     });
   }
@@ -166,20 +167,11 @@ export const potluck: Chore<Signup> = {
         if (!entry.suggestion) await sheets.write(payload.sheetId, [write]);
         return { undo: { cell: write.range, wrote: write.value } };
       }
-      case "message.template": {
-        const entry = await currentEntry(action, ctx);
-        if (entry.email !== payload.to) throw new ConflictError("That email address changed since the elf read it");
-        const { name, dish, swap } = payload.params;
-        await mail.send({
-          to: payload.to, subject: "A small potluck swap idea",
-          body: `Hi ${name},\n\nThank you for signing up to bring ${dish}. To balance the table, could you bring ${swap} instead? If you'd rather keep your dish, that's fine too.\n\nSent by a small, helpful elf`,
-        });
-        return { undo: null };
-      }
+      case "message.template":
       case "message.freeform": {
         const entry = await currentEntry(action, ctx);
         if (entry.email !== payload.to) throw new ConflictError("That email address changed since the elf read it");
-        await mail.send({ to: payload.to, subject: "Your potluck signup", body: payload.text });
+        await mail.send({ to: payload.to, ...emailText(payload) });
         return { undo: null };
       }
       default: throw new Error(`Unsupported action for the signup sheet: ${payload.kind}`);
