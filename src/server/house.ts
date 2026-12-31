@@ -1,0 +1,51 @@
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import type { Hono } from "hono";
+import { RULE_PRESETS } from "../shared/rule-presets.ts";
+import type { AppDeps } from "./app.ts";
+import { bouncer, interpretRules } from "./chores/bouncer/index.ts";
+import { coroner } from "./chores/coroner/index.ts";
+import { crash } from "./chores/crash/index.ts";
+import { potluck } from "./chores/potluck/index.ts";
+import { repoFixer } from "./chores/repo-fixer/index.ts";
+import type { Chore } from "./chores/types.ts";
+import { createFakes } from "./connectors/fakes.ts";
+import { withLiveConnectors } from "./connectors/live.ts";
+import type { Connectors } from "./connectors/types.ts";
+import { openDb } from "./db/index.ts";
+import { createDemo, createSampleHouse, SAMPLE_SHEET, samplePages } from "./demo/index.ts";
+
+const run = promisify(execFile);
+/** Sample mail is only written down in the house, so the made-up guests are safe to "email". */
+const SAMPLE_GUESTS = ["ivy", "noel", "robin", "star", "jack", "merry"].map((name) => `${name}@example.com`).join(",");
+
+export interface House extends AppDeps { pages: Hono; live: string[] }
+
+/** Puts the whole house together. The server and the nightly command both use this. */
+export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
+  const db = openDb(env.DB_PATH ?? "data/elf.db");
+  const timeZone = env.ELF_TIME_ZONE ?? "America/Chicago";
+  const sample = createSampleHouse(db, { timeZone });
+  const base: Connectors = {
+    ...createFakes().connectors, ...sample.connectors,
+    // Without a real test run the elf must not claim that tests passed. This makes it ask instead.
+    testRunner: { async run() { throw new Error("There is no test runner here yet"); } },
+    discord: { async post() { throw new Error("Discord isn't connected"); } },
+  };
+  const { connectors, live } = withLiveConnectors(base, { env: { ...env, MAIL_ALLOWED: env.MAIL_ALLOWED || SAMPLE_GUESTS }, repo: env.ELF_REPO ?? "" });
+  // Without a live GitHub there is no repo, so a made-up pull request can never look real.
+  const repo = live.includes("GitHub") ? env.ELF_REPO ?? "" : "";
+  const demo = createDemo({ db, house: sample, repo, github: repo ? connectors.github : undefined });
+  return {
+    db, connectors, live, timeZone, pages: samplePages(sample, timeZone),
+    // With no repo there is no code to check, so the elf must not say it looked.
+    chores: [potluck, bouncer, coroner, crash, ...(repo ? [repoFixer] : [])] as Chore[],
+    config: { ...SAMPLE_SHEET, repo, repoTestCommand: env.ELF_REPO_TEST || "npm test", repoMaxFiles: 3, repoMaxChangedLines: 60 },
+    houseUrl: env.HOUSE_URL || "http://localhost:8080",
+    interpretRules: (text) => interpretRules(text, connectors.model),
+    demo: { sampleData: true, check: demo.check },
+    prepare: demo.reset,
+    allowedRuleTexts: RULE_PRESETS.map((p) => p.text),
+    keepAwake: env.ELF_ON_SPRITE === "1" ? async () => { await run("sprite-env", ["keep-awake", "--for", "45m"]); } : undefined,
+  };
+}

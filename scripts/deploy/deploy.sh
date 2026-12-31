@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# Deploys the current commit to the Sprite. Safe to rerun: the database is kept.
+# Usage: scripts/deploy/deploy.sh [--public]
+#   --public also opens the house URL to everyone. Without it, the URL stays as it is (private at first).
+# Settings, all optional: SPRITE, FLY_ORG, DISCORD_CHANNEL_ID, MAIL_ALLOWED, CLAUDE_MODEL, ELF_REPO (owner/name), ELF_TIME_ZONE
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+FLY="$(command -v fly || echo "$HOME/.fly/bin/fly")"
+SPRITE="${SPRITE:-elf-house}"
+ORG=(${FLY_ORG:+-o "$FLY_ORG"})
+PUBLIC=false
+[[ "${1:-}" == "--public" ]] && PUBLIC=true
+
+"$FLY" auth whoami >/dev/null 2>&1 || { echo "Sign in first: $FLY auth login" >&2; exit 1; }
+[[ -z "$(git status --porcelain)" ]] || { echo "Commit your changes first: only committed files are deployed." >&2; exit 1; }
+
+on_sprite() { "$FLY" sprites exec ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --no-port-forward -- bash -lc "$1"; }
+
+if ! "$FLY" sprites info ${ORG[@]+"${ORG[@]}"} "$SPRITE" >/dev/null 2>&1; then
+  echo "Creating Sprite $SPRITE"
+  "$FLY" sprites create ${ORG[@]+"${ORG[@]}"} --skip-console "$SPRITE"
+fi
+
+on_sprite 'node -e "const [a,b]=process.versions.node.split(\".\").map(Number); process.exit(a>22||(a===22&&b>=13)?0:1)"' \
+  || { echo "The Sprite needs Node 22.13 or newer." >&2; exit 1; }
+
+COMMIT="$(git rev-parse --short HEAD)"
+APP="/home/sprite/elf/releases/$COMMIT"
+ARCHIVE="$(mktemp -d)/elf.tgz"
+git archive --format=tar.gz -o "$ARCHIVE" HEAD
+"$FLY" sprites file push ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" "$ARCHIVE" /tmp/elf.tgz
+echo "Building $COMMIT"
+on_sprite "set -e; mkdir -p '$APP' /home/sprite/elf/data; tar -xzf /tmp/elf.tgz -C '$APP'; cd '$APP'; npm ci --no-audit --no-fund; npm run build"
+
+# These URLs are not secrets: the gateway holds the credentials.
+# The server and the nightly run read the same file, so they always use the same settings.
+SETTINGS="$(dirname "$ARCHIVE")/elf.env"
+setting() { printf '%s=%q\n' "$1" "$2" >> "$SETTINGS"; }
+setting PORT 8080
+setting DB_PATH /home/sprite/elf/data/elf.db
+setting MAIL_ALLOWED "${MAIL_ALLOWED:-}"
+setting CLAUDE_MODEL "${CLAUDE_MODEL:-}"
+setting ELF_REPO "${ELF_REPO:-}"
+setting ELF_TIME_ZONE "${ELF_TIME_ZONE:-America/Chicago}"
+setting ELF_ON_SPRITE 1
+HOUSE_URL="$("$FLY" sprites url ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" | grep -oE 'https://[^[:space:]]+' | head -1 || true)"
+setting HOUSE_URL "$HOUSE_URL"
+for pair in github:GITHUB claude:CLAUDE discord:DISCORD; do
+  name="${pair%%:*}"
+  url="$("$FLY" sprites connectors find ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --json "$name" \
+    | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(r.match==="connected"&&r.connector?.gateway_base_url||"")})')" || url=""
+  if [[ "$name" == discord && -n "$url" && -z "${DISCORD_CHANNEL_ID:-}" ]]; then
+    echo "discord: connected, but DISCORD_CHANNEL_ID is not set, so it stays off"
+  elif [[ -n "$url" ]]; then
+    echo "$name: connected"
+    setting "${pair##*:}_GATEWAY_URL" "$url"
+    if [[ "$name" == discord ]]; then setting DISCORD_CHANNEL_ID "$DISCORD_CHANNEL_ID"; fi
+  else
+    echo "$name: not connected, sample version stays in use"
+  fi
+done
+
+cat > "$(dirname "$ARCHIVE")/run.sh" <<'RUN'
+#!/usr/bin/env bash
+# Runs an npm script of the current release with the shared settings.
+set -euo pipefail
+set -a; . /home/sprite/elf/elf.env; set +a
+cd /home/sprite/elf/current
+exec npm run "$1"
+RUN
+"$FLY" sprites file push ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" "$SETTINGS" "$(dirname "$ARCHIVE")/run.sh" /home/sprite/elf/
+on_sprite "chmod +x /home/sprite/elf/run.sh; ln -sfn '$APP' /home/sprite/elf/current"
+"$FLY" sprites services register ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" http --port 8080 -- /home/sprite/elf/run.sh start
+on_sprite 'for i in $(seq 30); do curl -fsS http://localhost:8080/api/health && exit 0; sleep 1; done; exit 1' \
+  || { "$FLY" sprites services logs ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --no-tail http; echo "The server did not start." >&2; exit 1; }
+echo
+if $PUBLIC; then "$FLY" sprites config update ${ORG[@]+"${ORG[@]}"} "$SPRITE" --url-auth public; fi
+"$FLY" sprites url ${ORG[@]+"${ORG[@]}"} -s "$SPRITE"

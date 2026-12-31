@@ -53,6 +53,6 @@ export function getLatestReport(db: Db): NightReport | null {
 }
 
 export interface StoredAction {
-  id: string; runId: string; chore: ChoreId; status: ActionStatus | "acting";
+  id: string; runId: string; chore: ChoreId; status: ActionStatus | "ready" | "acting" | "undoing";
   action: ProposedAction; decision: Decision; undo: UndoRecord | null; resultUrl?: string; error?: string;
 }
