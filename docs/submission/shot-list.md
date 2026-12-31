@@ -19,7 +19,7 @@ Start from a reset house, so the elf greets you first and there is no letter yet
 
 ## Before filming
 
-- Do one full practice night first. Which cards appear depends on the night, so choose the item and card you'll show.
+- Do one full practice night first and choose the item and card you'll show. The made-up week changes each night, in a cycle of three, so film on a reset database (night 1) or on night 4, 7 and so on.
 - The moon rests between nights. Reset the house, or wait for its timer, before the real take.
 - The "Sample data" tag must stay in the shot whenever the house is using sample data.
 - For the tab switch, keep one plain tab open next to the house and change tabs with the keyboard.

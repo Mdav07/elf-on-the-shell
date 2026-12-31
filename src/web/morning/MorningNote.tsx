@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { NightReport } from "../../shared/types";
 import { Elf } from "../elf";
 import { Button, Letter } from "../theme";
-import { Mark, Postmark } from "./Art";
+import { Arrow, Mark, Postmark, Sticker } from "./Art";
 import { Entry } from "./Entry";
 import { MoreButton, useMore } from "./More";
 import { askedActions, groupByArea, leftAlone, nightMood, signature, type LeftAlone } from "./note";
@@ -74,7 +74,7 @@ function Morning({ report, isReplay, elfName, onAnswer, onUndo, onClose }: Morni
           </div>
         )}
         {isReplay && <p className="m-replay"><b>Replay</b></p>}
-        <Button tone="plain" className="m-close" aria-label="Back to the room" onClick={onClose}><span aria-hidden="true">✕</span></Button>
+        <Button tone="plain" className="m-close" aria-label="Back to the room" onClick={onClose}><Arrow kind="close" /></Button>
       </div>
       {hasQuestions && (
         <div className="m-page" {...page("questions")}>
@@ -101,6 +101,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
       <header className="m-head">
         <div className="m-stamp" aria-hidden="true"><Elf pose={mood === "failed" ? "sorry" : "proud"} size="100%" label="" /><Postmark /></div>
         {mood === "busy" && <><h2 className="m-hidden">Good morning!</h2>{greeting && <p className="m-rhyme m-greeting">{greeting}</p>}</>}
+        {mood === "ideas" && <><h2 className="m-hidden">Good morning!</h2><p className="m-rhyme m-greeting">I peeked and I pondered. My hands never wandered.</p><p>I changed nothing.</p></>}
         {mood === "quiet" && <><h2>A quiet night</h2><p>I changed nothing.</p></>}
         {mood === "failed" && <><h2>Last night didn't work</h2><p>I'm sorry. Nothing got done.</p></>}
       </header>
@@ -116,7 +117,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
           ...group.items.filter((a) => a.status !== "asked").map((a) => <Entry key={a.id} area={group.area} item={a} onUndo={onUndo} announce={setNews} />),
         ])}
         <li className="m-entry" data-status="prank">
-          <span className="m-sticker m-shh" aria-hidden="true">🤫</span>
+          <Sticker kind="prank" />
           <p className="m-line">{prankRhyme && <span className="m-rhyme">{prankRhyme} </span>}<span className="m-plain">{report.prank.plain}</span></p>
         </li>
         {rest.length > 0 && <Rest items={rest} />}
