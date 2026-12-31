@@ -1,13 +1,13 @@
 # Demo video: 30 seconds
 
 Film a laptop-sized window (1366 x 768) in full screen, with bookmarks hidden and notifications off.
-Start from a reset house, so the elf is in the open and there is no letter yet.
+Start from a reset house, so the elf shop opens first and there is no letter yet.
 
 | Time | On screen | Do | Caption |
 |---|---|---|---|
-| 0:00 | Elf frozen on its rug | Hold for a beat, then press **Come on in** | This elf handles your life admin. |
-| 0:03 | Three framed elves | Choose **Helper**, press **Next** | You decide how much it may do. |
-| 0:06 | Four rule cards | Tap **No early mornings** and **Always robotics**, then **Next** and **Yes!** | |
+| 0:00 | The elf shop | Press **Surprise me** twice, then **Take … home** and **Come on in** | Meet an elf that handles your life admin. |
+| 0:04 | Three framed elves | Choose **Helper**, press **Next** | You decide how much it may do. |
+| 0:07 | Four rule cards | Tap **No early mornings** and **Always robotics**, then **Next** and **Yes!** | |
 | 0:10 | Living room, elf whispering | Press the moon | Make it night. |
 | 0:11 | Lights go out. The thought bubble goes through invitations, to-dos, calendar, code and party food | Don't touch anything | It works while you sleep. |
 | 0:17 | Morning. The letter drops in | Open the letter | |

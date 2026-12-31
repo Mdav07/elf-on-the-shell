@@ -16,3 +16,22 @@
 .page--waiting { display: grid; place-content: center; justify-items: center; gap: 1rem; }
 .page--welcome { display: grid; min-height: 100svh; place-content: center; justify-items: center; gap: 1.5rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The elf shop, the first thing a new visitor sees */
+.shop {
+  min-height: 100svh;
+  padding: clamp(0.8rem, 2vw, 1.5rem) clamp(0.8rem, 3vw, 2.5rem) 0;
+  background: repeating-linear-gradient(90deg, #fad27e 0 44px, #f7ca6c 44px 88px);
+}
+.shop .adopt { max-width: 1160px; margin-inline: auto; }
+.shop__counter {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: grid;
+  justify-items: center;
+  margin: 1.2rem calc(clamp(0.8rem, 3vw, 2.5rem) * -1) 0;
+  padding: 0.7rem 1rem max(0.9rem, env(safe-area-inset-bottom));
+  border-top: 4px solid var(--c-ink);
+  background: var(--c-boot);
+}
