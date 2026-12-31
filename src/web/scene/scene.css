@@ -1,5 +1,6 @@
 /* The room is the whole screen. On a narrow one it is wider than the screen, so you pan around to find the elf. */
-.room { position: relative; height: 100svh; overflow: hidden; background: var(--c-plum); }
+/* Any wider than this and the top of the room, with its hiding spots, would be cropped away. */
+.room { position: relative; width: min(100%, 100svh * 2.15); height: 100svh; margin-inline: auto; overflow: hidden; background: var(--c-plum); }
 .room__pan { height: 100%; overflow: auto hidden; scrollbar-width: none; }
 .room__pan::-webkit-scrollbar { display: none; }
 .room__art { display: block; width: max(100%, 100svh * 1200 / 720); height: 100%; }
@@ -30,7 +31,11 @@
 /* On the rug, where the elf never hides. */
 .room__moon { left: 50%; translate: -50%; }
 .room__moon svg { width: clamp(84px, 11vw, 116px); }
-@media (max-width: 700px) { .room__moon { right: 1rem; left: auto; translate: none; } }
+/* On a narrow or upright screen the moon sits in the corner and the elf stands further back, clear of both buttons. */
+@media (max-width: 700px), (max-aspect-ratio: 1) {
+  .room__moon { right: 1rem; left: auto; translate: none; }
+  .room__floor { transform: translateY(-72px); }
+}
 .room__letter { left: clamp(1rem, 4vw, 2.5rem); }
 .room__letter svg { width: clamp(96px, 12vw, 128px); }
 .room__caption { padding: 0.4rem 0.75rem; border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); }
@@ -50,7 +55,7 @@
 }
 .room__says {
   position: absolute;
-  bottom: clamp(11rem, 24svh, 13rem);
+  top: clamp(3.6rem, 9svh, 5.5rem);
   left: 50%;
   width: max-content;
   max-width: min(26rem, calc(100% - 2rem));
