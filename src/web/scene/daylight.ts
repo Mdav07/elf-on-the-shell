@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { palette as c } from "../theme/index.ts";
 
 export type Daylight = "dawn" | "day" | "sunset" | "night";
 
@@ -9,6 +10,14 @@ export function daylightAt(hour: number): Daylight {
   if (hour >= 16 && hour < 19) return "sunset";
   return "night";
 }
+
+/** Sky, sun and snow through every window in the house. */
+export const OUTSIDE: Record<Daylight, { sky: string; sun: { y: number; r: number; fill: string } | null; snow: string }> = {
+  dawn: { sky: "#f9c9b4", sun: { y: 206, r: 26, fill: "#ffd978" }, snow: "#fff3ea" },
+  day: { sky: "#bfe3e6", sun: { y: 138, r: 22, fill: c.mustard }, snow: c.white },
+  sunset: { sky: "#ee9a78", sun: { y: 210, r: 28, fill: "#f7c04f" }, snow: "#fbe0d8" },
+  night: { sky: "#3d4a78", sun: null, snow: c.white },
+};
 
 /** Minutes since midnight on the visitor's own clock, also while the page stays open. */
 export function useMinutes(): number {
