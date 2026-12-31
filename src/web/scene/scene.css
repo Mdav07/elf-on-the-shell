@@ -155,9 +155,12 @@
 .room__door:focus-visible { outline: 3px solid var(--c-white); outline-offset: 2px; box-shadow: 0 0 0 7px var(--c-ink); }
 .room__giggle { position: absolute; top: -13px; right: -9px; width: 32px; transform: rotate(14deg); }
 @media (max-width: 480px) { .room__doors { right: 4.9rem; left: auto; gap: 0.15rem; translate: none; } }
-@media (max-width: 360px) { .room__doors { gap: 0; } .room__door { width: 40px; height: 44px; padding: 4px; } }
+@media (max-width: 360px) { .room__doors { gap: 0; } .room__door { width: 38px; height: 44px; padding: 4px; } }
 /* A phone on its side: beside the tag, because the bubble takes the middle */
-@media (max-height: 500px) { .room__doors { right: auto; left: 9rem; translate: none; } }
+@media (max-height: 500px) {
+  .room__doors { right: auto; left: 9rem; translate: none; }
+  .room__says, .room__says.room__says--low { top: max(0.6rem, env(safe-area-inset-top)); left: 19.5rem; max-width: calc(100% - 20.5rem); translate: none; }
+}
 /* An elf on top of the shell sits where the bubble would be */
 .room__says.room__says--low { top: 58svh; }
 
