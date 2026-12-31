@@ -41,7 +41,7 @@ The elf reaches other services through Sprites connectors, so no keys are kept o
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
-**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite and reset before each night, and no email is really sent.
+**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
 ## Try it on your computer
 
@@ -56,6 +56,26 @@ npm start
 Then open http://localhost:8080. Without connectors it uses only the sample data. The elf then asks about to-dos instead of closing them, and leaves code alone.
 
 `npm run check` runs the type check, tests and build. To put it on your own Sprite, see [docs/setup](docs/setup/README.md) and [scripts/deploy](scripts/deploy/README.md). The [security review](docs/review/security.md) and the [model check](docs/review/model.md) list what was tested.
+
+## Run your own elf
+
+Everyone runs their own copy, on their own private [Sprite](https://sprites.dev), with their own accounts:
+
+1. Install the Fly command line tool and sign in with `fly auth login`.
+2. In the Fly dashboard, connect any of GitHub, Claude and Discord. You sign in there, so your keys never touch this repo or the Sprite. [The setup guide](docs/setup/README.md) has the steps.
+3. Commit, then run the deploy with your own time zone and the one repo it may fix:
+
+   ```sh
+   ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
+   ```
+
+4. Run `scripts/deploy/schedule.sh` to have it work every night. It starts paused, so you can try one night first.
+
+The elf only picks up issues labeled `elf`. Before each night it closes its old pull requests, meaning any open one on a branch starting with `elf/`, so merge the ones you like first.
+
+The address stays private unless you add `--public`.
+
+**Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
 
 ## Made for
 
