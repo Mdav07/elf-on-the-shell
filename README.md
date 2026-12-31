@@ -2,9 +2,11 @@
 
 Build your own elf, give it a name, and let it handle your life admin overnight. It lives in a [Fly.io Sprite](https://sprites.dev) and only moves when you aren't looking.
 
-![The elf's living room the morning after: the elf is peeking out of the Christmas tree, and a letter with five questions is waiting](docs/images/living-room.png)
+![The elf's living room the morning after: the elf is peeking out of the Christmas tree, and a letter with six questions is waiting](docs/images/living-room.png)
 
 Pick an outfit, skin tone, hair and one extra, choose a name, and decide how much to trust it. Then press the moon to make it night. In the morning the elf is hiding somewhere new, with a letter signed in its name about what it did, and cards for anything it wants to ask first.
+
+The house has three rooms: the living room, Santa's workshop and The Shell, which is made of falling code. Nearly everything in them can be clicked, the living room follows your own time of day, and the elf may be hiding in any of them.
 
 ## What it does overnight
 
