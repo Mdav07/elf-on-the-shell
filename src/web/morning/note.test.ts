@@ -81,8 +81,10 @@ describe("plain words", () => {
   });
   it("shows the exact message before approval", () => {
     expect(payloadDetails({ kind: "message.freeform", to: "ivy@example.com", text: "Hi" })).toEqual([
-      { label: "To", text: "ivy@example.com" }, { label: "Message", text: "Hi" },
+      { label: "To", text: "ivy@example.com" }, { label: "Subject", text: "Your potluck signup" }, { label: "Message", text: "Hi" },
     ]);
+    const words = payloadDetails({ kind: "message.template", templateId: "potluck-nudge", to: "robin@example.com", params: { name: "Robin", dish: "Brownies", swap: "a main dish" } });
+    expect(words.at(-1)!.text).toMatch(/^Hi Robin,\n\nThank you for signing up to bring Brownies\..*a main dish instead\?/s);
   });
   it("does not repeat the reason for asking", () => {
     const r = item("asked", { ask: { code: "other", detail: sample.decision.explanation } });

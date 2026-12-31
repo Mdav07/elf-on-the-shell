@@ -1,3 +1,4 @@
+import { emailText } from "../../shared/messages";
 import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction } from "../../shared/types";
 
 /** The letter is grouped by what changed. Chore IDs stay internal. */
@@ -127,10 +128,10 @@ function rowLabel(range: string): string {
 /** The exact words and recipients, so nobody approves text they haven't seen. */
 export function payloadDetails(p: ActionPayload): Detail[] {
   switch (p.kind) {
-    case "message.freeform": return [{ label: "To", text: p.to }, { label: "Message", text: p.text }];
+    case "message.freeform":
     case "message.template": {
-      const filled = Object.values(p.params).filter((v) => v.trim()).join(", ");
-      return [{ label: "To", text: p.to }, ...(filled ? [{ label: "My usual swap request, filled in with", text: filled }] : [])];
+      const { subject, body } = emailText(p);
+      return [{ label: "To", text: p.to }, { label: "Subject", text: subject }, { label: "Message", text: body }];
     }
     case "sheet.suggest": return p.cells.map((c) => ({ label: rowLabel(c.range), text: c.value }));
     case "task.shrink": return [{ label: "New to-do", text: p.title }, { label: "Notes", text: p.notes }].filter((d) => d.text.trim());
