@@ -3,6 +3,7 @@ import type { HouseState } from "../../shared/types.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
 import { BUSY_WITH, openQuestions, SPOT_NAMES, type Place } from "./places.ts";
 import { FLOOR_X, FloorElf, NightShade, Room, ROOM } from "./Room.tsx";
+import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
 import "./scene.css";
 
@@ -49,7 +50,10 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <Room night={night} prank={night ? null : (shown.report?.prank.id ?? null)} hiding={place.kind === "hidden" ? place.spot : null} wrapElf={wrapElf} />
           {night && <NightShade />}
-          {place.kind === "floor" && <g className="room__floor">{wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}</g>}
+          {place.kind === "floor" && <g className="room__floor">
+            {wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}
+            {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
+          </g>}
         </svg>
       </div>
       {lightsOut && <div className="room__dark" />}
