@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import type { HouseState } from "../../shared/types.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
-import { BUSY_WITH, openQuestions, SPOT_NAMES, type Place } from "./places.ts";
+import { BUSY_WITH, openQuestions, sceneKey, SPOT_NAMES, type Place } from "./places.ts";
 import { FLOOR_X, FloorElf, NightShade, Room, ROOM } from "./Room.tsx";
 import { Thought } from "./Thought.tsx";
 import { useElfPlace } from "./useElfPlace.ts";
@@ -13,39 +13,41 @@ export interface LivingRoomProps {
   onOpenNote: () => void;
   /** True when this visitor pressed the button for the night that is running. */
   startedHere?: boolean;
+  /** True until the visitor opens the latest letter. It then takes the middle of the rug. */
+  unread?: boolean;
   /** Plain message from a failed request, such as the demo limit. */
   error?: string | null;
 }
 
-export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, error }: LivingRoomProps) {
-  const { place, shown, lightsOut } = useElfPlace(house);
+export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, unread = false, error }: LivingRoomProps) {
+  const { place, shown, lightsOut, moves } = useElfPlace(house);
   const [found, setFound] = useState(false);
   const spotKey = `${place.kind}:${place.spot}`;
   useEffect(() => setFound(false), [spotKey]);
 
-  // On a phone only part of the room fits. When the elf stands in the open, pan to it. When it hides, stay put and let them hunt.
+  // On a phone only part of the room fits. Show the elf when the page opens, after each night and whenever it stands
+  // in the open. Once it has hidden behind the viewer's back, stay put and let them hunt.
   const pan = useRef<HTMLDivElement>(null);
-  const elfX = place.kind === "floor" ? FLOOR_X[place.spot] : null;
-  const lookAt = useRef(elfX);
+  const follow = useRef(true);
   const aim = () => {
     const el = pan.current;
-    if (!el) return;
-    el.scrollLeft = lookAt.current === null
-      ? (el.scrollWidth - el.clientWidth) / 2
-      : (lookAt.current / ROOM.width) * el.scrollWidth - el.clientWidth * 0.4;
+    const elf = el?.querySelector(".room__elf")?.getBoundingClientRect();
+    if (!el || !elf || !follow.current) return;
+    const view = el.getBoundingClientRect();
+    el.scrollLeft += elf.left + elf.width / 2 - (view.left + view.width / 2);
   };
   useLayoutEffect(() => {
-    lookAt.current = elfX;
-    if (elfX !== null) aim();
-  }, [spotKey]);
+    follow.current = place.kind === "floor" || moves === 0;
+    aim();
+  }, [spotKey, moves, sceneKey(shown)]);
   // Watching the size covers a page that is still being laid out, a resized window and a turned phone.
   useLayoutEffect(() => {
     if (!pan.current) return;
-    aim();
     const observer = new ResizeObserver(aim);
     observer.observe(pan.current);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => (pan.current ? nudge(pan.current) : undefined), []);
 
   const night = shown.status === "running";
   const wrapElf = (elf: ReactNode) => <ElfButton place={place} onFind={() => setFound(true)}>{elf}</ElfButton>;
@@ -63,9 +65,22 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
         </svg>
       </div>
       {lightsOut && <div className="room__dark" />}
-      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
+      <Things house={shown} pending={house.status === "running" && !night} place={place} found={found} startedHere={startedHere} unread={unread} error={error} onMakeNight={onMakeNight} onOpenNote={onOpenNote} />
     </section>
   );
+}
+
+let nudged = false;
+
+/** Once per visit, sway a room that is wider than the screen, to show that it can be dragged. Any touch stops it. */
+function nudge(el: HTMLElement): (() => void) | undefined {
+  if (nudged || el.scrollWidth <= el.clientWidth || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const by = (left: number) => el.scrollBy({ left, behavior: "smooth" });
+  const step = el.scrollLeft > (el.scrollWidth - el.clientWidth) / 2 ? -44 : 44;
+  const timers = [setTimeout(() => { nudged = true; by(step); }, 900), setTimeout(() => by(-step), 1400)];
+  const stop = () => { timers.forEach(clearTimeout); removeEventListener("pointerdown", stop); };
+  addEventListener("pointerdown", stop);
+  return stop;
 }
 
 function ElfButton({ place, onFind, children }: { place: Place; onFind: () => void; children: ReactNode }) {
@@ -83,16 +98,17 @@ function ElfButton({ place, onFind, children }: { place: Place; onFind: () => vo
 }
 
 /** The only words in the room: one short line, and only when there is something to say. */
-function speech(house: HouseState, place: Place, found: boolean): string | null {
+function speech(house: HouseState, place: Place, found: boolean, unread: boolean): string | null {
   if (house.status === "running") return null;
-  if (found) return place.kind === "hidden" ? "You found me! Now blink, and I'm gone in a wink." : "I'm only a statue. Look away, I dare you!";
-  if (house.status === "failed") return "Oh, crumbs. I got stuck.";
-  if (!house.report) return "Psst! Turn out the light. I work best at night.";
+  if (found) return place.kind === "hidden" ? "You found me! Blink, and I'm gone in a wink." : "Don't mind me. Look away, count to three!";
+  if (house.status === "failed") return "Oh, crumbs and muck! Your elf got stuck.";
+  if (!house.report) return "Psst! Dim the light. I work at night.";
+  if (unread) return "The night is through. A note for you!";
   return null;
 }
 
 /** The full story, for screen readers. */
-function status(house: HouseState, found: boolean, place: Place, startedHere: boolean): string {
+function status(house: HouseState, found: boolean, place: Place, startedHere: boolean, unread: boolean): string {
   if (house.status === "running") {
     const busy = house.currentChore ? `The elf is ${BUSY_WITH[house.currentChore]}.` : "The elf is getting started.";
     return startedHere ? busy : `${busy} Another visitor started this night, and you can watch.`;
@@ -101,31 +117,33 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
   if (found) return place.kind === "hidden" ? `Found: the elf is ${SPOT_NAMES[place.spot]}.` : "Found: the elf is standing right there.";
   if (!house.report) return "Nothing has been done yet. Start a night and the elf gets to work.";
   if (house.isReplay) return "This is a replay of an earlier night. Today's live nights are used up.";
+  if (unread) return "The night is over. The elf's letter is ready to read.";
   return "The elf is hiding somewhere in this room. It moves when you switch to another tab.";
 }
 
-interface ThingsProps extends Omit<LivingRoomProps, "startedHere"> {
+interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread"> {
   pending: boolean;
   place: Place;
   found: boolean;
   startedHere: boolean;
+  unread: boolean;
 }
 
 /** Things you can pick up in the room. Each has a full name for screen readers and as few printed words as possible. */
-function Things({ house, pending, place, found, startedHere, error, onMakeNight, onOpenNote }: ThingsProps) {
+function Things({ house, pending, place, found, startedHere, unread, error, onMakeNight, onOpenNote }: ThingsProps) {
   const running = house.status === "running" || pending;
   const wait = useSecondsUntil(house.demo.nextRunAt);
   const questions = openQuestions(house);
   const spent = house.demo.runsLeftToday <= 0;
-  const line = error ?? (pending ? null : speech(house, place, found));
+  const line = error ?? (pending ? null : speech(house, place, found, unread));
   const resting = spent ? "Tomorrow" : wait > 0 ? formatWait(wait) : null;
   const moonName = running ? "It's night" : spent ? "No more live nights today" : wait > 0 ? `Make it night. Ready again in ${formatWait(wait)}` : "Make it night";
   return (
     <>
-      <p className="sr-only" role="status">{status(house, found, place, startedHere)}</p>
+      <p className="sr-only" role="status">{status(house, found, place, startedHere, unread)}</p>
       {line && <Bubble className="room__says" tail="right" role={error ? "alert" : undefined}>{line}</Bubble>}
       {house.report && !running && (
-        <button type="button" className="room__thing room__letter" onClick={onOpenNote}
+        <button type="button" className="room__thing room__letter" data-unread={unread || undefined} onClick={onOpenNote}
           aria-label={`Read the elf's letter${questions > 0 ? `, ${questions} ${questions === 1 ? "question" : "questions"} for you` : ""}`}>
           <LetterArt />
           {questions > 0 && <span className="room__badge" aria-hidden="true">{questions}</span>}
@@ -133,7 +151,7 @@ function Things({ house, pending, place, found, startedHere, error, onMakeNight,
         </button>
       )}
       {!running && (
-        <button type="button" className="room__thing room__moon" onClick={onMakeNight} disabled={resting !== null} aria-label={moonName}>
+        <button type="button" className="room__thing room__moon" data-small={(unread && house.report !== null) || undefined} onClick={onMakeNight} disabled={resting !== null} aria-label={moonName}>
           <MoonArt />
           <span className="room__caption" aria-hidden="true">{resting ?? "Make it night"}</span>
         </button>

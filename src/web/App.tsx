@@ -12,6 +12,15 @@ import "./app.css";
 /** Sample-data nights finish in a blink, so keep the room dark long enough to see one happen. */
 const SHORTEST_NIGHT_MS = 5000;
 
+/** Which letter this browser opened last. Private windows can refuse storage, and then it is only forgotten. */
+const READ_KEY = "elf-letter-read";
+function lastRead(): string | null {
+  try { return localStorage.getItem(READ_KEY); } catch { return null; }
+}
+function remember(runId: string | undefined) {
+  try { if (runId) localStorage.setItem(READ_KEY, runId); } catch { /* see above */ }
+}
+
 type Screen = "room" | "note" | "rules";
 
 export function App() {
@@ -20,6 +29,7 @@ export function App() {
   const [startedHere, setStartedHere] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [readRun, setReadRun] = useState(lastRead);
   const [nightfall, setNightfall] = useState(false);
 
   const running = nightfall || house?.status === "running";
@@ -81,7 +91,8 @@ export function App() {
           />
         )}
         {shown === "room" && (
-          <LivingRoom house={view} startedHere={startedHere} error={error} onMakeNight={() => void makeNight()} onOpenNote={() => { setError(null); setScreen("note"); }} />
+          <LivingRoom house={view} startedHere={startedHere} error={error} onMakeNight={() => void makeNight()} unread={house.report !== null && house.report.runId !== readRun}
+            onOpenNote={() => { setError(null); setReadRun(house.report?.runId ?? null); remember(house.report?.runId); setScreen("note"); }} />
         )}
         {shown === "note" && house.report && (
           <MorningNote

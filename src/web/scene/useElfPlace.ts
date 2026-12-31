@@ -10,7 +10,7 @@ export interface Sighting {
   /** The scene the place belongs to. Lags behind `house` until the lights are out. */
   shown: HouseState;
   lightsOut: boolean;
-  /** How many times the elf has moved behind the viewer's back. */
+  /** How many times the elf has moved behind the viewer's back since this scene began. */
   moves: number;
 }
 
@@ -27,7 +27,10 @@ export function useElfPlace(house: HouseState): Sighting {
   useEffect(() => {
     const move = () => {
       if (!document.hidden) return;
-      setState((s) => ({ place: nextPlace(s.place, latest.current), shown: latest.current, moves: s.moves + 1 }));
+      setState((s) => ({
+        place: nextPlace(s.place, latest.current), shown: latest.current,
+        moves: sceneKey(s.shown) === sceneKey(latest.current) ? s.moves + 1 : 0,
+      }));
     };
     document.addEventListener("visibilitychange", move);
     return () => document.removeEventListener("visibilitychange", move);
@@ -37,7 +40,7 @@ export function useElfPlace(house: HouseState): Sighting {
   const shownKey = sceneKey(state.shown);
   useEffect(() => {
     if (key === shownKey) return;
-    const arrive = () => setState((s) => ({ ...s, place: firstPlace(latest.current), shown: latest.current }));
+    const arrive = () => setState({ place: firstPlace(latest.current), shown: latest.current, moves: 0 });
     if (document.hidden) return arrive();
     setLightsOut(true);
     const swap = setTimeout(arrive, LIGHTS_OUT_MS / 2);
