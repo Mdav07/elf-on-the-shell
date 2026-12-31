@@ -30,7 +30,6 @@ export function AdoptPage({ flow, send }: PageProps) {
         <ElfMaker
           value={flow.elf} notice="One shared house: the newest elf moves in."
           onChange={(elf) => send({ type: "elf", elf })}
-          onSkip={(elf) => { send({ type: "elf", elf }); send({ type: "next" }); }}
         />
       </div>
       <Actions>

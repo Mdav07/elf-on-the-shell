@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from "react";
 import {
-  ACCESSORIES, DEFAULT_ELF, drawNames, ELF_NAMES, HAIRS, isListedName, MAX_ELF_NAME, OUTFITS, parseElfName, shuffleLook, SKINS,
+  ACCESSORIES, drawNames, ELF_NAMES, HAIRS, isListedName, MAX_ELF_NAME, OUTFITS, parseElfName, shuffleLook, SKINS,
   type ElfLook, type ElfProfile,
 } from "../../shared/elf.ts";
 import { Elf, type ElfPose } from "../elf/index.ts";
@@ -16,15 +16,13 @@ export interface ElfMakerProps {
   allowCustomName?: boolean;
   /** One short line about whose elf this is, such as who sees it. */
   notice?: string;
-  /** Shows a button that goes on with the default elf in one click. */
-  onSkip?: (elf: ElfProfile) => void;
 }
 
 const NAMES_SHOWN = 5;
 const words = (id: string) => (id === "none" ? "Nothing" : id[0]!.toUpperCase() + id.slice(1));
 const describe = (l: ElfLook) => `${l.outfit} outfit, ${l.skin} skin, ${l.hair} hair${l.accessory === "none" ? "" : `, ${l.accessory}`}`;
 
-export function ElfMaker({ value, onChange, allowCustomName = false, notice, onSkip }: ElfMakerProps) {
+export function ElfMaker({ value, onChange, allowCustomName = false, notice }: ElfMakerProps) {
   const { look, name } = value;
   // The elf moves only as the direct result of a choice: one hop, then still again.
   const [hop, setHop] = useState<{ count: number; pose: ElfPose }>({ count: 0, pose: "idle" });
@@ -70,14 +68,6 @@ export function ElfMaker({ value, onChange, allowCustomName = false, notice, onS
       </Letter>
 
       {notice && <p className="adopt__notice">{notice}</p>}
-      {onSkip && (
-        <Button
-          tone="plain" className="adopt__skip" aria-label={`I'll take ${DEFAULT_ELF.name}. Skips choosing and keeps the usual elf.`}
-          onClick={() => { onChange(DEFAULT_ELF); onSkip(DEFAULT_ELF); }}
-        >
-          I'll take {DEFAULT_ELF.name}
-        </Button>
-      )}
     </div>
   );
 }

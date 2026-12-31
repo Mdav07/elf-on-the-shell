@@ -157,7 +157,6 @@
 .adopt__own small { min-height: 1.4em; font: 700 0.9375rem/1.4 var(--font-body); }
 
 .adopt__notice { text-align: center; text-wrap: balance; }
-.adopt__skip { justify-self: center; }
 
 @container (max-width: 335px) {
   .adopt__price { padding: 0 0.15em; font-size: 0.75rem; }
