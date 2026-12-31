@@ -49,7 +49,7 @@ describe("limits", () => {
 });
 
 describe("reset", () => {
-  test("restores the house and retires old questions and undos, but not tonight's", async () => {
+  test("restores the house and retires old questions and undos", async () => {
     const db = openDb();
     const house = createSampleHouse(db, { timeZone: TZ, now: at(NOW) });
     const before = house.world();
@@ -59,12 +59,10 @@ describe("reset", () => {
     addRun(db, "new", NOW, { status: "running", finished: null });
     addAction(db, "q", "old", "asked");
     addAction(db, "d", "old", "done");
-    addAction(db, "tonight", "new", "done");
     await createDemo({ db, house }).reset("new");
     expect(house.world()).toEqual(before);
     expect(actionRow(db, "q")).toMatchObject({ status: "denied" });
     expect(actionRow(db, "d")).toEqual({ status: "done", undo: null });
-    expect(actionRow(db, "tonight")).toEqual({ status: "done", undo: "{}" });
   });
 
   test("refuses unless the caller holds the running night", async () => {
@@ -77,25 +75,35 @@ describe("reset", () => {
     expect(reset).not.toHaveBeenCalled();
   });
 
-  test("closes old pull requests in our repo only, and retries after a failure", async () => {
+  test("a night that carries on after a crash keeps what it already did", async () => {
+    const db = openDb();
+    const reset = vi.fn(async () => {});
+    const { connectors: { github }, world } = createFakes({ prs: [{ number: 1, branch: "elf/typo", title: "", state: "open", url: "" }] });
+    addRun(db, "night", NOW, { trigger: "schedule", status: "running", finished: null });
+    addAction(db, "a", "night", "done");
+    await createDemo({ db, house: { reset }, github, repo: "holly/snow" }).reset("night");
+    expect(reset).not.toHaveBeenCalled();
+    expect(world.prs[0]!.state).toBe("open");
+    expect(actionRow(db, "a")).toEqual({ status: "done", undo: "{}" });
+  });
+
+  test("closes every elf pull request, even unrecorded ones, and one failure doesn't stop the rest or the night", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const db = openDb();
     const { connectors: { github }, world } = createFakes({
-      prs: ["elf/1", "elf/2", "person/fix"].map((branch, i) => ({ number: i + 1, branch, title: "", state: "open" as const, url: "" })),
+      prs: ["elf/1", "elf/1-2", "person/fix"].map((branch, i) => ({ number: i + 1, branch, title: "", state: "open" as const, url: "" })),
     });
-    addRun(db, "old", NOW);
     addRun(db, "new", NOW, { status: "running", finished: null });
-    addAction(db, "p1", "old", "done", "repo-fixer", { kind: "repo.open-pr", repo: "holly/snow", branch: "elf/1" });
-    addAction(db, "p2", "old", "done", "repo-fixer", { kind: "repo.open-pr", repo: "someone/else", branch: "elf/2" });
     const reset = vi.fn(async () => {});
     const demo = createDemo({ db, house: { reset }, github, repo: "holly/snow" });
-    const close = vi.spyOn(github, "closePr").mockRejectedValueOnce(new Error("GitHub is down"));
+    vi.spyOn(github, "closePr").mockRejectedValueOnce(new Error("GitHub is down"));
     await demo.reset("new");
-    expect(reset).toHaveBeenCalledTimes(1);
-    expect(world.prs.every((p) => p.state === "open")).toBe(true);
+    expect(world.prs.map((p) => p.state)).toEqual(["open", "closed", "open"]);
     await demo.reset("new");
-    expect(world.prs.map((p) => p.state)).toEqual(["closed", "open", "open"]);
-    expect(close).toHaveBeenCalledTimes(2);
+    expect(world.prs.map((p) => p.state)).toEqual(["closed", "closed", "open"]);
+    vi.spyOn(github, "listOpenPrs").mockRejectedValueOnce(new Error("GitHub is down"));
+    await demo.reset("new");
+    expect(reset).toHaveBeenCalledTimes(3);
   });
 });
 
