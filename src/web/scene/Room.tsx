@@ -23,7 +23,7 @@ function Peek({ x, y, width, upsideDown = false }: { x: number; y: number; width
 }
 
 /** Where the elf's feet are, across the room's width. */
-export const FLOOR_X: Record<FloorSpot, number> = { left: 330, middle: 610, right: 760 };
+export const FLOOR_X: Record<FloorSpot, number> = { left: 300, middle: 450, right: 790 };
 
 export function FloorElf({ spot, pose }: { spot: FloorSpot; pose: Parameters<typeof Elf>[0]["pose"] }) {
   const width = 200;

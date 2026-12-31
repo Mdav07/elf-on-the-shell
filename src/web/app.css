@@ -1,24 +1,18 @@
-.page {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem clamp(0.9rem, 3vw, 2rem) 2rem;
+/* The house fills the screen. Words are few, so everything else has a hidden name for screen readers. */
+.page { position: relative; min-height: 100svh; }
+.page__main { outline: none; }
+.page__sample, .page__rules { position: absolute; z-index: 2; top: max(1rem, env(safe-area-inset-top)); }
+.page__sample { left: 1rem; max-width: 17rem; }
+.page__sample summary { width: fit-content; list-style: none; cursor: pointer; }
+.page__sample summary::-webkit-details-marker { display: none; }
+.page__sample p { margin: 0.5rem 0 0; padding: 0.6rem 0.9rem; border: 3px solid var(--c-ink); border-radius: 16px; background: var(--c-white); }
+.page__rules { right: 1rem; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.page__rules svg { display: block; }
+.page__rules:focus-visible, .page__sample summary:focus-visible { outline: 4px solid var(--c-ink); outline-offset: 3px; border-radius: 99px; }
+.page__offline {
+  position: fixed; z-index: 3; inset: 1rem auto auto 50%; translate: -50%; margin: 0; padding: 0.5rem 1rem;
+  border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); color: #97243f; font-weight: 800;
 }
-.page main { min-width: 0; outline: none; }
-.page__top {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-  align-items: center;
-  justify-content: space-between;
-  width: min(100%, 1200px);
-  margin-inline: auto;
-}
-.page__name { font-size: clamp(1.7rem, 4vw, 2.3rem); }
-.page__what { margin: 0; color: var(--c-ink-soft); }
-.page__sample, .page__offline { width: min(100%, 1200px); margin: 0 auto; }
-.page__offline { color: #97243f; font-weight: 800; }
-.page--waiting {
-  min-height: 90svh;
-  place-content: center;
-  justify-items: center;
-}
+.page--waiting { display: grid; place-content: center; justify-items: center; gap: 1rem; }
+.page--welcome { display: grid; min-height: 100svh; place-content: center; justify-items: center; gap: 1.5rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
