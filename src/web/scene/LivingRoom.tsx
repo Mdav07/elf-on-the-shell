@@ -2,9 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import type { HouseState } from "../../shared/types.ts";
 import { Elf } from "../elf/index.ts";
 import { Bubble, palette as c, Tag } from "../theme/index.ts";
+import { daylightAt, useMinutes } from "./daylight.ts";
 import { BUSY_WITH, openQuestions, ROOM_NAMES, roomOf, sceneKey, SPOT_NAMES, type Place, type RoomId } from "./places.ts";
 import { fridgeNews, plansDone, pokeLine, type Poke } from "./pokes.ts";
-import { FLOOR_X, FloorElf, LampShade, NightShade, PokesContext, Room, ROOM } from "./Room.tsx";
+import { FLOOR_X, FloorElf, NightShade, PokesContext, Room, ROOM, RoomShade } from "./Room.tsx";
 import { RoomSwitch } from "./rooms/RoomSwitch.tsx";
 import { ShellRoom } from "./rooms/ShellRoom.tsx";
 import { Workshop } from "./rooms/Workshop.tsx";
@@ -26,11 +27,13 @@ export interface LivingRoomProps {
   startedHere?: boolean;
   /** True until the visitor opens the latest letter. It then takes the middle of the rug. */
   unread?: boolean;
+  /** This visitor just made it night, so they wake to a new morning, whatever their clock says. */
+  wokeUp?: boolean;
   /** Plain message from a failed request, such as the demo limit. */
   error?: string | null;
 }
 
-export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, unread = false, error }: LivingRoomProps) {
+export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, unread = false, wokeUp = false, error }: LivingRoomProps) {
   const { place, shown, lightsOut, moves } = useElfPlace(house);
   const [found, setFound] = useState(false);
   const spotKey = `${place.kind}:${place.spot}`;
@@ -62,6 +65,10 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   useEffect(() => (pan.current ? nudge(pan.current) : undefined), []);
 
   const night = shown.status === "running";
+  // The room keeps the visitor's own time, except during a night they can watch (3:00) and the morning after it (7:00).
+  const now = useMinutes();
+  const minutes = night ? 3 * 60 : wokeUp ? 7 * 60 : now;
+  const light = daylightAt(Math.floor(minutes / 60));
   const hiding = place.kind === "hidden" ? place.spot : null;
   const prank = night ? null : (shown.report?.prank.id ?? null);
 
@@ -116,11 +123,11 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <PokesContext.Provider value={{ open, poke }}>
-            {room === "home" && <Room night={night} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
+            {room === "home" && <Room light={light} minutes={minutes} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "shell" && <ShellRoom hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "workshop" && <Workshop hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
           </PokesContext.Provider>
-          {room === "home" && (night ? <NightShade /> : open.has("lamp") && <LampShade tree={open.has("tree")} />)}
+          {room === "home" && (night ? <NightShade /> : <RoomShade light={light} lamp={open.has("lamp")} tree={open.has("tree")} fire={hiding !== "fireplace" && !open.has("fire")} />)}
           {room === "home" && place.kind === "floor" && <g className="room__floor">
             {wrapElf(<FloorElf spot={place.spot} pose={place.pose} sheepish={found} />)}
             {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
@@ -185,7 +192,7 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
   return "The elf is hiding in one of the rooms. It moves when you switch to another tab.";
 }
 
-interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread"> {
+interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread" | "wokeUp"> {
   pending: boolean;
   /** The elf is in the room on screen. */
   here: boolean;
