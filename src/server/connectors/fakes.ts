@@ -106,6 +106,7 @@ export function createFakes(seed: Partial<FakeWorld> = {}, options: FakeOptions 
         return content;
       },
       async findOpenPrs(_repo, branch) { return structuredClone(world.prs.filter((p) => p.branch === branch && p.state === "open")); },
+      async listOpenPrs() { return structuredClone(world.prs.filter((p) => p.state === "open")); },
       async createBranch(_repo, branch) {
         if (world.branches[branch]) throw new ConflictError(`Branch ${branch} exists`);
         world.branches[branch] = { ...world.repoFiles };
