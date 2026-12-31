@@ -27,6 +27,9 @@
   font: 600 1.05rem/1 var(--font-display);
   cursor: pointer;
 }
+/* Only the picture and its label catch taps, not the empty corners around them. */
+.room__thing { pointer-events: none; }
+.room__thing > * { pointer-events: auto; }
 .room__thing svg { display: block; filter: drop-shadow(0 5px 0 rgb(74 43 42 / 0.45)); transition: transform 160ms ease-out; }
 @media (hover: hover) { .room__thing:not(:disabled):hover svg { transform: translateY(-4px) rotate(-4deg); } }
 .room__thing:not(:disabled):active svg { transform: translateY(3px); }
@@ -37,7 +40,7 @@
 .room__moon { left: 50%; translate: -50%; }
 .room__moon svg { width: clamp(84px, 11vw, 116px); }
 /* On a narrow or upright screen the moon sits in the corner and the elf stands further back, clear of both buttons. */
-@media (max-width: 700px), (max-aspect-ratio: 1) {
+@media (max-width: 700px) and (min-height: 501px), (max-aspect-ratio: 1) {
   .room__moon { right: max(1rem, env(safe-area-inset-right)); left: auto; translate: none; }
   .room__floor { transform: translateY(-72px); }
 }
@@ -48,7 +51,7 @@
 .room__letter[data-unread] svg { width: clamp(132px, 13vw, 176px); }
 .room__moon[data-small] { left: max(clamp(1rem, 4vw, 2.5rem), env(safe-area-inset-left)); translate: none; font-size: 0.95rem; }
 .room__moon[data-small] svg { width: 58px; }
-@media (max-width: 700px), (max-aspect-ratio: 1) { .room__moon[data-small] { left: auto; } }
+@media (max-width: 700px) and (min-height: 501px), (max-aspect-ratio: 1) { .room__moon[data-small] { left: auto; } }
 @media (max-width: 480px) {
   .room__letter[data-unread] { left: 40%; }
   .room__moon:not([data-small]) svg { width: 76px; }
@@ -86,14 +89,13 @@
 .room__face .elf { display: block; margin-top: 4px; }
 /* On a phone the guilty face is smaller, so the bubble doesn't cover the elf it belongs to. */
 @media (max-width: 480px), (max-height: 500px) {
-  .room__face { width: 100px; height: 75px; margin-top: -0.4rem; }
-  .room__face .elf { width: 100px; height: auto; }
+  .room__face { flex: none; width: 76px; height: 57px; margin: -0.3rem 0; }
+  .room__face .elf { width: 76px; height: auto; }
+  .room__says:has(.room__face) { display: flex; align-items: center; gap: 0.8rem; text-align: left; }
 }
 /* On its side, the elf speaks from the top, between its hiding spots. */
 @media (max-height: 500px) {
   .room__says { top: max(0.6rem, env(safe-area-inset-top)); left: 62%; max-width: 48%; padding: 0.5rem 1.1rem; font-size: 1rem; }
-  .room__says:has(.room__face) { display: flex; align-items: center; gap: 0.8rem; text-align: left; }
-  .room__face { flex: none; margin: -0.3rem 0; }
 }
 
 /* The elf changes places halfway through, when the room is black. Timed with useElfPlace.ts. */
