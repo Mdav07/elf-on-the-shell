@@ -1,7 +1,7 @@
 .room {
   display: grid;
   gap: 1.25rem;
-  width: min(100%, 1200px, calc((100svh - 13rem) * 1200 / 720));
+  width: min(100%, 1200px, calc((100svh - 19rem) * 1200 / 720));
   min-width: min(100%, 640px);
   margin-inline: auto;
 }

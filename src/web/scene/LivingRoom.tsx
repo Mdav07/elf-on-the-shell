@@ -82,7 +82,7 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
     const busy = house.currentChore ? `The elf is ${BUSY_WITH[house.currentChore]}.` : "The elf is getting started.";
     return startedHere ? busy : `${busy} Another visitor started this night, and you can watch.`;
   }
-  if (house.status === "failed") return "Last night didn't finish. Anything the elf did do is in the note.";
+  if (house.status === "failed") return `Last night didn't finish.${house.report ? " The note is from the last night that did." : ""}`;
   if (found) return place.kind === "hidden" ? `Found: the elf is ${SPOT_NAMES[place.spot]}.` : "Found: the elf is standing right there.";
   if (!house.report) return "Nothing has been done yet. Start a night and the elf gets to work.";
   if (house.isReplay) return "This is a replay of an earlier night. Today's live nights are used up.";
