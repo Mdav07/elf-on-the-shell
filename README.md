@@ -2,7 +2,7 @@
 
 A small cartoon elf lives in a [Fly.io Sprite](https://sprites.dev) and handles your life admin overnight. It only moves when you aren't looking.
 
-![The elf's living room the morning after: the elf is hiding in the cookie jar, and a letter with five questions is waiting](docs/images/living-room.png)
+![The elf's living room the morning after: the elf is peeking out of the Christmas tree, and a letter with five questions is waiting](docs/images/living-room.png)
 
 Press the moon to make it night. In the morning the elf is hiding somewhere new, with a letter about what it did, and cards for anything it wants to ask first.
 
@@ -55,7 +55,7 @@ npm start
 
 Then open http://localhost:8080. Without connectors it uses only the sample data. The elf then asks about to-dos instead of closing them, and leaves code alone.
 
-`npm run check` runs the type check, tests and build. To put it on your own Sprite, see [docs/setup](docs/setup/README.md) and [scripts/deploy](scripts/deploy/README.md). The [security review](docs/review/security.md) lists what was checked.
+`npm run check` runs the type check, tests and build. To put it on your own Sprite, see [docs/setup](docs/setup/README.md) and [scripts/deploy](scripts/deploy/README.md). The [security review](docs/review/security.md) and the [model check](docs/review/model.md) list what was tested.
 
 ## Made for
 
