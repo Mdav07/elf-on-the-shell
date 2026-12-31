@@ -23,7 +23,7 @@ beforeEach(() => {
     db: openDb(), chores: [chore], connectors: createFakes(demoWorld()).connectors, timeZone: "UTC", houseUrl: "", log: () => {},
     config: { potluckSheetId: "", potluckRange: "", repo: "", repoTestCommand: "", repoMaxFiles: 1, repoMaxChangedLines: 1 },
     interpretRules: vi.fn(async (text: string) => ({ text, interpretation: ["Nothing before 10 AM"] })),
-    demo: { check: () => ({ allowed, reason: allowed ? null : "cap", nextRunAt: null, runsLeftToday: allowed ? 5 : 0 }) },
+    demo: { sampleData: true, check: () => ({ allowed, reason: allowed ? null : "cap", nextRunAt: null, runsLeftToday: allowed ? 5 : 0 }) },
     allowedRuleTexts: ["Nothing before 10am"],
   };
 });

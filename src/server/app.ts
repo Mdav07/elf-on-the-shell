@@ -9,11 +9,12 @@ import { ConflictError } from "./connectors/types.ts";
 
 export interface DemoGuard {
   check(): { allowed: boolean; reason: "cooldown" | "cap" | null; nextRunAt: string | null; runsLeftToday: number };
+  sampleData: boolean;
 }
 export interface AppDeps extends RunnerDeps {
   interpretRules(text: string): Promise<BouncerRules>;
   demo: DemoGuard;
-  /** In the public demo visitors may only use these rule texts. Null means any text is fine. */
+  /** In the public demo, each line of the rules must be one of these. Null means any text is fine. */
   allowedRuleTexts: readonly string[] | null;
 }
 
@@ -33,7 +34,7 @@ export function houseState(deps: AppDeps): HouseState {
     status: last?.status === "running" ? "running" : last?.status === "failed" ? "failed" : "idle",
     settings: getSettings(db), report: report && refreshReport(db, report),
     isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db),
-    demo: { nextRunAt: demo.nextRunAt, runsLeftToday: demo.runsLeftToday },
+    demo: { nextRunAt: demo.nextRunAt, runsLeftToday: demo.runsLeftToday, sampleData: deps.demo.sampleData },
   };
 }
 
@@ -73,7 +74,7 @@ export function createApp(deps: AppDeps): Hono {
   app.post("/api/rules/interpret", async (c) => {
     const input = await body(c, RulesText);
     if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
-    if (deps.allowedRuleTexts && !deps.allowedRuleTexts.includes(input.text)) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
+    if (deps.allowedRuleTexts && !input.text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line.trim()))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
     const saved = getValue<BouncerRules>(db, interpretedKey(input.text));
     if (saved) return c.json(saved);
     try {

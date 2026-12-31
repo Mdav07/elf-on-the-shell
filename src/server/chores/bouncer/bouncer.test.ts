@@ -4,7 +4,7 @@ import type { BouncerRules } from "../../../shared/types.ts";
 import type { RulePresetId } from "../../../shared/rule-presets.ts";
 import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type CalendarEvent } from "../../connectors/types.ts";
-import { decide } from "../../gate/index.ts";
+import { decideAll } from "../../gate/index.ts";
 import type { ChoreContext } from "../types.ts";
 import { bouncer, interpretRules, PRESET_RULES } from "./index.ts";
 import { matches, ruleToSentence, sentenceToRule, type Rule } from "./rules.ts";
@@ -154,10 +154,10 @@ test("the gate lets Helper accept, only Trusted decline, and nobody skip a quest
   const { find } = setup(rulesFor("robotics", "no-mornings"));
   const verdicts = async (id: string) => {
     const action = await find(id);
-    return (["watch", "helper", "trusted"] as const).map((trustLevel) => decide(action, { trustLevel, position: 1 }).verdict);
+    return (["watch", "helper", "trusted"] as const).map((trustLevel) => decideAll([action], { trustLevel, repo: "" })[0]!.verdict);
   };
   expect(await verdicts("robotics")).toEqual(["suggest", "allow", "allow"]);
   expect(await verdicts("early")).toEqual(["suggest", "ask", "allow"]);
   const uncovered = await setup(rulesFor("free-sundays")).find("robotics");
-  expect(decide(uncovered, { trustLevel: "trusted", position: 1 }).rule).toBe("no-rule");
+  expect(decideAll([uncovered], { trustLevel: "trusted", repo: "" })[0]!.rule).toBe("no-rule");
 });

@@ -1,0 +1,7 @@
+import { openHouse } from "./house.ts";
+import { scheduledNightId, startNight } from "./runner/index.ts";
+
+/** `npm run night`: the scheduled night. Running it twice on one date does nothing new. */
+const house = openHouse();
+const report = await startNight(house, { nightId: scheduledNightId(new Date(), house.timeZone), trigger: "schedule" }).finished;
+console.log(`Night ${report.nightId} finished: ${report.chores.map((c) => `${c.chore} ${c.status}`).join(", ")}`);

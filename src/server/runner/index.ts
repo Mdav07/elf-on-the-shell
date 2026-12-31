@@ -3,8 +3,8 @@ import type { ChoreId, ChoreReport, NightReport, ReportedAction } from "../../sh
 import type { Chore, ChoreConfig, ChoreContext } from "../chores/types.ts";
 import type { Connectors } from "../connectors/types.ts";
 import { getLatestReport, getSettings, getValue, setValue, type Db } from "../db/index.ts";
-import { decide } from "../gate/index.ts";
-import { errorText, execute, record, recoverInterrupted, toReported } from "../gate/log.ts";
+import { decideAll, isSensitive } from "../gate/index.ts";
+import { errorText, execute, publicError, record, recoverInterrupted, toReported } from "../gate/log.ts";
 import { pingUrgent } from "../notify/index.ts";
 import { decorate, failedLine, summarize } from "./voice.ts";
 
@@ -93,7 +93,6 @@ async function work(deps: RunnerDeps, night: { runId: string; nightId: string; t
   for (const chore of deps.chores) {
     setValue(db, CURRENT_CHORE, chore.id);
     const report = await runChore(deps, chore, ctx);
-    if (report.error) log(`${chore.id} failed: ${report.error}`);
     chores.push(report);
     const pings = await pingUrgent(report.actions, { db, discord: deps.connectors.discord, houseUrl: deps.houseUrl });
     for (const ping of pings.failed) log(`Discord ping failed: ${ping.error}`);
@@ -110,16 +109,20 @@ async function runChore(deps: RunnerDeps, chore: Chore, ctx: ChoreContext): Prom
   const actions: ReportedAction[] = [];
   try {
     const plan = await withTimeout((async () => chore.decide(await chore.gather(ctx), ctx))(), deps.choreTimeoutMs ?? 4 * 60_000);
-    for (const [index, action] of plan.actions.entries()) {
-      if (action.chore !== chore.id) throw new Error(`${chore.id} proposed an action for ${action.chore}`);
-      const decision = decide(action, { trustLevel: ctx.settings.trustLevel, position: index + 1 });
+    if (plan.actions.some((a) => a.chore !== chore.id)) throw new Error(`${chore.id} proposed another chore's action`);
+    // No jokes about sensitive things.
+    const planned = plan.actions.map((a) => (isSensitive(a) ? { ...a, sensitive: true, rhyme: "" } : a));
+    const decisions = decideAll(planned, { trustLevel: ctx.settings.trustLevel, repo: ctx.config.repo });
+    for (const [index, action] of planned.entries()) {
+      const decision = decisions[index]!;
       const { stored, isNew } = record(deps.db, ctx.runId, action, decision);
       // An action saved earlier keeps its old decision and is never repeated.
       actions.push(toReported(isNew && decision.verdict === "allow" ? await execute(deps.db, stored.id, "ready", chore, ctx) : stored));
     }
     return { chore: chore.id, status: "ok", ...summarize(chore.id, actions), actions, skipped: plan.skipped };
   } catch (error) {
-    return { chore: chore.id, status: "failed", plain: failedLine(chore.id), rhyme: "", actions, skipped: [], error: errorText(error) };
+    (deps.log ?? console.error)(`${chore.id} failed: ${errorText(error)}`);
+    return { chore: chore.id, status: "failed", plain: failedLine(chore.id), rhyme: "", actions, skipped: [], error: publicError(error) };
   }
 }
 
