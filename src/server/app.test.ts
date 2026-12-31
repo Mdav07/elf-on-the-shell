@@ -59,6 +59,16 @@ test("a night leaves a question, and approving it acts once", async () => {
   expect((await post(`/api/actions/${question.id}/undo`)).status).toBe(200);
   expect((await house()).report!.chores[0]!.actions[0]).toMatchObject({ status: "undone", canUndo: false });
 });
+test("a hiccup keeps the question open for another try", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const question = await finishNight();
+  vi.mocked(chore.act).mockRejectedValueOnce(new Error("socket hang up"));
+  const reply = await post(`/api/questions/${question.id}`, { approve: true });
+  expect(reply.status).toBe(502);
+  expect(await reply.json()).toEqual({ error: "That didn't go through. Your question is still here, so please try again." });
+  expect((await house()).report!.chores[0]!.actions[0]!.status).toBe("asked");
+  expect((await post(`/api/questions/${question.id}`, { approve: true })).status).toBe(200);
+});
 test("saying no changes nothing", async () => {
   const question = await finishNight();
   await post(`/api/questions/${question.id}`, { approve: false });

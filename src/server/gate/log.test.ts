@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import type { ProposedAction } from "../../shared/types.ts";
 import type { Chore, ChoreContext } from "../chores/types.ts";
+import { ConflictError } from "../connectors/types.ts";
 import { openDb, type Db } from "../db/index.ts";
 import { ActionStateError, execute, getAction, record, recoverInterrupted, refuse, undo } from "./log.ts";
 
@@ -58,4 +59,29 @@ test("an interrupted action is reported, not repeated", () => {
   db.prepare("UPDATE actions SET status = 'acting' WHERE id = ?").run(stored.id);
   recoverInterrupted(db);
   expect(getAction(db, stored.id)).toMatchObject({ status: "failed", error: expect.stringContaining("Interrupted") });
+});
+
+test("an approved action that couldn't get through can be approved again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(chore.act).mockRejectedValueOnce(new Error("socket hang up"));
+  const { stored } = record(db, "r", action, asking);
+  expect(await execute(db, stored.id, "asked", chore, ctx)).toMatchObject({ status: "asked", error: "Something got in the way, so I stopped." });
+  expect(await execute(db, stored.id, "asked", chore, ctx)).toMatchObject({ status: "done", error: undefined });
+  expect(chore.act).toHaveBeenCalledTimes(2);
+});
+test("a message that may have gone out is never offered again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(chore.act).mockRejectedValue(new Error("timeout"));
+  const mail: ProposedAction = { ...action, payload: { kind: "message.freeform", to: "a@example.com", text: "Hi" } };
+  const { stored } = record(db, "r", mail, asking);
+  expect(await execute(db, stored.id, "asked", chore, ctx)).toMatchObject({ status: "failed", error: expect.stringContaining("not sure that message was sent") });
+  await expect(execute(db, stored.id, "asked", chore, ctx)).rejects.toThrow(ActionStateError);
+});
+test("a conflict, or a failure nobody approved, stays failed", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.mocked(chore.act).mockRejectedValueOnce(new ConflictError("That event changed")).mockRejectedValueOnce(new Error("offline"));
+  const asked = record(db, "r", action, asking).stored;
+  expect(await execute(db, asked.id, "asked", chore, ctx)).toMatchObject({ status: "failed", error: "That event changed" });
+  const allowed = record(db, "r", { ...action, idempotencyKey: "n1:coroner:u" }, allow).stored;
+  expect(await execute(db, allowed.id, "ready", chore, ctx)).toMatchObject({ status: "failed" });
 });
