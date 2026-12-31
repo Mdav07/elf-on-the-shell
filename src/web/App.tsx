@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { DEFAULT_LOOK } from "../shared/elf.ts";
 import type { HouseState } from "../shared/types.ts";
-import { Elf } from "./elf/index.ts";
+import { Elf, ElfLookContext } from "./elf/index.ts";
 import { api } from "./house/api.ts";
 import { useHouse } from "./house/useHouse.ts";
 import { LivingRoom } from "./scene/index.ts";
@@ -9,7 +10,7 @@ import { Bubble, Button, palette as c, Tag } from "./theme/index.ts";
 import "./app.css";
 
 /** Sample-data nights finish in a blink, so keep the room dark long enough to see one happen. */
-const SHORTEST_NIGHT_MS = 4000;
+const SHORTEST_NIGHT_MS = 5000;
 
 type Screen = "room" | "note" | "rules";
 
@@ -54,6 +55,7 @@ export function App() {
   const view: HouseState = nightfall ? { ...house, status: "running" } : house;
 
   return (
+    <ElfLookContext.Provider value={house.settings.elf?.look ?? DEFAULT_LOOK}>
     <div className="page">
       <h1 className="sr-only">Elf on the Shell</h1>
       {offline && <p className="page__offline" role="alert">{offline}</p>}
@@ -90,6 +92,7 @@ export function App() {
         )}
       </div>
     </div>
+    </ElfLookContext.Provider>
   );
 }
 

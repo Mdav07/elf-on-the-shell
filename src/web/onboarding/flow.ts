@@ -1,9 +1,9 @@
 import type { RulePresetId } from "../../shared/rule-presets.ts";
 import type { BouncerRules, TrustLevel } from "../../shared/types.ts";
 import type { ElfPose } from "../elf/poses.ts";
-import { buildRulesText } from "./rules.ts";
+import { buildRulesText, splitRulesText } from "./rules.ts";
 
-/** The pages in order. To add one, put it here and give it a pose, a line, a setting and a page component. */
+/** The pages in order. To add one, put it here and give it a pose, a line and a page component. */
 export const PAGES = ["meet", "trust", "rules", "confirm"] as const;
 export type Page = (typeof PAGES)[number];
 
@@ -29,6 +29,13 @@ export interface Flow {
 export const firstPage: Flow = {
   page: PAGES[0], trustLevel: "helper", pickedIds: [], freeText: "", needsRule: false, reading: null, saving: { status: "no" },
 };
+
+/** Starts from choices that were saved before, if there are any. */
+export function startFlow(saved: { trustLevel: TrustLevel; bouncerRules: BouncerRules | null } | undefined, allowFreeText: boolean): Flow {
+  if (!saved) return firstPage;
+  const { pickedIds, freeText } = splitRulesText(saved.bouncerRules?.text ?? "");
+  return { ...firstPage, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
+}
 
 export type FlowEvent =
   | { type: "next" | "back" }
@@ -83,7 +90,7 @@ export function step(flow: Flow, event: FlowEvent): Flow {
 }
 
 const MEET_POSES = ["caught", "mischief", "hiding"] as const;
-const TRUST_POSES = { watch: "hiding", helper: "working", trusted: "proud" } as const;
+export const TRUST_POSES = { watch: "hiding", helper: "working", trusted: "proud" } as const;
 
 /** `looksAway` counts how often the tab was hidden: on the first page the elf changes only then. */
 export function elfPose(flow: Flow, looksAway = 0): ElfPose {

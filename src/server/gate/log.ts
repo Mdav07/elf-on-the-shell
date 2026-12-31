@@ -47,7 +47,16 @@ function finish(db: Db, id: string, status: ActionStatus, fields: { undo?: UndoR
 /** For the server log only: raw errors can hold addresses or replies from outside services. */
 export const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-/** Carries out an action the gate allowed ("ready") or the user approved ("asked"). */
+/**
+ * True when trying again can't do it twice. Every other action checks how things stand before it writes,
+ * but a message may already be on its way even though the reply got lost.
+ */
+const canRepeat = (action: ProposedAction): boolean => !action.payload.kind.startsWith("message.");
+
+/**
+ * Carries out an action the gate allowed ("ready") or the user approved ("asked").
+ * An approved action that couldn't get through goes back to "asked", so one hiccup doesn't use up the answer.
+ */
 export async function execute(db: Db, id: string, from: "ready" | "asked", chore: Chore, ctx: ChoreContext): Promise<StoredAction> {
   const stored = getAction(db, id);
   if (!stored) throw new ActionStateError("That action doesn't exist.");
@@ -58,7 +67,11 @@ export async function execute(db: Db, id: string, from: "ready" | "asked", chore
     finish(db, id, "done", result);
   } catch (error) {
     console.error(`Action ${id} failed: ${errorText(error)}`);
-    finish(db, id, "failed", { error: publicError(error) });
+    // A conflict means the world has moved on. Asking the same question again wouldn't help.
+    const hiccup = !(error instanceof ConflictError || error instanceof ActionStateError);
+    if (hiccup && !canRepeat(stored.action)) finish(db, id, "failed", { error: "I'm not sure that message was sent. Please check before sending it yourself." });
+    else if (hiccup && from === "asked") finish(db, id, "asked", { error: publicError(error) });
+    else finish(db, id, "failed", { error: publicError(error) });
   }
   return getAction(db, id)!;
 }

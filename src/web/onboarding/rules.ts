@@ -10,6 +10,15 @@ export function buildRulesText(pickedIds: readonly RulePresetId[], freeText = ""
   return [...picked, ...typed].join("\n");
 }
 
+/** The other way around: which presets a saved text holds, and what was typed. */
+export function splitRulesText(text: string): { pickedIds: RulePresetId[]; freeText: string } {
+  const lines = text.split("\n");
+  return {
+    pickedIds: RULE_PRESETS.filter((rule) => lines.includes(rule.text)).map((rule) => rule.id),
+    freeText: lines.filter((line) => !RULE_PRESETS.some((rule) => rule.text === line)).join("\n"),
+  };
+}
+
 /** Drops blank lines. Throws when nothing is left, because there would be nothing to confirm. */
 export function readableRules(rules: BouncerRules): BouncerRules {
   const interpretation = rules.interpretation.map((line) => line.trim()).filter(Boolean);

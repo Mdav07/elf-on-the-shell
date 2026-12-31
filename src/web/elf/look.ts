@@ -1,19 +1,8 @@
 import { createContext, type CSSProperties } from "react";
+import { ACCESSORIES, DEFAULT_LOOK, HAIRS, OUTFITS, SKINS, type ElfLook } from "../../shared/elf.ts";
 import { palette as c } from "../theme/palette.ts";
 
-export const OUTFITS = ["moss", "frost", "plum", "gingerbread"] as const;
-export const SKINS = ["peach", "honey", "tan", "brown", "deep"] as const;
-export const HAIRS = ["ginger", "blond", "chestnut", "black", "silver"] as const;
-export const ACCESSORIES = ["none", "glasses", "holly", "earring", "freckles"] as const;
-
-export interface ElfLook {
-  outfit: (typeof OUTFITS)[number];
-  skin: (typeof SKINS)[number];
-  hair: (typeof HAIRS)[number];
-  accessory: (typeof ACCESSORIES)[number];
-}
-
-export const DEFAULT_LOOK: ElfLook = { outfit: "moss", skin: "peach", hair: "ginger", accessory: "none" };
+export { ACCESSORIES, DEFAULT_LOOK, HAIRS, OUTFITS, SKINS, type ElfLook };
 
 /** The look of every elf below it. An elf's own `look` prop wins. */
 export const ElfLookContext = createContext<ElfLook>(DEFAULT_LOOK);
