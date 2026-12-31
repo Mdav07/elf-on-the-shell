@@ -1,8 +1,8 @@
 /* One full-screen picture per step. The floor is drawn by the action bar, so buttons always stand on it. */
 .ob { isolation: isolate; overflow: clip; background: repeating-linear-gradient(90deg, #f9d183 0 34px, #f7c869 34px 68px); }
-.ob * { box-sizing: border-box; }
-.ob :where(p, ul, dl, dd, fieldset) { margin: 0; padding: 0; }
-.ob fieldset { min-width: 0; border: 0; }
+/* No specificity, so the elf maker keeps its own styles. */
+:where(.ob *) { box-sizing: border-box; }
+:where(.ob :is(p, ul, dl, dd, fieldset)) { min-width: 0; margin: 0; padding: 0; border: 0; }
 
 .ob-view {
   --stage: min(92vw, 52svh);
@@ -39,6 +39,22 @@
 .ob-actions .t-button { flex: 0 1 190px; min-height: 56px; font-size: 1.25rem; }
 .ob-actions .t-button[aria-disabled="true"] { background: var(--c-paper-deep); color: var(--c-ink-soft); cursor: progress; }
 
+/* Elf maker: a tall page, so the buttons stay in reach. Nothing here may clip or scroll: its preview is sticky. */
+.ob-view[data-layout="shop"] { grid-template-rows: auto auto 0 auto; }
+.ob-view[data-layout="shop"] .ob-line { padding-bottom: 14px; }
+.ob-view[data-layout="shop"] .ob-body { justify-items: stretch; width: min(100%, 1000px); }
+.ob-view[data-layout="shop"] .ob-actions { position: sticky; bottom: 0; z-index: 3; min-height: 0; padding: 12px 0 34px; }
+.ob-view[data-layout="shop"] .ob-actions::before { bottom: 0; }
+.ob-view[data-layout="shop"] :is(input, button) { scroll-margin-bottom: 130px; }
+.ob-view[data-layout="shop"] .ob-lights { z-index: 4; bottom: 10px; }
+@media (max-height: 560px) {
+  .ob-view[data-layout="shop"] .ob-actions { position: relative; }
+}
+
+.ob-leave { position: absolute; z-index: 4; top: 14px; right: 14px; width: 48px; height: 48px; padding: 8px; border: 4px solid var(--c-ink); border-radius: 50%; background: var(--c-white); cursor: pointer; }
+.ob-leave svg { display: block; stroke: var(--c-ink); stroke-width: 4; stroke-linecap: round; }
+.ob-view:has(.ob-leave) .ob-line { padding-top: 44px; }
+
 /* Progress: a string of lights */
 .ob-lights { position: absolute; bottom: 14px; display: flex; gap: 12px; }
 .ob-lights i { width: 14px; height: 14px; border: 3px solid var(--c-ink); border-radius: 50%; background: var(--c-boot-dark, #7c4830); }
@@ -49,7 +65,7 @@
 .ob [role="alert"]:empty { display: none; }
 
 /* Native inputs in the storybook style */
-.ob input {
+input:where(.ob-level *, .ob-rule *) {
   flex: none;
   display: grid;
   place-items: center;
@@ -62,8 +78,8 @@
   appearance: none;
   cursor: pointer;
 }
-.ob input:checked { background: var(--c-mustard); }
-.ob input:checked::before {
+input:where(.ob-level *, .ob-rule *):checked { background: var(--c-mustard); }
+input:where(.ob-level *, .ob-rule *):checked::before {
   content: "";
   width: 15px;
   height: 8px;
@@ -72,8 +88,8 @@
   transform: translateY(-2px) rotate(-45deg);
 }
 @media (forced-colors: active) {
-  .ob input { appearance: auto; }
-  .ob input:checked::before { content: none; }
+  input:where(.ob-level *, .ob-rule *) { appearance: auto; }
+  input:where(.ob-level *, .ob-rule *):checked::before { content: none; }
 }
 
 /* Trust: three paintings of the elf */
@@ -137,6 +153,7 @@
 .ob-letter li { overflow-wrap: anywhere; }
 
 @media (min-width: 800px) {
+  .ob-view:has(.ob-leave) .ob-line { padding-top: 0; }
   .ob-view { --stage: min(60vw, 60svh); }
   .ob-view[data-layout="duo"] {
     --stage: min(42vw, 74svh);

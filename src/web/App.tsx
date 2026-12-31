@@ -81,6 +81,8 @@ export function App() {
         )}
         {shown === "rules" && (
           <Onboarding
+            current={house.settings.onboarded ? house.settings : undefined}
+            onCancel={house.settings.onboarded ? () => setScreen("room") : undefined}
             interpretRules={api.interpretRules}
             onFinish={async (choices) => {
               await change(api.finishOnboarding({ ...choices, elf }));
