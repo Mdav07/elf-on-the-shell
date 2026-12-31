@@ -13,11 +13,18 @@ import { createFakes } from "./connectors/fakes.ts";
 import { withLiveConnectors } from "./connectors/live.ts";
 import type { Connectors } from "./connectors/types.ts";
 import { openDb } from "./db/index.ts";
-import { createDemo, createSampleHouse, SAMPLE_SHEET, samplePages } from "./demo/index.ts";
+import { createDemo, createSampleHouse, DEFAULT_LIMITS, SAMPLE_SHEET, samplePages } from "./demo/index.ts";
 
 const run = promisify(execFile);
 /** Sample mail is only written down in the house, so the made-up guests are safe to "email". */
 const SAMPLE_GUESTS = ["ivy", "noel", "robin", "star", "jack", "merry"].map((name) => `${name}@example.com`).join(",");
+
+/** A typo in a limit must stop the server, not quietly remove the limit. */
+function wholeNumber(text: string | undefined, fallback: number): number {
+  if (!text) return fallback;
+  if (!/^\d{1,4}$/.test(text)) throw new Error(`Expected a whole number, got "${text}"`);
+  return Number(text);
+}
 
 export interface House extends AppDeps { pages: Hono; live: string[] }
 
@@ -35,7 +42,9 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
   const { connectors, live } = withLiveConnectors(base, { env: { ...env, MAIL_ALLOWED: env.MAIL_ALLOWED || SAMPLE_GUESTS }, repo: env.ELF_REPO ?? "" });
   // Without a live GitHub there is no repo, so a made-up pull request can never look real.
   const repo = live.includes("GitHub") ? env.ELF_REPO ?? "" : "";
-  const demo = createDemo({ db, house: sample, repo, github: repo ? connectors.github : undefined });
+  const demo = createDemo({ db, house: sample, repo, github: repo ? connectors.github : undefined, limits: {
+    dailyCap: wholeNumber(env.ELF_NIGHTS_PER_DAY, DEFAULT_LIMITS.dailyCap), cooldownMinutes: wholeNumber(env.ELF_REST_MINUTES, DEFAULT_LIMITS.cooldownMinutes),
+  } });
   return {
     db, connectors, live, timeZone, pages: samplePages(sample, timeZone),
     // With no repo there is no code to check, so the elf must not say it looked.
