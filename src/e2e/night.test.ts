@@ -210,7 +210,9 @@ describe("when things break", () => {
     await h.moveIn();
     const state = await h.sleep();
     expect(h.world.tasks.every((t) => t.status === "open")).toBe(true);
-    expect(state.report!.chores.map((c) => c.status)).toEqual(["ok", "ok", "ok", "ok", "failed"]);
+    expect(state.report!.chores.map((c) => c.status)).toEqual(["ok", "ok", "ok", "ok", "ok"]);
+    expect(state.report!.chores[4]).toMatchObject({ actions: [], skipped: expect.arrayContaining([expect.objectContaining({ reason: expect.stringContaining("can't write fixes") })]) });
+    expect(h.world.prs).toEqual([]);
     expect(state.report!.chores[2]!.skipped).toMatchObject([{ reason: expect.stringContaining("couldn't read closely") }]);
   });
   test("approving something that changed since the night does nothing and says why", async () => {

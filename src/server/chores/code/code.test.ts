@@ -229,10 +229,22 @@ describe("untrusted input", () => {
     expect((await plan()).actions).toEqual([]);
   });
 
-  it("fails loudly when the model can't be reached", async () => {
-    const { connectors, plan } = setup();
+  it("says it read the issues but fixed nothing when the model can't be reached", async () => {
+    const { connectors, world, plan } = setup();
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(connectors.model, "json").mockRejectedValue(new Error("offline"));
-    await expect(plan()).rejects.toThrow("offline");
+    const result = await plan();
+    expect(result.actions).toEqual([]);
+    expect(result.skipped).toContainEqual({ target: expect.any(String), reason: "I read it, but I can't write fixes right now." });
+    expect(world.prs).toEqual([]);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it("still fails loudly when GitHub can't be reached", async () => {
+    const { connectors, plan } = setup();
+    vi.spyOn(connectors.github, "listIssues").mockRejectedValue(new Error("github offline"));
+    await expect(plan()).rejects.toThrow("github offline");
   });
 });
 

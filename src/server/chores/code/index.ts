@@ -6,6 +6,8 @@ import { applyEdits, assertSafeChange, isTooLarge, parseFix, patchSize, PatchErr
 import { assertAllowedRepo, findSecrets, fingerprint, isReadable, MAX_FILE_BYTES, MAX_POOL_FILES } from "./safety.ts";
 import { bodyFor, plainFor, rhymeFor, summarizeOutput, titleFor, type TestResult } from "./text.ts";
 
+class ModelUnavailable extends Error {}
+
 const LABEL = "elf";
 const MAX_ISSUES = 2;
 const MAX_ISSUE_CHARS = 4_000;
@@ -80,7 +82,15 @@ export const codeFixes: Chore<CodeGathered> = {
     if (gathered.files.length === 0) return { actions: [], skipped: [...skipped, { target: "Code", reason: "There were no files the elf could safely fix." }] };
 
     for (const issue of gathered.issues) {
-      const result = await tryTarget(issueTarget(issue), gathered, ctx);
+      let result;
+      try {
+        result = await tryTarget(issueTarget(issue), gathered, ctx);
+      } catch (error) {
+        if (!(error instanceof ModelUnavailable)) throw error;
+        console.error("The code part stopped:", error.message, error.cause instanceof Error ? error.cause.name : "");
+        // The issues were really read, so say so, and say plainly that nothing was fixed.
+        return { actions: [], skipped: [...skipped, ...gathered.issues.map((i) => ({ target: issueName(i), reason: "I read it, but I can't write fixes right now." }))] };
+      }
       if ("action" in result) return { actions: [result.action], skipped };
       skipped.push(result.skip);
     }
@@ -207,9 +217,9 @@ async function askModel(target: Target, shown: FileChange[], ctx: ChoreContext):
       },
     });
   } catch (error) {
-    // Bad output only costs us this fix. An unreachable model should fail loudly.
+    // Bad output only costs us this fix. Without a model there can be no fix at all.
     if (invalid) return "invalid";
-    throw error;
+    throw new ModelUnavailable("Claude didn't answer", { cause: error });
   }
 }
 
