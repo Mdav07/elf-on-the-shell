@@ -1,0 +1,41 @@
+# Post and form text
+
+Drafts. Nothing here has been posted or sent. Fill in every `[BLANK]`, and claim a connector only after the Sprite has made a real call through it.
+
+Form: <https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform>
+Due before midnight Pacific, Friday January 1, 2027.
+
+## Form
+
+- **Code:** <https://github.com/Mdav07/elf-on-the-shell> (must be public)
+- **Demo:** `[BLANK: public Sprite URL]`
+- **A sentence or two:**
+
+> Elf on the Shell is a small cartoon elf that lives on a Fly.io Sprite and does your life admin while you sleep, but only moves when you aren't looking. It balances party signups, answers invitations by your rules, tidies to-dos and untangles tomorrow's calendar, then leaves a rhyming letter and asks before anything big. The public demo uses made-up data. Its real connections go through Sprites connectors: `[BLANK: the ones that have really worked]`.
+
+If GitHub is connected and has opened a real pull request, add: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
+
+## Post
+
+For X (under 280 characters, counting any link as 23):
+
+> We built an elf that does your life admin while you sleep.
+>
+> It only moves when you aren't looking.
+>
+> Elf on the Shell lives on a @flydotio Sprite, tidies your to-dos and invitations overnight, and leaves you a rhyming letter. #Hackmas
+>
+> [BLANK: demo URL]
+
+For Bluesky, LinkedIn or Reddit, check how Fly.io is tagged there, and add:
+
+> It asks before anything big, and most of what it does can be undone. The demo uses made-up data, so poke everything. Especially the presents.
+
+Attach the short demo video, or three screenshots: the night scene, the elf hiding, and a question card.
+
+## Before sending
+
+- [ ] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
+- [ ] The demo URL opens in a private window on a phone, and a night runs
+- [ ] At least one Sprites connector has made a real call, and only working ones are named
+- [ ] The post includes the demo and tags Fly.io
