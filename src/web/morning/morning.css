@@ -19,14 +19,6 @@
 }
 .m-letter, .m-cards { overflow-wrap: anywhere; }
 :where(.m-letter, .m-cards) :where(p, ul, dl, dd) { margin: 0; padding: 0; }
-/* Two soft creases, as if it had been folded into an envelope. */
-.m-letter > .t-letter__sheet {
-  --crease: rgb(74 43 42 / 0.09);
-  background:
-    linear-gradient(transparent calc(33% - 12px), var(--crease) 33%, rgb(255 255 255 / 0.7) 33%, transparent calc(33% + 14px)),
-    linear-gradient(transparent calc(67% - 12px), var(--crease) 67%, rgb(255 255 255 / 0.7) 67%, transparent calc(67% + 14px)),
-    var(--c-paper);
-}
 .m-hidden {
   position: absolute;
   width: 1px;
@@ -62,7 +54,7 @@
   float: right;
   width: 104px;
   height: 118px;
-  margin: 0 0 0.75rem 1rem;
+  margin: 0 0 0.75rem 2.2rem;
   border: 7px dotted var(--c-paper);
   outline: 2.5px solid var(--c-ink);
   outline-offset: -1px;
@@ -70,7 +62,12 @@
   rotate: 4deg;
 }
 .m-stamp .elf { position: absolute; inset: 14px 0 auto; clip-path: inset(-14px 0 20px); }
-.m-postmark { position: absolute; bottom: -4px; left: -62px; width: 110px; opacity: 0.7; rotate: -10deg; }
+.m-postmark { position: absolute; bottom: -2px; left: -30px; width: 84px; opacity: 0.7; rotate: -10deg; }
+@media (max-width: 480px) {
+  .m-stamp { width: 78px; height: 90px; margin-left: 1.6rem; border-width: 5px; }
+  .m-stamp .elf { inset-block-start: 11px; }
+  .m-postmark { left: -22px; width: 64px; }
+}
 
 /* One section per thing that changed */
 .m-area { margin-top: 2.2rem; }

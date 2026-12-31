@@ -47,11 +47,11 @@ function NightLetter({ report, onUndo, isReplay, elfName }: Omit<MorningNoteProp
   return (
     <Letter className="m-letter" aria-label="The elf's morning letter">
       <header className="m-head">
-        <div className="m-stamp" aria-hidden="true"><Elf pose={mood === "failed" ? "sorry" : "proud"} size={104} label="" /><Postmark /></div>
+        <div className="m-stamp" aria-hidden="true"><Elf pose={mood === "failed" ? "sorry" : "proud"} size="100%" label="" /><Postmark /></div>
         {isReplay && <p className="m-replay"><b>Replay.</b> This letter is from an earlier night{date && `, ${date}`}. It isn't new.</p>}
         {!isReplay && date && <p className="m-date">{date}</p>}
         {mood === "busy" && <><h1 ref={title} tabIndex={-1}>Good morning!</h1>{greeting && <p className="m-rhyme m-greeting">{greeting}</p>}</>}
-        {mood === "quiet" && <><h1 ref={title} tabIndex={-1}>A quiet night</h1><p className="m-greeting">I looked around and found nothing to do. Everything is how you left it.</p></>}
+        {mood === "quiet" && <><h1 ref={title} tabIndex={-1}>A quiet night</h1><p className="m-greeting">I looked around and changed nothing. Everything is how you left it.</p></>}
         {mood === "failed" && <><h1 ref={title} tabIndex={-1}>Last night didn't work</h1><p className="m-greeting">I'm sorry. I didn't get anything done. Here is what went wrong.</p></>}
         {mood !== "quiet" && <p className="m-tally">{tallyLine(report)}</p>}
         {questions > 0 && <p><a href={`#${QUESTIONS_ID}`}>{questions === 1 ? "Go to my question" : `Go to my ${questions} questions`}</a></p>}
