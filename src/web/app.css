@@ -1,5 +1,5 @@
 /* The house fills the screen. Words are few, so everything else has a hidden name for screen readers. */
-.page { position: relative; min-height: 100svh; }
+.page { position: relative; min-height: 100svh; background: var(--c-plum); }
 .page__main { outline: none; }
 .page__sample, .page__rules { position: absolute; z-index: 2; top: max(1rem, env(safe-area-inset-top)); }
 .page__sample { left: 1rem; max-width: 17rem; }

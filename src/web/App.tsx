@@ -30,7 +30,7 @@ export function App() {
   const before = useRef(shown);
   useEffect(() => {
     if (before.current !== shown && before.current !== "loading") {
-      // The note moves focus to its own title.
+      // The letter moves focus to its own title.
       if (shown !== "note") main.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
@@ -66,7 +66,7 @@ export function App() {
       {shown === "room" && !running && (
         <button type="button" className="page__rules" aria-label="Change the house rules" onClick={() => setScreen("rules")}><KeyArt /></button>
       )}
-      <div ref={main} tabIndex={-1} role={shown === "note" ? undefined : "main"} className="page__main">
+      <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
             interpretRules={api.interpretRules}

@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { createDiscord } from "./discord.ts";
+import { gateway } from "./gateway.ts";
 import { createGitHub } from "./github.ts";
 import { createModel } from "./model.ts";
 import { ConflictError, NotFoundError } from "./types.ts";
@@ -34,6 +35,19 @@ test("GitHub refuses any repo that is not allowed, before calling out", async ()
   const { calls, doFetch } = server({});
   await expect(github(doFetch).listFiles("someone/else")).rejects.toThrow(/may not touch/);
   expect(calls).toHaveLength(0);
+});
+
+test("a path can't climb out of the repo or into another connector", async () => {
+  const { calls, doFetch } = server({});
+  for (const path of ["../../../other/private/contents/x", "../../../../../discord/c2/x", "docs/../../x", "./x", ".."]) {
+    await expect(github(doFetch).readFile(repo, path)).rejects.toThrow(/not allowed/);
+  }
+  const call = gateway("Test", "http://gw/c1", doFetch);
+  for (const path of ["/a/%2e%2E/b", "/a/.%2e", "/a\\..\\b", "x"]) await expect(call("GET", path)).rejects.toThrow(/not allowed/);
+  expect(calls).toHaveLength(0);
+  // Dots elsewhere are fine, and so are dots in a query.
+  await expect(call("GET", "/a/..b/c...d?x=/../y")).rejects.toThrow(NotFoundError);
+  expect(calls).toHaveLength(1);
 });
 
 test("GitHub leaves pull requests out of issues and reads files", async () => {

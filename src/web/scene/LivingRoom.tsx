@@ -46,10 +46,10 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
   return (
     <section className="room" aria-label="The elf's living room">
       <div className="room__pan" ref={pan}>
-        <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMid slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <Room night={night} prank={night ? null : (shown.report?.prank.id ?? null)} hiding={place.kind === "hidden" ? place.spot : null} wrapElf={wrapElf} />
           {night && <NightShade />}
-          {place.kind === "floor" && wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}
+          {place.kind === "floor" && <g className="room__floor">{wrapElf(<FloorElf spot={place.spot} pose={place.pose} />)}</g>}
         </svg>
       </div>
       {lightsOut && <div className="room__dark" />}
