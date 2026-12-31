@@ -6,7 +6,7 @@ import type { Area } from "./note";
 const star = "M40 8 L49 29 L72 31 L55 46 L60 69 L40 57 L20 69 L25 46 L8 31 L31 29Z";
 const cane = "M30 70 V30 C30 10 58 10 58 30 V36";
 
-const STICKERS: Record<Area, ReactNode> = {
+const STICKERS: Record<Area | "prank", ReactNode> = {
   calendar: (
     <>
       <path d={star} fill={c.mustard} />
@@ -38,10 +38,28 @@ const STICKERS: Record<Area, ReactNode> = {
       <circle cx={40} cy={43} r={8} fill={c.berry} />
     </>
   ),
+  // The elf's own hat, knocked sideways
+  prank: (
+    <>
+      <path d="M16 56 C16 34 26 16 44 14 C58 13 66 24 68 40 C62 41 58 37 54 33 C58 42 62 48 63 56Z" fill={c.moss} />
+      <circle cx={68} cy={45} r={7} fill={c.white} />
+      <rect x={9} y={53} width={60} height={16} rx={8} fill={c.mustard} />
+    </>
+  ),
 };
 
+const ARROWS = { close: "M8 8 L24 24 M24 8 L8 24", up: "M8 20 L16 12 L24 20", back: "M12 8 L6 14 L12 20 M6 14 H19 C28 14 28 25 19 25 H13" };
+
+export function Arrow({ kind }: { kind: keyof typeof ARROWS }) {
+  return (
+    <svg className="m-arrow" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+      <path d={ARROWS[kind]} />
+    </svg>
+  );
+}
+
 /** Die-cut sticker: the same art drawn twice, with a fat white outline behind. Decorative. */
-export function Sticker({ kind }: { kind: Area }) {
+export function Sticker({ kind }: { kind: Area | "prank" }) {
   return (
     <svg className="m-sticker" viewBox="0 0 80 80" aria-hidden="true" stroke={c.ink} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
       <g className="m-sticker__edge">{STICKERS[kind]}</g>

@@ -216,13 +216,13 @@ function Bookshelf({ children }: { children: ReactNode }) {
       <Books x={50} y={482} spec={[[22, 52, c.moss], [18, 44, c.paper], [26, 56, c.berryDark]]} />
       {/* snow globe */}
       <Pokable id="globe">
-        <g className={shaken ? "room__shake" : undefined}>
+        <g className={shaken ? "room__big" : undefined}><g className={shaken ? "room__shake" : undefined}>
           <circle cx={168} cy={445} r={21} fill="#b9dfe2" {...thin} />
           <path d="M160 458 L168 434 L176 458Z" fill={PINE} />
           <circle cx={157} cy={440} r={2.5} fill={c.white} /><circle cx={180} cy={444} r={2.5} fill={c.white} />
-          {shaken && <path d="M160 432 h.01 M174 431 h.01 M167 437 h.01 M154 448 h.01 M182 451 h.01 M163 446 h.01 M175 440 h.01 M158 455 h.01" stroke={c.white} strokeWidth={5.5} />}
+          {shaken && <path className="room__swirl" d="M160 432 h.01 M174 431 h.01 M167 437 h.01 M154 448 h.01 M182 451 h.01 M163 446 h.01 M175 440 h.01 M158 455 h.01" stroke={c.white} strokeWidth={5.5} />}
           <rect x={150} y={462} width={36} height={18} rx={5} fill={c.mustard} {...thin} />
-        </g>
+        </g></g>
       </Pokable>
       <Books x={122} y={566} spec={[[22, 50, c.mustard], [26, 56, c.sky], [20, 46, c.berry], [22, 52, c.plum]]} />
       <rect x={54} y={528} width={56} height={38} rx={7} fill={c.paper} {...thin} />
@@ -370,17 +370,19 @@ function Tree({ children }: { children: ReactNode }) {
       <path d="M822 268 Q880 270 926 214 M804 390 Q900 392 958 328 M786 506 Q900 502 984 438" stroke={c.mustard} strokeWidth={5} strokeDasharray="1 11" />
       {baubles.map(([x, y], i) => (
         <g key={i}>
-          <circle cx={x} cy={y} r={11} fill={BULBS[i % BULBS.length]} {...thin} />
+          {/* Lit bulbs take turns, a third of them at a time. */}
+          {lit && <g className="room__glow" style={{ animationDelay: `${(i % 3) * -0.6}s` }}>
+            <circle cx={x} cy={y} r={30} fill="#ffe08a" opacity={0.4} /><circle cx={x} cy={y} r={20} fill="#fff1b0" opacity={0.75} />
+          </g>}
+          <circle cx={x} cy={y} r={lit ? 13 : 11} fill={BULBS[i % BULBS.length]} {...thin} />
           <circle cx={x - 3} cy={y - 4} r={2.5} fill={c.white} />
         </g>
       ))}
+      {lit && <g className="room__flare">
+        <circle cx={888} cy={118} r={64} fill="#ffe08a" opacity={0.45} /><circle cx={888} cy={118} r={44} fill="#fff1b0" opacity={0.8} />
+        <path d="M888 40 V64 M943 63 L926 80 M833 63 L850 80 M966 118 H942 M810 118 H834" stroke={c.mustard} strokeWidth={7} />
+      </g>}
       <path d="M888 88 L897 110 L921 111 L902 126 L909 149 L888 136 L867 149 L874 126 L855 111 L879 110Z" fill={c.mustard} {...line} />
-      {lit && (
-        <g className="room__twinkle">
-          <path d="M888 60 V74 M936 78 L926 88 M840 78 L850 88 M954 122 H940 M822 122 H836" stroke={c.mustard} strokeWidth={6} />
-          {baubles.map(([x, y]) => <path key={x} d={`M${x} ${y - 24} l4 9 l9 4 l-9 4 l-4 9 l-4 -9 l-9 -4 l9 -4Z`} fill="#fff1b0" stroke={c.mustardDark} strokeWidth={2} />)}
-        </g>
-      )}
       </Pokable>
       {children && (
         <>
@@ -596,10 +598,35 @@ function Gifts({ children }: { children: ReactNode }) {
 const LIGHTS = [[610, 500, 270], [360, 372, 150], [888, 122, 100]] as const;
 
 /** Darkens the room, except where the fire, the lamp and the star light it up. */
+/** By day, a lit lamp dims the rest of the room a little so that its light shows. A lit tree keeps its own glow. */
+export function LampShade({ tree }: { tree: boolean }) {
+  return (
+    <g className="room__dim" pointerEvents="none">
+      <defs>
+        <radialGradient id="lamp-pool">
+          <stop offset="0.25" stopColor="#000" />
+          <stop offset="1" stopColor="#000" stopOpacity={0} />
+        </radialGradient>
+        <radialGradient id="lamp-warmth">
+          <stop offset="0" stopColor="#ffb648" stopOpacity={0.4} />
+          <stop offset="1" stopColor="#ffb648" stopOpacity={0} />
+        </radialGradient>
+        <mask id="lamp-shade" maskUnits="userSpaceOnUse" x={-20} y={-20} width={1240} height={760}>
+          <rect x={-20} y={-20} width={1240} height={760} fill="#fff" />
+          <circle cx={360} cy={420} r={250} fill="url(#lamp-pool)" />
+          {tree && <circle cx={888} cy={330} r={290} fill="url(#lamp-pool)" />}
+        </mask>
+      </defs>
+      <rect x={-20} y={-20} width={1240} height={760} fill="#262457" opacity={0.4} mask="url(#lamp-shade)" />
+      <circle cx={360} cy={420} r={210} fill="url(#lamp-warmth)" />
+    </g>
+  );
+}
+
 export function NightShade() {
   const pools = LIGHTS.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} fill="url(#room-pool)" />);
   return (
-    <g>
+    <g pointerEvents="none">
       <defs>
         <radialGradient id="room-pool">
           <stop offset="0" stopColor="#000" stopOpacity={0.95} />

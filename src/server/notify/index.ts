@@ -37,7 +37,7 @@ export function formatPing({ action, decision }: ReportedAction, houseUrl: strin
   const lines = action.sensitive
     ? ["Something private needs your answer before morning. The details are on the card."]
     : [clean(action.plain), `Why I'm asking: ${clean(decision.explanation)}`];
-  return ["🔔 **The elf needs an answer tonight**", ...lines, `Answer here: ${houseUrl}`, "No answer means I leave it alone."].join("\n");
+  return ["**The elf needs an answer tonight**", ...lines, `Answer here: ${houseUrl}`, "No answer means I leave it alone."].join("\n");
 }
 
 /** Event titles and emails can end up in this text, so stop them from pinging people, linking or formatting. */

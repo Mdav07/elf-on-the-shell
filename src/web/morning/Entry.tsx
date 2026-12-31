@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { ReportedAction } from "../../shared/types";
 import { Button } from "../theme";
-import { Mark, Sticker } from "./Art";
+import { Arrow, Mark, Sticker } from "./Art";
 import { EvidenceList, ExactWords, OutsideLink } from "./Details";
 import { MoreButton, useMore } from "./More";
 import { doneRhyme, pastLine, plainLine, safeLink, statusText, undoNote, type Area } from "./note";
@@ -55,7 +55,7 @@ export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
         {done && !item.canUndo && <span className="m-final">Can't undo</span>}
         {done && item.canUndo && !conflict && (
           <Button tone="plain" className="m-undo" aria-disabled={pending} onClick={undo}>
-            {pending ? "Undoing…" : state.phase === "error" ? "Try again" : "Undo"}<span className="m-hidden"> {action.target}</span>
+            <Arrow kind="back" /><span className="m-undo__word">{pending ? "Undoing…" : state.phase === "error" ? "Try again" : "Undo"}</span><span className="m-hidden"> {action.target}</span>
           </Button>
         )}
       </div>
@@ -65,7 +65,7 @@ export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
         {!failed && detail && <p>{detail}</p>}
         {action.reason && <p><b>Why:</b> {action.reason}</p>}
         <ExactWords payload={action.payload} />
-        <EvidenceList evidence={action.evidence} />
+        <EvidenceList action={action} />
         {safeLink(item.resultUrl) && <p><OutsideLink url={item.resultUrl}>See the result</OutsideLink></p>}
         {note && <p>{note}</p>}
       </div>

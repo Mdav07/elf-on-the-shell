@@ -49,6 +49,13 @@
 .room__moon[data-small] { left: clamp(1rem, 4vw, 2.5rem); translate: none; font-size: 0.9rem; }
 .room__moon[data-small] svg { width: 58px; }
 @media (max-width: 700px), (max-aspect-ratio: 1) { .room__moon[data-small] { left: auto; } }
+/* On a phone it keeps to the corner and stays low, so every present can still be tapped. */
+@media (max-width: 700px) {
+  .room__letter[data-unread] { left: 1rem; translate: none; }
+  .room__letter[data-unread] svg { width: 116px; }
+}
+/* The shaken globe comes closer for a good look. */
+.room__big { transform: scale(1.8); transform-box: fill-box; transform-origin: 50% 100%; }
 .room__caption { padding: 0.4rem 0.75rem; border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); }
 .room__caption:has(.t-tag) { padding: 0; border: 0; background: none; }
 .room__badge {
@@ -95,8 +102,12 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .room__pop { transform-box: fill-box; transform-origin: 50% 100%; animation: room-pop 320ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
-  .room__shake { transform-box: fill-box; transform-origin: 50% 100%; animation: room-shake 500ms ease-in-out; }
-  .room__twinkle { animation: room-bulb 1.4s ease-in-out infinite; }
+  .room__shake { transform-box: fill-box; transform-origin: 50% 100%; animation: room-shake 500ms ease-in-out 2; }
+  .room__big { animation: room-grow 300ms cubic-bezier(0.3, 1.5, 0.6, 1); }
+  .room__swirl { transform-origin: 168px 445px; animation: room-swirl 2.6s cubic-bezier(0.2, 0.6, 0.4, 1); }
+  .room__glow { animation: room-glow 1.8s ease-in-out infinite; }
+  .room__flare { transform-origin: 888px 118px; animation: room-flare 1.8s ease-in-out infinite; }
+  .room__dim { animation: room-fade 350ms ease-out; }
   .room__thought { animation: room-pop 260ms cubic-bezier(0.3, 1.5, 0.6, 1) both; }
   .room__letter { animation: room-drop 700ms cubic-bezier(0.3, 1.35, 0.6, 1) 500ms both; }
   .room__letter:has(.room__badge) svg { animation: room-wiggle 4s ease-in-out infinite; }
@@ -109,5 +120,10 @@
 @keyframes room-snow { from { transform: translate(-5px, -8px); } to { transform: translate(6px, 16px); } }
 @keyframes room-wiggle { 0%, 88%, 100% { rotate: 0deg; } 91%, 97% { rotate: -5deg; } 94% { rotate: 5deg; } }
 @keyframes room-shake { 20%, 60% { transform: rotate(-12deg); } 40%, 80% { transform: rotate(12deg); } }
+@keyframes room-grow { from { transform: scale(1); } }
+@keyframes room-swirl { from { transform: rotate(-900deg); } }
+@keyframes room-glow { 0%, 60%, 100% { opacity: 0.15; } 30% { opacity: 1; } }
+@keyframes room-flare { 50% { transform: scale(1.18); } }
+@keyframes room-fade { from { opacity: 0; } }
 @keyframes room-pop { from { transform: scale(0.4); opacity: 0; } }
 @keyframes room-drop { from { transform: translateY(-70svh) rotate(-24deg); opacity: 0; } }

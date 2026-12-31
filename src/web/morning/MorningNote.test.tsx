@@ -62,7 +62,7 @@ describe("MorningNote", () => {
   it("folds the extras but never a failure or a message", () => {
     const visible = (r: NightReport) => render(r).replace(/<div class="m-panel"[^>]*hidden.*?<\/div>(?=<\/li>|<\/div>)/g, "");
     const html = visible(edit("invites", (a) => a.status !== "asked" ? a : { ...a, action: { ...a.action, payload: { kind: "message.freeform", to: "ivy@example.com", text: "Hello Ivy" } } }));
-    for (const text of ["GitHub did not respond", "ivy@example.com", "Hello Ivy", "that can&#x27;t be unsent"]) expect(html).toContain(text);
+    for (const text of ["GitHub did not respond", "ivy@example.com", "Hello Ivy", "it can&#x27;t be unsent"]) expect(html).toContain(text);
     for (const text of ["Housing form, sent Dec 15", "You emailed the form", "Could you bring a main"]) expect(html).not.toContain(text);
   });
 
@@ -81,6 +81,12 @@ describe("MorningNote", () => {
     expect(html).not.toMatch(/javascript:|data:text|hash-9f8e7d|See the result/);
     expect(html).toContain("Housing form, sent Dec 15");
     expect(render(nightReport)).toContain('href="https://mail.example.com/m1" target="_blank" rel="noopener noreferrer"');
+  });
+
+  it("says nothing changed when the elf only had ideas", () => {
+    const html = render({ ...nightReport, chores: nightReport.chores.map((c) => ({ ...c, actions: c.actions.map((a) => ({ ...a, status: "suggested" as const, canUndo: false })) })) });
+    expect(html).toContain("I changed nothing.");
+    expect(html).not.toContain(nightReport.greeting);
   });
 
   it("doesn't boast on empty or failed nights", () => {

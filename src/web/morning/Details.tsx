@@ -1,5 +1,5 @@
-import type { ActionPayload, Evidence } from "../../shared/types";
-import { payloadDetails, safeLink } from "./note";
+import type { ActionPayload, Evidence, ReportedAction } from "../../shared/types";
+import { freshEvidence, payloadDetails, safeLink, SAMPLE_HOST } from "./note";
 
 const EVIDENCE_NAMES: Record<Evidence["type"], string> = {
   email: "Email", file: "File", event: "Event", task: "To-do", sheet: "Sheet", issue: "Issue", "test-run": "Test run", rule: "Your rule",
@@ -12,7 +12,7 @@ export function OutsideLink({ url, children }: { url?: string | undefined; child
   if (!link) return <>{children}</>;
   return (
     <a href={link.href} target="_blank" rel="noopener noreferrer">
-      {children} <span className="m-host">({link.host}, opens in a new tab)</span>
+      {children} {link.host !== SAMPLE_HOST && <span className="m-host">({link.host})</span>}<span className="m-hidden"> ({link.host === SAMPLE_HOST && `${SAMPLE_HOST}, `}opens in a new tab)</span>
     </a>
   );
 }
@@ -27,9 +27,11 @@ function EvidenceItems({ items }: { items: Evidence[] }) {
   );
 }
 
-export function EvidenceList({ evidence }: { evidence: Evidence[] }) {
+export function EvidenceList({ action }: { action: ReportedAction["action"] }) {
+  if (!action.evidence.length) return <p>I have no proof to show for this one.</p>;
+  const evidence = freshEvidence(action);
+  if (!evidence.length) return null;
   const rest = evidence.slice(SHOWN);
-  if (!evidence.length) return <p>I have no proof to show for this one.</p>;
   return (
     <div>
       <p>What I saw:</p>
