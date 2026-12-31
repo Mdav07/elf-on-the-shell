@@ -140,9 +140,13 @@ export function payloadDetails(p: ActionPayload): Detail[] {
 
 export interface SafeLink { href: string; host: string }
 
-/** Links come from outside text, so only plain web addresses become clickable. */
+/** The house's own sample pages, such as /sample/email/form-sent. */
+const SAMPLE_PAGE = /^\/sample\/(email|event|task|file)\/[\w-]+$/;
+
+/** Links come from outside text, so only plain web addresses and our sample pages become clickable. */
 export function safeLink(url: string | undefined): SafeLink | null {
   if (!url) return null;
+  if (SAMPLE_PAGE.test(url)) return { href: url, host: "sample data" };
   try {
     const u = new URL(url);
     const web = u.protocol === "https:" || u.protocol === "http:";
