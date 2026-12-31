@@ -57,7 +57,7 @@ export function App() {
       <header className="page__top">
         <div>
           <h1 className="page__name">Elf on the Shell</h1>
-          <p className="page__what">A tiny elf that does your chores while you sleep.</p>
+          <p className="page__what">A tiny elf that handles your life admin while you sleep.</p>
         </div>
         {shown === "room" && !running && <Button tone="plain" onClick={() => setScreen("rules")}>House rules</Button>}
       </header>
