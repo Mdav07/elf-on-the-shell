@@ -175,7 +175,12 @@
 @media (max-width: 719px) { .m-cards[data-tight] .m-cards__elf { display: none; } }
 /* Big screens: the card sits near the middle, and the tabs stay put when switching */
 @media (min-width: 720px) and (min-height: 700px) {
-  .m-screen { padding-top: 14dvh; }
+  .m-screen { padding-top: clamp(0.8rem, 30dvh - 176px, 16dvh); }
+  /* The stamp may hang beside the first line, so the list starts higher */
+  .m-head { min-height: 60px; margin-bottom: 0.6rem; }
+  .m-stamp { width: 60px; height: 70px; margin-bottom: 0; border-width: 4px; }
+  .m-stamp .elf { inset-block-start: 9px; }
+  .m-postmark { left: -18px; width: 50px; }
   .m-cards__elf { width: 220px; }
   .m-cards { align-items: center; }
 }

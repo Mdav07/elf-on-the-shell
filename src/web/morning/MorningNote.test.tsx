@@ -83,6 +83,12 @@ describe("MorningNote", () => {
     expect(render(nightReport)).toContain('href="https://mail.example.com/m1" target="_blank" rel="noopener noreferrer"');
   });
 
+  it("says nothing changed when the elf only had ideas", () => {
+    const html = render({ ...nightReport, chores: nightReport.chores.map((c) => ({ ...c, actions: c.actions.map((a) => ({ ...a, status: "suggested" as const, canUndo: false })) })) });
+    expect(html).toContain("I changed nothing.");
+    expect(html).not.toContain(nightReport.greeting);
+  });
+
   it("doesn't boast on empty or failed nights", () => {
     const empty = render({ ...nightReport, chores: [] });
     const failed = render({ ...nightReport, chores: nightReport.chores.filter((c) => c.status === "failed") });
