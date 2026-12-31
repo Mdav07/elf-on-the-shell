@@ -18,9 +18,8 @@ test("there is no text box unless custom names are allowed", () => {
   expect(render()).not.toContain('type="text"');
   expect(render({ allowCustomName: true, value: { ...DEFAULT_ELF, name: "Mary Ann" } })).toMatch(/type="text"[^>]*value="Mary Ann"/);
 });
-test("the notice shows, and no button offers to swap the elf someone built for the default", () => {
-  const html = render({ notice: "One shared house." });
-  expect(html).toContain("One shared house.");
+test("no button offers to swap the elf someone built for the default", () => {
+  const html = render({});
   expect(html).not.toContain("I&#x27;ll take");
 });
 test("two shops on one page keep their choices apart", () => {

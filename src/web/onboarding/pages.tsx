@@ -28,7 +28,7 @@ export function AdoptPage({ flow, send }: PageProps) {
     <div className="ob-form">
       <div className="ob-body">
         <ElfMaker
-          value={flow.elf} notice="One shared house: the newest elf moves in."
+          value={flow.elf}
           onChange={(elf) => send({ type: "elf", elf })}
         />
       </div>
@@ -104,7 +104,7 @@ export function RulesPage({ flow, send, allowFreeText, onRead }: PageProps & { a
   return (
     <form className="ob-form" onSubmit={onSubmit(onRead)}>
       <div className="ob-body">
-        <fieldset className="ob-rules" aria-describedby="ob-unsure">
+        <fieldset className="ob-rules">
           <legend className="sr-only">Calendar rules</legend>
           {RULE_PRESETS.map((rule) => (
             <label key={rule.id} className="ob-rule">
@@ -128,7 +128,6 @@ export function RulesPage({ flow, send, allowFreeText, onRead }: PageProps & { a
             />
           </div>
         )}
-        <p id="ob-unsure" className="ob-small" hidden={flow.needsRule}>Not sure? I'll ask.</p>
         <div role="alert">{flow.needsRule && <p className="ob-problem">Pick at least one.</p>}</div>
       </div>
       <Actions>

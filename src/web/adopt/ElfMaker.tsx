@@ -14,15 +14,13 @@ export interface ElfMakerProps {
   onChange: (elf: ElfProfile) => void;
   /** Lets people write their own name. Keep it off in the public demo, where the server refuses such names. */
   allowCustomName?: boolean;
-  /** One short line about whose elf this is, such as who sees it. */
-  notice?: string;
 }
 
 const NAMES_SHOWN = 5;
 const words = (id: string) => (id === "none" ? "Nothing" : id[0]!.toUpperCase() + id.slice(1));
 const describe = (l: ElfLook) => `${l.outfit} outfit, ${l.skin} skin, ${l.hair} hair${l.accessory === "none" ? "" : `, ${l.accessory}`}`;
 
-export function ElfMaker({ value, onChange, allowCustomName = false, notice }: ElfMakerProps) {
+export function ElfMaker({ value, onChange, allowCustomName = false }: ElfMakerProps) {
   const { look, name } = value;
   // The elf moves only as the direct result of a choice: one hop, then still again.
   const [hop, setHop] = useState<{ count: number; pose: ElfPose }>({ count: 0, pose: "idle" });
@@ -67,7 +65,6 @@ export function ElfMaker({ value, onChange, allowCustomName = false, notice }: E
         </Letter>
       </div>
 
-      {notice && <p className="adopt__notice">{notice}</p>}
     </div>
   );
 }

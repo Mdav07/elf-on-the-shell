@@ -156,7 +156,6 @@
 }
 .adopt__own small { min-height: 1.4em; font: 700 0.9375rem/1.4 var(--font-body); }
 
-.adopt__notice { text-align: center; text-wrap: balance; }
 
 /* Phones: the whole shop on one screen. The goods explain themselves, so their words are only read aloud. */
 @container (max-width: 699.98px) {
@@ -187,7 +186,6 @@
   .adopt__tags { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; margin: 0; }
   .adopt__tag, .adopt__more { min-height: 44px; font-size: 1rem; }
   .adopt__tag { padding: 0.2rem 0.3rem 0.2rem 25px; background-position: -4px 0; background-repeat: no-repeat; background-color: var(--c-white); }
-  .adopt__notice { font-size: 0.9375rem; line-height: 1.3; }
 }
 @container (max-width: 335px) {
   .adopt__tag, .adopt__more { font-size: 0.9375rem; }
