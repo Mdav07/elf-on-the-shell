@@ -38,6 +38,12 @@
 }
 .room__letter { left: clamp(1rem, 4vw, 2.5rem); }
 .room__letter svg { width: clamp(96px, 12vw, 128px); }
+/* A letter nobody has opened yet takes the middle of the rug, and the moon makes way. */
+.room__letter[data-unread] { z-index: 1; left: 50%; translate: -50%; }
+.room__letter[data-unread] svg { width: clamp(132px, 13vw, 176px); }
+.room__moon[data-small] { left: clamp(1rem, 4vw, 2.5rem); translate: none; font-size: 0.9rem; }
+.room__moon[data-small] svg { width: 58px; }
+@media (max-width: 700px), (max-aspect-ratio: 1) { .room__moon[data-small] { left: auto; } }
 .room__caption { padding: 0.4rem 0.75rem; border: 3px solid var(--c-ink); border-radius: 99px; background: var(--c-white); }
 .room__caption:has(.t-tag) { padding: 0; border: 0; background: none; }
 .room__badge {

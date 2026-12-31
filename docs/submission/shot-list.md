@@ -11,7 +11,7 @@ Start from a reset house, so the elf greets you first and there is no letter yet
 | 0:07 | Four rule cards | Two are already ticked. Press **Next**, then **Yes!** | |
 | 0:10 | Living room, elf whispering | Press the moon | Make it night. |
 | 0:11 | Lights go out. The thought bubble goes through invitations, to-dos, calendar, code and party food | Don't touch anything | It works while you sleep. |
-| 0:17 | Morning. The letter drops in | Open the letter | |
+| 0:17 | Morning. The letter drops onto the rug | Open the letter | |
 | 0:19 | A question card, above the letter | Press **Approve** | It asks before anything it can't take back. |
 | 0:23 | The letter | Scroll to one finished item and point at its **Undo** | It tells you exactly what it did. |
 | 0:26 | Back in the room | Switch to another tab, then come back. The elf has moved | It only moves when you're not looking. |
