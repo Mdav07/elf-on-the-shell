@@ -123,7 +123,8 @@ async function bubblewrap(work: string, command: string, privateFolders: string[
     "--unshare-all", "--unshare-user", "--die-with-parent", "--new-session", "--cap-drop", "ALL", "--clearenv",
     ...Object.entries(baseEnv(nodeBin, "/tmp")).flatMap(([key, value]) => ["--setenv", key, value]),
     ...system.flatMap((path) => ["--ro-bind-try", path, path]),
-    "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/tmp", "--bind", work, "/work", "--chdir", "/work",
+    // No /proc: Sprites refuse to mount a new one, and binding the real one would show the tests other processes.
+    "--dev", "/dev", "--tmpfs", "/tmp", "--bind", work, "/work", "--chdir", "/work",
   ];
   const env = { PATH: "/usr/bin:/bin" };
   // Never fall back to running without the sandbox.
