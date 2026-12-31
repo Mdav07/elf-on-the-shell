@@ -46,15 +46,16 @@ ENV_FILE=/home/sprite/elf/elf.env
 [ -r "$ENV_FILE" ] || { echo "bad the settings file is missing"; exit 0; }
 set -a; . "$ENV_FILE"; set +a
 [ -f "${DB_PATH:-/none}" ] && echo "ok the database exists" || echo "bad the database is missing"
-check() { # name, address
-  code=$(curl -sS -o /dev/null -m 20 -w "%{http_code}" "$2" 2>/dev/null)
-  [ "$code" = 200 ] && echo "ok $1 answers through the gateway" || echo "bad $1 answered ${code:-nothing}"
+check() { # name, address, extra curl options
+  local name="$1" url="$2"; shift 2
+  code=$(curl -sS -o /dev/null -m 20 -w "%{http_code}" "$@" "$url" 2>/dev/null)
+  [ "$code" = 200 ] && echo "ok $name answers through the gateway" || echo "bad $name answered ${code:-nothing}"
 }
 if [ -n "${GITHUB_GATEWAY_URL:-}" ]; then
   if [ -n "${ELF_REPO:-}" ]; then check "the GitHub repo" "$GITHUB_GATEWAY_URL/repos/$ELF_REPO"
   else echo "note GitHub is connected but no repo is chosen: deploy with ELF_REPO"; fi
 fi
-[ -z "${CLAUDE_GATEWAY_URL:-}" ] || check Claude "$CLAUDE_GATEWAY_URL/v1/models"
+[ -z "${CLAUDE_GATEWAY_URL:-}" ] || check Claude "$CLAUDE_GATEWAY_URL/v1/models" -H "anthropic-version: 2023-06-01"
 [ -z "${DISCORD_GATEWAY_URL:-}" ] || check "the Discord channel" "$DISCORD_GATEWAY_URL/channels/${DISCORD_CHANNEL_ID:-}"
 # The repo's tests must not be able to reach the gateway.
 box() { bwrap --unshare-all --unshare-user --die-with-parent --ro-bind / / --dev /dev "$@" 2>/dev/null; }
