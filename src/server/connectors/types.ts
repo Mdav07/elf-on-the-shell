@@ -55,6 +55,8 @@ export interface GitHubClient {
   listFiles(repo: string): Promise<string[]>;
   readFile(repo: string, path: string): Promise<string>;
   findOpenPrs(repo: string, branch: string): Promise<PullRequest[]>;
+  /** Every open pull request from the repo's own branches. Leaves out forks, whose branch names anyone can choose. */
+  listOpenPrs(repo: string): Promise<PullRequest[]>;
   createBranch(repo: string, branch: string): Promise<void>;
   commitFiles(repo: string, branch: string, message: string, files: FileChange[]): Promise<void>;
   openPr(repo: string, pr: { branch: string; title: string; body: string }): Promise<PullRequest>;

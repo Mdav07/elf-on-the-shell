@@ -70,6 +70,19 @@ test("GitHub reports an existing branch as a conflict", async () => {
   await expect(github(doFetch).createBranch(repo, "elf/fix-1")).rejects.toThrow(ConflictError);
 });
 
+test("GitHub lists every page of open pull requests, but none from forks", async () => {
+  const pull = (number: number, from: string | null, ref = `elf/issue-${number}-n1`) =>
+    ({ number, title: "t", state: "open", html_url: "u", head: { ref, repo: from && { full_name: from } } });
+  const page = (n: number) => `GET /repos/${repo}/pulls?state=open&sort=created&direction=asc&per_page=100&page=${n}`;
+  const { doFetch } = server({
+    [page(1)]: Array.from({ length: 100 }, (_, i) => pull(i + 1, "outsider/demo")),
+    [page(2)]: [pull(101, "Holly/Demo"), pull(102, null)],
+    [`GET /repos/${repo}/pulls?state=open&head=holly%3Aelf%2Fx`]: [pull(1, "holly/other-fork", "elf/x"), pull(2, repo, "elf/y"), pull(3, repo, "elf/x")],
+  });
+  expect((await github(doFetch).listOpenPrs(repo)).map((p) => p.number)).toEqual([101]);
+  expect((await github(doFetch).findOpenPrs(repo, "elf/x")).map((p) => p.number)).toEqual([3]);
+});
+
 const reply = (text: string, stop_reason = "end_turn") => ({
   id: "m", type: "message", role: "assistant", model: "x", stop_reason, content: [{ type: "text", text }], usage: { input_tokens: 1, output_tokens: 1 },
 });
