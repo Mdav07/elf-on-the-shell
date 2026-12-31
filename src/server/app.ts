@@ -128,8 +128,10 @@ export function createApp(deps: AppDeps): Hono {
     const stored = getAction(db, c.req.param("id"));
     if (!stored) return fail(c, "I can't find that question.", 404);
     if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
-    if (input.approve) await execute(db, stored.id, "asked", choreFor(stored.chore), context(stored.runId));
-    else refuse(db, stored.id);
+    if (input.approve) {
+      const after = await execute(db, stored.id, "asked", choreFor(stored.chore), context(stored.runId));
+      if (after.status === "asked") return fail(c, "That didn't go through. Your question is still here, so please try again.", 502);
+    } else refuse(db, stored.id);
     return c.json(houseState(deps));
   });
 
