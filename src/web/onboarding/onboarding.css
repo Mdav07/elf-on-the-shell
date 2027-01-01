@@ -157,6 +157,20 @@ input:where(.ob-level *, .ob-rule *):checked::before {
 .ob-letter ul { font-size: 1.125rem; }
 .ob-letter li { overflow-wrap: anywhere; }
 
+/* Two ways in: play here, or get your own */
+.ob-actions .ob-choice { flex-basis: 220px; display: grid; align-content: center; justify-items: center; height: auto; padding: 0.45rem 0.6rem 0.6rem; line-height: 1.15; }
+.ob-choice small { font: 600 0.95rem/1.2 var(--font-body); }
+.ob-home ol { display: grid; gap: 0.75rem; width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: step; font-size: 1.125rem; line-height: 1.35; }
+.ob-home li { display: flex; gap: 0.7rem; counter-increment: step; }
+.ob-home li::before { content: counter(step); flex: none; display: grid; place-items: center; width: 32px; height: 32px; border: 3px solid var(--c-ink); border-radius: 50%; background: var(--c-mustard); font: 600 1.05rem var(--font-display); }
+.ob-home li > span { align-self: center; min-width: 0; }
+.ob-home code { display: inline-block; max-width: 100%; padding: 0.05rem 0.45rem; border-radius: 8px; background: var(--c-paper-deep); font-size: 0.85em; overflow-wrap: anywhere; }
+.ob-home a { color: inherit; font-weight: 700; text-underline-offset: 3px; }
+.ob-home__more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.1rem; }
+.ob-home__more .t-button { min-height: 44px; padding: 0 1rem; font-size: 1.05rem; }
+.ob-home__more a { display: inline-flex; align-items: center; min-height: 44px; }
+.ob-home__note { font-size: 0.95rem; }
+
 /* A short phone: the elf stands on the floor beside the buttons, and both stay in view. */
 @media (max-width: 799px) and (max-height: 759px) {
   .ob-view[data-layout="duo"] { --stage: 150px; grid-template: "line line" auto "body body" 1fr "stage actions" auto / 120px minmax(0, 1fr); }

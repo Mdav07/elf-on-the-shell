@@ -147,9 +147,9 @@ Then open http://localhost:8080. Without connectors it uses only the sample data
 
 Everyone runs their own copy, on their own private [Sprite](https://sprites.dev), with their own accounts:
 
-1. Install the Fly command line tool and sign in with `fly auth login`.
+1. Copy this repo with `git clone https://github.com/Mdav07/elf-on-the-shell`. Install Node and the [Fly command line tool](https://fly.io/docs/flyctl/install/), then sign in with `fly auth login`.
 2. In the Fly dashboard, connect any of GitHub, Claude and Discord. You sign in there, so your keys never touch this repo or the Sprite. [The setup guide](docs/setup/README.md) has the steps.
-3. Commit, then run the deploy with your own time zone and the one repo it may fix:
+3. Commit any changes, then run the deploy with your own time zone and the one repo it may fix:
 
    ```sh
    ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
