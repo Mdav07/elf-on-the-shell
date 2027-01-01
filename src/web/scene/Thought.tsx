@@ -6,6 +6,8 @@ import { palette as c } from "../theme/index.ts";
 const STEP_MS = 800;
 /** The party sheet is left out, because the house no longer has one. */
 const ROUNDS = CHORE_IDS.filter((id) => id !== "signups");
+/** With a real calendar there is no sample to-do list or mail, so those jobs are off. */
+const REAL_ROUNDS: readonly ChoreId[] = ["invites", "calendar"];
 const thin = { stroke: c.ink, strokeWidth: 4 };
 
 /** Each picture fits a 60 x 60 box around (0, 0). */
@@ -58,14 +60,15 @@ const PICTURES: Record<ChoreId, ReactNode> = {
 };
 
 /** What the elf is thinking about, without words. Shows the real task when known, and otherwise its rounds. */
-export function Thought({ x, y, busyWith }: { x: number; y: number; busyWith: ChoreId | null }) {
+export function Thought({ x, y, busyWith, sampleData }: { x: number; y: number; busyWith: ChoreId | null; sampleData: boolean }) {
+  const rounds = sampleData ? ROUNDS : REAL_ROUNDS;
   const [step, setStep] = useState(0);
   useEffect(() => {
     if (busyWith) return;
     const timer = setInterval(() => setStep((n) => n + 1), STEP_MS);
     return () => clearInterval(timer);
   }, [busyWith]);
-  const id = busyWith ?? ROUNDS[step % ROUNDS.length]!;
+  const id = busyWith ?? rounds[step % rounds.length]!;
   return (
     <g transform={`translate(${x} ${y})`} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
       <circle cx={-44} cy={62} r={6} fill={c.white} {...thin} />

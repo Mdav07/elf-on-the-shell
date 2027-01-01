@@ -108,6 +108,9 @@ export function App() {
       <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
+            sampleData={house.demo.sampleData}
+            // Strangers share the public house, so only a private one takes typed rules.
+            allowFreeText={!house.demo.sampleData}
             current={met && house.settings.onboarded ? house.settings : undefined}
             onCancel={house.settings.onboarded ? leaveRules : undefined}
             interpretRules={api.interpretRules}

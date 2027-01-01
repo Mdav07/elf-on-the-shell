@@ -24,7 +24,7 @@ if [[ -z "$URL" ]]; then bad "no URL found"; else
   CODE="$(curl -sS -o /dev/null -m 90 -w '%{http_code}' -H 'accept: application/json' "${URL%/}/api/health" 2>/dev/null || true)"
   case "$CODE" in
     200) ok "the house answers at $URL" ;;
-    302|401) note "the URL is still private (deploy with --public to open it)" ;;
+    302|401) note "the URL is private" ;;
     *) bad "the house answered ${CODE:-nothing} at $URL" ;;
   esac
 fi
@@ -45,6 +45,10 @@ set -u
 ENV_FILE=/home/sprite/elf/elf.env
 [ -r "$ENV_FILE" ] || { echo "bad the settings file is missing"; exit 0; }
 set -a; . "$ENV_FILE"; set +a
+if [ -n "${GOOGLE_CALENDAR_ACCOUNT:-}" ]; then
+  echo "calendar on"
+  [ "${ELF_PRIVATE:-}" = 1 ] && [ -n "${COMPOSIO_GATEWAY_URL:-}" ] && echo "ok the real calendar is set up" || echo "bad the real calendar is only half set up: deploy again"
+fi
 [ -f "${DB_PATH:-/none}" ] && echo "ok the database exists" || echo "bad the database is missing"
 check() { # name, address, extra curl options
   local name="$1" url="$2"; shift 2
@@ -76,7 +80,9 @@ REMOTE
 RESULTS="$("$FLY" sprites exec ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --no-port-forward --timeout 3m -- bash -lc "$INSIDE" </dev/null 2>/dev/null || true)"
 [[ -n "$RESULTS" ]] || bad "could not run checks inside the Sprite"
 while read -r kind text; do
-  case "$kind" in ok) ok "$text" ;; note) note "$text" ;; bad) bad "$text" ;; esac
+  case "$kind" in ok) ok "$text" ;; note) note "$text" ;; bad) bad "$text" ;;
+    calendar) case "${CODE:-}" in 302|401) ok "the page with your real calendar is private" ;; *) bad "your real calendar is on, and the page is not clearly private: fly sprites config update $SPRITE --url-auth sprite" ;; esac ;;
+  esac
 done <<<"$RESULTS"
 
 if [[ $FAILED == 0 ]]; then echo "Everything checked is working."; else echo "Some checks failed." >&2; exit 1; fi

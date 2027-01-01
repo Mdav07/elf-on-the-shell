@@ -10,12 +10,20 @@ export interface DemoHouse { reset(): Promise<void> }
 export type SampleConnectors = Pick<Connectors, "calendar" | "sheets" | "tasks" | "evidence" | "mail">;
 const KEY = "demo.world";
 const WEEK_KEY = "demo.week";
+const REAL_KEY = "house.realCalendar";
+
+/** Marks the database as real for good. Letters hold real event names, so they must never end up in a sample house, or the other way round. */
+export function claimForRealCalendar(db: Db): void {
+  if (getValue(db, KEY)) throw new Error("This database has sample data in it, so it can't be used with a real calendar. Use another DB_PATH.");
+  setValue(db, REAL_KEY, true);
+}
 
 /**
  * Sample data kept in SQLite, so the whole demo works without a Google account and survives a restart.
  * Nothing leaves the house: "sent" mail is only written down here.
  */
 export function createSampleHouse(db: Db, { timeZone, now = () => new Date() }: { timeZone: string; now?: () => Date }) {
+  if (getValue(db, REAL_KEY)) throw new Error("This database belongs to a real calendar, so it can't be used with sample data. Use another DB_PATH.");
   if (!getValue(db, KEY)) setValue(db, KEY, sampleWorld(now(), timeZone));
 
   const world = (): FakeWorld => getValue<FakeWorld>(db, KEY)!;

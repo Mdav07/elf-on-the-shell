@@ -15,14 +15,22 @@ describe("onboarding pages", () => {
     expect(html).toContain('data-pose="caught"');
     expect(html).not.toContain("elf--animated");
   });
-  it("offers both ways in, and says what stays pretend", () => {
+  it("offers both ways in, and says what is not included", () => {
     const html = renderToStaticMarkup(<Onboarding interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} />);
     expect(html).toContain("Come on in<small>with pretend stuff");
     expect(html).toContain("Take me home<small>with your stuff");
     const home = renderToStaticMarkup(<TakeHomePage onBack={noop} onTry={noop} />);
     expect(home.match(/<li>/g)).toHaveLength(4);
-    expect(home).toContain("Calendar, to-dos and mail stay pretend");
-    expect(home.match(/href="[^"]+"/g)).toEqual([`href="${REPO_URL}"`, 'href="https://fly.io/dashboard"', `href="${REPO_URL}#get-your-own-elf"`]);
+    expect(home).toContain("No to-dos or mail yet");
+    expect(home).toContain("Composio may charge you");
+    expect(home.match(/href="[^"]+"/g)).toEqual([`href="${REPO_URL}"`, 'href="https://fly.io/dashboard"', `href="${REPO_URL}#get-your-own-elf"`, `href="${REPO_URL}#add-your-google-calendar"`]);
+  });
+  it("calls nothing pretend in a copy with real accounts", () => {
+    const html = renderToStaticMarkup(<Onboarding sampleData={false} interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} />);
+    expect(html).toContain("Come on in");
+    expect(html).toContain("untangle the rest");
+    expect(html).not.toContain("to-dos");
+    expect(html).not.toMatch(/pretend|Take me home/);
   });
   it("preselects Helper with real radios and states what is always asked", () => {
     const html = renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />);

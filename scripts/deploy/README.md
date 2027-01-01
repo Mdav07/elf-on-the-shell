@@ -1,6 +1,6 @@
 # Deploying and checking the house
 
-For Madhav, who owns the accounts. Do [docs/setup](../../docs/setup/README.md) first. Never paste a key here or into a command: keys go only into the Fly dashboard. The calendar, to-dos, reminders and evidence use sample data.
+For whoever owns the accounts. Do [docs/setup](../../docs/setup/README.md) first. Never paste a key here or into a command: keys go only into the Fly dashboard. The calendar, to-dos, reminders and evidence use sample data, unless you [use your own calendar](#using-your-own-google-calendar).
 
 1. **Deploy.** Commit first, then:
 
@@ -23,6 +23,23 @@ For Madhav, who owns the accounts. Do [docs/setup](../../docs/setup/README.md) f
 5. **Open it to everyone** by running step 1 again with `--public`, then repeat step 3.
 
 Set `SPRITE` or `FLY_ORG` in front of any script to use another Sprite or organization.
+
+## Using your own Google Calendar
+
+Only for a private copy of your own, never for the public `elf-house`.
+
+1. Link Google Calendar in Composio, and copy the connected account id.
+2. Pick a Sprite name that doesn't start with `elf`, such as `my-elf`.
+3. In the Fly dashboard, add the **Composio Tools** connector with that exact name as its **Name prefix**. Your GitHub and Claude connectors need to reach this Sprite too.
+4. Deploy, with the same `SPRITE` in front of `schedule.sh` and `smoke.sh` afterwards:
+
+       SPRITE=my-elf GOOGLE_CALENDAR_ACCOUNT=ca_123 ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
+
+   The first run creates the Sprite. If it then stops because Composio isn't connected, finish step 3 and run it again.
+
+The deploy stops if the page is public or if it can't tell. Keep it private afterwards: anyone who can open the page can read your letters. `smoke.sh` fails if the page is no longer private.
+
+The elf then looks only at invitations, tomorrow's clashes and your repo, if you connected one. It has no to-do list or mailbox. Letters are kept in `data/calendar.db`, apart from the sample data in `data/elf.db`. Give `GOOGLE_CALENDAR_ACCOUNT` on every deploy: without it, the house goes back to sample data, and your letters stay in their own file.
 
 ## Going back to an earlier version
 
