@@ -1,12 +1,12 @@
 0:00  Madhav: Hi, I'm Madhav.
 0:03  Audrey: And I'm Audrey. This is the Elf on the Shell. It does your life admin while you sleep.
 0:12  Audrey: First, you build your own elf. Pick a hat, a face and a name.
-0:21  Madhav: Then you choose how far to trust it, and give it a few rules, like no early mornings.
-0:32  Madhav: Make it night, and it gets to work on your invitations, your to-dos, and that free trial you forgot to cancel.
-0:43  Audrey: By morning it's hiding somewhere new. It only moves when you aren't looking.
-0:52  Madhav: It leaves you a letter. Anything it can't take back, like an email, it asks about first.
-1:04  Audrey: The rest is already done, in rhyme. Don't like something? Undo it, and next time it asks.
-1:14  Madhav: It writes what it learned in its planner. Change your mind? Cross it out.
-1:23  Audrey: And its house has secrets. It can hide in Santa's workshop, or right inside the Shell.
-1:32  Madhav: And some of its work is real. Claude wrote this fix, and the elf opened a real pull request. It all goes through Sprites connectors, so no keys live in its house.
-1:49  Audrey: Elf on the Shell. Built with Claude, and living on a Fly.io Sprite.
+0:21  Madhav: Then you choose how far to trust it, and give it a few rules. You can even make your own.
+0:33  Madhav: Make it night, and it gets to work on your invitations, your to-dos, and that free trial you forgot to cancel.
+0:44  Audrey: By morning it's hiding somewhere new. It only moves when you aren't looking.
+0:53  Madhav: It leaves you a letter. Anything it can't take back, like an email, it asks about first.
+1:05  Audrey: The rest is already done, in rhyme. Don't like something? Undo it, and next time it asks.
+1:15  Madhav: It writes what it learned in its planner. Change your mind? Cross it out.
+1:24  Audrey: And its house has secrets. It can hide in Santa's workshop, or right inside the Shell.
+1:33  Madhav: And some of its work is real. Claude wrote this fix, and the elf opened a real pull request. It all goes through Sprites connectors, so no keys live in its house.
+1:50  Audrey: Elf on the Shell. Built with Claude, and living on a Fly.io Sprite.

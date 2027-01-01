@@ -1,6 +1,6 @@
 {
   "video": "elf-demo-2.mp4",
-  "seconds": 117,
+  "seconds": 118,
   "width": 1366,
   "height": 864,
   "captionStrip": 96,
@@ -28,35 +28,35 @@
       "line": "You decide how much it may do."
     },
     {
-      "start": 32,
+      "start": 33,
       "line": "Make it night."
     },
     {
-      "start": 43,
+      "start": 44,
       "line": "It only moves when you aren't looking."
     },
     {
-      "start": 52,
+      "start": 53,
       "line": "It asks before anything it can't take back."
     },
     {
-      "start": 64,
+      "start": 65,
       "line": "Undo it, and it learns."
     },
     {
-      "start": 74,
+      "start": 75,
       "line": "Its notes are yours to cross out."
     },
     {
-      "start": 83,
+      "start": 84,
       "line": "Its house has secrets."
     },
     {
-      "start": 92,
+      "start": 93,
       "line": "A real pull request, through Sprites connectors."
     },
     {
-      "start": 109,
+      "start": 110,
       "line": "Elf on the Shell. Lives on a Fly.io Sprite."
     }
   ],
@@ -79,45 +79,45 @@
     {
       "start": 21,
       "who": "Madhav",
-      "line": "Then you choose how far to trust it, and give it a few rules, like no early mornings."
+      "line": "Then you choose how far to trust it, and give it a few rules. You can even make your own."
     },
     {
-      "start": 32,
+      "start": 33,
       "who": "Madhav",
       "line": "Make it night, and it gets to work on your invitations, your to-dos, and that free trial you forgot to cancel."
     },
     {
-      "start": 43,
+      "start": 44,
       "who": "Audrey",
       "line": "By morning it's hiding somewhere new. It only moves when you aren't looking."
     },
     {
-      "start": 52,
+      "start": 53,
       "who": "Madhav",
       "line": "It leaves you a letter. Anything it can't take back, like an email, it asks about first."
     },
     {
-      "start": 64,
+      "start": 65,
       "who": "Audrey",
       "line": "The rest is already done, in rhyme. Don't like something? Undo it, and next time it asks."
     },
     {
-      "start": 74,
+      "start": 75,
       "who": "Madhav",
       "line": "It writes what it learned in its planner. Change your mind? Cross it out."
     },
     {
-      "start": 83,
+      "start": 84,
       "who": "Audrey",
       "line": "And its house has secrets. It can hide in Santa's workshop, or right inside the Shell."
     },
     {
-      "start": 92,
+      "start": 93,
       "who": "Madhav",
       "line": "And some of its work is real. Claude wrote this fix, and the elf opened a real pull request. It all goes through Sprites connectors, so no keys live in its house."
     },
     {
-      "start": 109,
+      "start": 110,
       "who": "Audrey",
       "line": "Elf on the Shell. Built with Claude, and living on a Fly.io Sprite."
     }
