@@ -15,7 +15,7 @@ Due before midnight Pacific, Friday January 1, 2027.
 
 **Connectors used:** GitHub and Anthropic (Claude).
 
-Proven on December 31 at 7:08 PM Central, in a night on the public site running 6dc73d0: Claude judged the to-dos and wrote a fix for issue #1, the tests passed, and the elf opened [pull request #5](https://github.com/Mdav07/holly-party-kit/pull/5) through the GitHub connector. It shows Madhav's GitHub name, because the connector uses that account. Pull request #4 there is from a stranger, not the elf.
+Proven on December 31 at 7:08 PM Central, in a night on the public site running 6dc73d0: Claude judged the to-dos and wrote a fix for issue #1, the tests passed, and the elf opened a pull request through the GitHub connector. Each night closes the last one and may open a new one, so link to [the full list](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07), not to one number. They show Madhav's GitHub name, because the connector uses that account. Pull request #4 in that repo is from a stranger, not the elf.
 
 **Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
 
@@ -35,7 +35,7 @@ For Bluesky, LinkedIn or Reddit, check how Fly.io is tagged there, and add:
 
 > It asks before anything big, and most of what it does can be undone. The demo uses made-up data, so poke everything. Especially the presents.
 
-Attach the demo video, narrated if there is a recording (the `demo-recorder` branch has the page that makes one), or three screenshots: the night scene, the elf hiding, and a question card.
+Attach the demo video: `elf-demo-final.mp4` once both voices are in (the `demo-recorder` branch has the page that records each person and the script that joins them), or the silent captioned `elf-demo-2.mp4` from the `demo-video` branch, or three screenshots: the night scene, the elf hiding, and a question card.
 
 ## Before sending
 
