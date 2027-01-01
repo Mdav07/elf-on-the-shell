@@ -22,6 +22,15 @@ const STICKERS: Record<Area | "prank", ReactNode> = {
       <path d="M40 41 h.01 M40 51 h.01" stroke={c.berry} strokeWidth={7} />
     </>
   ),
+  reminders: (
+    <>
+      <path d="M40 10 V18" />
+      <path d="M16 58 C24 50 20 36 24 28 C30 15 50 15 56 28 C60 36 56 50 64 58Z" fill={c.mustard} />
+      <path d="M33 62 C34 72 46 72 47 62" fill={c.berry} />
+      <path d="M35 36 h.01 M46 36 h.01" strokeWidth={6} />
+      <path d="M35 44 Q40 49 46 44" fill="none" strokeWidth={3} />
+    </>
+  ),
   party: (
     <>
       <path d={cane} fill="none" strokeWidth={21} />
@@ -48,7 +57,7 @@ const STICKERS: Record<Area | "prank", ReactNode> = {
   ),
 };
 
-const ARROWS = { more: "M7 16 h.01 M16 16 h.01 M25 16 h.01", close: "M8 8 L24 24 M24 8 L8 24", up: "M8 20 L16 12 L24 20", back: "M12 8 L6 14 L12 20 M6 14 H19 C28 14 28 25 19 25 H13" };
+const ARROWS = { play: "M11 7 L25 16 L11 25Z", stop: "M9 9 H23 V23 H9Z", more: "M7 16 h.01 M16 16 h.01 M25 16 h.01", close: "M8 8 L24 24 M24 8 L8 24", up: "M8 20 L16 12 L24 20", back: "M12 8 L6 14 L12 20 M6 14 H19 C28 14 28 25 19 25 H13" };
 
 export function Arrow({ kind }: { kind: keyof typeof ARROWS }) {
   return (

@@ -19,7 +19,7 @@ export const PokesContext = createContext<Pokes>({ open: new Set(), poke: () => 
 export const useOpen = (poke: Poke) => useContext(PokesContext).open.has(poke);
 
 /** Something in the room that reacts to a click. Never wrap the elf in one: it is a button itself. */
-export function Pokable({ id, children }: { id: Poke; children: ReactNode }) {
+export function Pokable({ id, label, children }: { id: Poke; label?: string | undefined; children: ReactNode }) {
   const { open, poke } = useContext(PokesContext);
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -27,7 +27,7 @@ export function Pokable({ id, children }: { id: Poke; children: ReactNode }) {
     poke(id);
   };
   return (
-    <g className="room__poke" role="button" tabIndex={0} aria-label={POKES[id].name} aria-pressed={open.has(id)} onClick={() => poke(id)} onKeyDown={onKeyDown}>
+    <g className="room__poke" role="button" tabIndex={0} aria-label={label ?? POKES[id].name} aria-pressed={open.has(id)} onClick={() => poke(id)} onKeyDown={onKeyDown}>
       {children}
     </g>
   );
@@ -61,6 +61,8 @@ export interface RoomProps {
   news: FridgeNews | null;
   /** How many plans it changed last night. */
   plans: number;
+  /** The elf has notes about its person, which stick out of the planner. */
+  noted: boolean;
   hiding: Spot | null;
   /** The elf has just been found. */
   sheepish: boolean;
@@ -70,13 +72,13 @@ export interface RoomProps {
 
 export type SideRoomProps = Pick<RoomProps, "hiding" | "sheepish" | "wrapElf">;
 
-export function Room({ light, minutes, prank, news, plans, hiding, sheepish, wrapElf }: RoomProps) {
+export function Room({ light, minutes, prank, news, plans, noted, hiding, sheepish, wrapElf }: RoomProps) {
   const at = (spot: HidingSpot, elf: ReactNode) => (hiding === spot ? wrapElf(elf) : null);
   return (
     <>
       <Walls />
       <Window light={light}>{at("window", <Peek sheepish={sheepish} x={360} y={291} width={140} />)}</Window>
-      <Bookshelf plans={plans}>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
+      <Bookshelf plans={plans} noted={noted}>{at("bookshelf", <Peek sheepish={sheepish} x={132} y={352} width={122} />)}</Bookshelf>
       <Fireplace minutes={minutes} lit={hiding !== "fireplace"}>{at("fireplace", <Peek sheepish={sheepish} x={610} y={402} width={130} upsideDown />)}</Fireplace>
       <StringLights tangled={prank === "tangled-lights"} />
       <Stockings upsideDown={prank === "upside-down-stocking"}>{at("stocking", <Peek sheepish={sheepish} x={497} y={336} width={92} />)}</Stockings>
@@ -210,7 +212,7 @@ function Books({ x, y, spec }: { x: number; y: number; spec: readonly [w: number
   );
 }
 
-function Bookshelf({ plans, children }: { plans: number; children: ReactNode }) {
+function Bookshelf({ plans, noted, children }: { plans: number; noted: boolean; children: ReactNode }) {
   const shaken = useOpen("globe");
   return (
     <g>
@@ -236,16 +238,16 @@ function Bookshelf({ plans, children }: { plans: number; children: ReactNode }) 
         </g></g>
       </Pokable>
       <Books x={122} y={566} spec={[[22, 50, c.mustard], [26, 56, c.sky], [20, 46, c.berry], [22, 52, c.plum]]} />
-      <Planner plans={plans} />
+      <Planner plans={plans} noted={noted} />
     </g>
   );
 }
 
 /** A desk calendar. Open, it has one tick for each plan the elf changed last night. */
-function Planner({ plans }: { plans: number }) {
+function Planner({ plans, noted }: { plans: number; noted: boolean }) {
   const open = useOpen("planner");
   return (
-    <Pokable id="planner">
+    <Pokable id="planner" label={noted ? "The planner, with the elf's notes about you" : undefined}>
       {/* Easier to hit with a thumb */}
       <rect x={46} y={500} width={72} height={68} fill="transparent" />
       <g className={open ? "room__pop" : undefined}>
@@ -266,6 +268,7 @@ function Planner({ plans }: { plans: number }) {
           </>
         ) : (
           <>
+            {noted && <path d="M84 522 V496 H102 L108 502 V522Z M90 505 H101 M90 512 H101" fill={c.mustard} {...thin} />}
             <rect x={56} y={518} width={52} height={48} rx={6} fill={c.paper} {...thin} />
             <path d="M56 533 V524 Q56 518 62 518 H102 Q108 518 108 524 V533Z" fill={c.berry} {...thin} />
             <path d="M68 545 h.01 M82 545 h.01 M96 545 h.01 M68 556 h.01 M82 556 h.01" stroke={c.ink} strokeWidth={5.5} />

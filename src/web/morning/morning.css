@@ -78,6 +78,9 @@
 .m-sticker { width: 40px; height: 40px; overflow: visible; rotate: -8deg; filter: drop-shadow(0 2px 1px rgb(74 43 42 / 0.3)); }
 .m-sticker__edge * { fill: var(--c-white); stroke: var(--c-white); stroke-width: 15px; stroke-dasharray: none; }
 
+.m-aloud { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.5rem; }
+.m-aloud .t-button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem; font-size: 1.05rem; }
+
 /* Each item is one line on a hand-ticked list */
 .m-entries { list-style: none; }
 .m-entry { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 0 0.7rem; margin-top: 0.55rem; }
@@ -90,7 +93,7 @@
 .m-entry[data-status="undone"] .m-plain { text-decoration: line-through; text-decoration-thickness: 2px; }
 .m-tools { display: flex; align-items: center; gap: 0.4rem; }
 .m-tools { grid-column: 3; }
-.m-entry > .m-problem, .m-entry > .m-panel { grid-column: 2 / -1; }
+.m-entry > .m-problem, .m-entry > .m-noted, .m-entry > .m-panel { grid-column: 2 / -1; }
 .m-more {
   flex: none;
   width: 44px;
@@ -104,13 +107,14 @@
 }
 .m-arrow { display: block; width: 26px; height: 26px; margin: auto; }
 .m-undo .m-arrow { display: none; }
-.m-undo { min-height: 40px; padding: 0.25em 1em; font-size: 1rem; }
+.m-undo, .m-forget { min-height: 44px; padding: 0.25em 1em; font-size: 1rem; }
 .m-final { color: var(--c-ink-soft); font-size: 1rem; }
 .m-panel { display: grid; justify-items: start; gap: 0.35rem; margin-bottom: 0.5rem; font-size: 1rem; }
 .m-panel[hidden] { display: none; }
 .m-evidence { padding-left: 1.2rem; }
 .m-panel summary { width: fit-content; padding-block: 0.5rem; cursor: pointer; }
 .m-rest .m-panel { list-style: none; }
+.m-entry > .m-links { grid-column: 2 / -1; display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 1rem; overflow-wrap: anywhere; }
 .m-words { display: grid; gap: 0.3rem; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 0.5rem 0.8rem; border-radius: 8px; background: var(--c-paper-deep); font-size: 1rem; }
 .m-words > div:not(:last-child) { display: flex; gap: 0.5rem; }
 .m-words dt { font-weight: 800; }

@@ -55,7 +55,7 @@ setting ELF_REST_MINUTES "${ELF_REST_MINUTES:-}"
 setting ELF_ON_SPRITE 1
 HOUSE_URL="$("$FLY" sprites url ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" | grep -oE 'https://[^[:space:]]+' | head -1 || true)"
 setting HOUSE_URL "$HOUSE_URL"
-for pair in github:GITHUB openrouter:OPENROUTER claude:CLAUDE discord:DISCORD; do
+for pair in github:GITHUB openrouter:OPENROUTER claude:CLAUDE discord:DISCORD deepgram:DEEPGRAM; do
   name="${pair%%:*}"
   url="$("$FLY" sprites connectors find ${ORG[@]+"${ORG[@]}"} -s "$SPRITE" --json "$name" \
     | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(r.match==="connected"&&r.connector?.gateway_base_url||"")})')" || url=""

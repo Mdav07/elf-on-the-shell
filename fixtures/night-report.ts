@@ -78,7 +78,7 @@ export const nightReport: NightReport = {
 };
 
 export const houseStates = {
-  empty: { status: "idle", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: null, isReplay: false, currentChore: null, demo: { nextRunAt: null, runsLeftToday: 20, sampleData: true } },
-  morning: { status: "idle", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: nightReport, isReplay: false, currentChore: null, demo: { nextRunAt: null, runsLeftToday: 19, sampleData: true } },
-  running: { status: "running", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: nightReport, isReplay: false, currentChore: "todos", demo: { nextRunAt: null, runsLeftToday: 18, sampleData: true } },
+  empty: { status: "idle", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: null, isReplay: false, currentChore: null, learned: [], demo: { nextRunAt: null, runsLeftToday: 20, sampleData: true } },
+  morning: { status: "idle", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: nightReport, isReplay: false, currentChore: null, learned: [], demo: { nextRunAt: null, runsLeftToday: 19, sampleData: true } },
+  running: { status: "running", settings: { onboarded: true, trustLevel: "helper", inviteRules: null }, report: nightReport, isReplay: false, currentChore: "todos", learned: [], demo: { nextRunAt: null, runsLeftToday: 18, sampleData: true } },
 } satisfies Record<string, HouseState>;

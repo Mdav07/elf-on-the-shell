@@ -6,7 +6,9 @@ import { TRUST_LEVELS, type InviteRules, type HouseState } from "../shared/types
 import { getLatestReport, getSettings, getValue, saveSettings, setValue } from "./db/index.ts";
 import { elfInput } from "./elf.ts";
 import { ActionStateError, errorText, execute, getAction, refreshReport, refuse, undo } from "./gate/log.ts";
+import { forget, forgetAll, learn, learnedKinds } from "./learned.ts";
 import { contextFor, currentChore, isRunning, NightBusyError, recoverStaleNight, startNight, type RunnerDeps } from "./runner/index.ts";
+import { audioResponse, readLetter } from "./voice.ts";
 import { ConflictError } from "./connectors/types.ts";
 
 export interface DemoGuard {
@@ -27,6 +29,7 @@ const interpretedKey = (text: string) => `rules.interpreted.${text}`;
 const Onboarding = z.object({ trustLevel: z.enum(TRUST_LEVELS), inviteRules: z.object({ text: z.string().max(MAX_RULES) }), elf: z.unknown().optional() });
 const RulesText = z.object({ text: z.string().trim().max(MAX_RULES) });
 const Answer = z.object({ approve: z.boolean() });
+const Forget = z.object({ kind: z.string().max(40) });
 
 export function houseState(deps: AppDeps): HouseState {
   const { db } = deps;
@@ -37,7 +40,7 @@ export function houseState(deps: AppDeps): HouseState {
   return {
     status: last?.status === "running" ? "running" : last?.status === "failed" ? "failed" : "idle",
     settings: getSettings(db), report: report && refreshReport(db, report),
-    isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db),
+    isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db), learned: learnedKinds(db), voice: deps.connectors.voice !== undefined,
     demo: { nextRunAt: demo.nextRunAt, runsLeftToday: demo.runsLeftToday, sampleData: deps.demo.sampleData },
   };
 }
@@ -82,6 +85,18 @@ export function createApp(deps: AppDeps): Hono {
   app.get("/api/health", (c) => c.json({ ok: true }));
   app.get("/api/house", (c) => c.json(houseState(deps)));
 
+  app.get("/api/letter/voice", async (c) => {
+    const { voice } = deps.connectors;
+    if (!voice) return fail(c, "I don't have a voice here.", 404);
+    try {
+      const audio = await readLetter(db, voice);
+      return audio ? audioResponse(audio, c.req.header("range")) : fail(c, "There's no letter to read.", 404);
+    } catch (error) {
+      log(`Voice failed: ${errorText(error)}`);
+      return fail(c, "I lost my voice. Please try again.", 502);
+    }
+  });
+
   app.post("/api/rules/interpret", async (c) => {
     const input = await body(c, RulesText);
     if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
@@ -112,6 +127,8 @@ export function createApp(deps: AppDeps): Hono {
     if (!rules) return fail(c, "Please check how I understood your rules first.", 409);
     const confirmedAt = (deps.now ?? (() => new Date()))().toISOString();
     saveSettings(db, { onboarded: true, trustLevel: input.trustLevel, inviteRules: { ...rules, confirmedAt }, elf });
+    // The public house is shared, so a new visitor's elf starts with a blank page.
+    if (deps.allowedRuleTexts) forgetAll(db);
     return c.json(houseState(deps));
   });
 
@@ -144,6 +161,15 @@ export function createApp(deps: AppDeps): Hono {
     if (!stored) return fail(c, "I can't find that.", 404);
     if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
     await undo(db, stored.id, choreFor(stored.chore), context(stored.runId));
+    learn(db, stored.action.payload.kind);
+    return c.json(houseState(deps));
+  });
+
+  app.post("/api/learned/forget", async (c) => {
+    const input = await body(c, Forget);
+    if (!input) return fail(c, "I can't find that note.", 400);
+    if (isRunning(db)) return fail(c, "The elf is already at work. Try again in the morning.", 409);
+    forget(db, input.kind);
     return c.json(houseState(deps));
   });
 

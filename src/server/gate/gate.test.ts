@@ -25,6 +25,19 @@ test("Helper does reversible things and asks before contacting people", () => {
   expect(run(action(decline), "helper")).toMatchObject({ verdict: "ask", rule: "contacts-people" });
   expect(run(action(nudge), "helper").verdict).toBe("ask");
 });
+test("learning from an undo only ever adds questions", () => {
+  const all = [complete, decline, nudge, freeform, pr("demo/repo"), pr("other/repo")];
+  const kinds = all.map((p) => p.kind);
+  for (const trustLevel of ["watch", "helper", "trusted"] as const) {
+    for (const payload of all) {
+      const before = decideAll([action(payload)], { trustLevel, repo: "demo/repo" })[0]!;
+      const after = decideAll([action(payload)], { trustLevel, repo: "demo/repo", learned: kinds })[0]!;
+      if (before.verdict === "allow") expect(after).toMatchObject({ verdict: "ask", rule: "learned" });
+      else expect(after).toEqual(before);
+    }
+  }
+  expect(decideAll([action()], { trustLevel: "helper", repo: "", learned: ["calendar.move"] })[0]!.verdict).toBe("allow");
+});
 test("Trusted also sends routine replies", () => {
   expect(run(action(decline, { contactsPeople: true, reversible: false }), "trusted").verdict).toBe("allow");
   expect(run(action(nudge, { contactsPeople: true, reversible: false }), "trusted").verdict).toBe("allow");

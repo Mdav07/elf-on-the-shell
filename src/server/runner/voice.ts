@@ -30,6 +30,10 @@ const AREA: Record<ChoreId, { looked: string; quiet: string; busy: string; askin
     looked: "your to-dos", quiet: "Your list looks quite lively, so I let it be. I hung one small bauble on number three.",
     busy: "Your list had some cobwebs, so I took my broom, and swept out a corner to give you some room.", asking: "Is this one all finished? I'd rather ask you.",
   },
+  reminders: {
+    looked: "what you might forget", quiet: "No bills in the snow and no trials to end. I had a mince pie with a gingerbread friend.",
+    busy: "I tied you some strings so you won't be too late, and wrote every one on your list with its date.", asking: "This might slip your mind. Shall I see to it, too?",
+  },
   calendar: {
     looked: "tomorrow's calendar", quiet: "I sledded your day from the start to the end. Not one single bump, not one hairpin bend!",
     busy: "I sledded your day and went bump, bonk and boing! So I moved a few things to keep everything going.", asking: "Two plans in one spot! Which is it, of the two?",

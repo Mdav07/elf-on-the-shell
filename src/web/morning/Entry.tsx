@@ -4,18 +4,20 @@ import { Button } from "../theme";
 import { Arrow, Mark, Sticker } from "./Art";
 import { EvidenceList, ExactWords, OutsideLink } from "./Details";
 import { MoreButton, useMore } from "./More";
-import { doneRhyme, pastLine, plainLine, safeLink, statusText, undoNote, type Area } from "./note";
+import { doneRhyme, isGitHub, pastLine, plainLine, safeLink, statusText, undoNote, type Area } from "./note";
 import { useTask } from "./useTask";
 
 export interface EntryProps {
   area: Area;
   item: ReportedAction;
+  /** The elf wrote this kind of change down, to ask first next time. */
+  noted: boolean;
   onUndo: (id: string) => Promise<void>;
   announce: (text: string) => void;
 }
 
 /** One line of the letter: what happened to one thing. The rest waits behind "More". */
-export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
+export function Entry({ area, item: reported, noted, onUndo, announce }: EntryProps) {
   const { state, run } = useTask();
   const more = useMore();
   const line = useRef<HTMLParagraphElement>(null);
@@ -28,6 +30,7 @@ export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
   const done = item.status === "done";
   const rhyme = doneRhyme(item);
   const failed = item.status === "failed";
+  const onGitHub = isGitHub(item.resultUrl);
   const pending = state.phase === "pending";
   const conflict = state.phase === "conflict";
 
@@ -59,14 +62,16 @@ export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
           </Button>
         )}
       </div>
+      {item.status === "undone" && noted && <p className="m-noted m-rhyme">Noted! Next time I'll ask you first.</p>}
       {done && conflict && <p className="m-problem"><b>Not undone.</b> This changed after I touched it, so I left it alone.</p>}
       {done && state.phase === "error" && <p className="m-problem"><b>I couldn't confirm the undo.</b> {state.message}</p>}
+      {onGitHub && <p className="m-links"><OutsideLink url={item.resultUrl}>See it on GitHub</OutsideLink></p>}
       <div className="m-panel" {...more.panel}>
         {!failed && detail && <p>{detail}</p>}
         {action.reason && <p><b>Why:</b> {action.reason}</p>}
         <ExactWords payload={action.payload} />
         <EvidenceList action={action} />
-        {safeLink(item.resultUrl) && <p><OutsideLink url={item.resultUrl}>See the result</OutsideLink></p>}
+        {safeLink(item.resultUrl) && !onGitHub && <p><OutsideLink url={item.resultUrl}>See the result</OutsideLink></p>}
         {note && <p>{note}</p>}
       </div>
     </li>

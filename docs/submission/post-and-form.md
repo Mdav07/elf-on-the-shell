@@ -11,11 +11,11 @@ Due before midnight Pacific, Friday January 1, 2027.
 - **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf that lives on a Fly.io Sprite and does your life admin while you sleep, but only moves when you aren't looking. It balances party signups, answers invitations by your rules, tidies to-dos and untangles tomorrow's calendar, then leaves a rhyming letter and asks before anything big. The public demo uses made-up data. It reads the issues and pull requests of a real demo GitHub repo through a Sprites connector.
+> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of invitations, to-dos, calendar clashes and things about to be forgotten, and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges.
 
-**Connectors used:** GitHub.
+**Connectors used:** GitHub and Anthropic (Claude).
 
-Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, replace the last sentence of the description with: "It also fixes small issues in a demo GitHub repo by opening pull requests, and never merges them."
+Proven on December 31 at 7:08 PM Central, in a night on the public site running 6dc73d0: Claude judged the to-dos and wrote a fix for issue #1, the tests passed, and the elf opened [pull request #5](https://github.com/Mdav07/holly-party-kit/pull/5) through the GitHub connector. It shows Madhav's GitHub name, because the connector uses that account. Pull request #4 there is from a stranger, not the elf.
 
 **Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
 
@@ -40,6 +40,7 @@ Attach the demo video, narrated if there is a recording (the `demo-recorder` bra
 ## Before sending
 
 - [x] Both repos are public: `elf-on-the-shell` and `holly-party-kit`
-- [ ] The demo URL opens in a private window on a phone, and a night runs
-- [ ] At least one Sprites connector has made a real call, and only working ones are named
+- [x] The demo URL opens signed out at laptop and phone sizes
+- [x] A night runs on the public site, signed out, from setup to undo
+- [x] At least one Sprites connector has made a real call, and only working ones are named
 - [ ] The post includes the demo and tags Fly.io

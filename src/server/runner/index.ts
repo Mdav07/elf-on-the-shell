@@ -5,6 +5,7 @@ import type { Connectors } from "../connectors/types.ts";
 import { getLatestReport, getSettings, getValue, setValue, type Db } from "../db/index.ts";
 import { decideAll, isSensitive } from "../gate/index.ts";
 import { errorText, execute, publicError, record, recoverInterrupted, toReported } from "../gate/log.ts";
+import { learnedKinds } from "../learned.ts";
 import { pingUrgent } from "../notify/index.ts";
 import { decorate, failedLine, summarize } from "./voice.ts";
 
@@ -115,7 +116,7 @@ async function runChore(deps: RunnerDeps, chore: Chore, ctx: ChoreContext): Prom
     if (plan.actions.some((a) => a.chore !== chore.id)) throw new Error(`${chore.id} proposed another chore's action`);
     // No jokes about sensitive things.
     const planned = plan.actions.map((a) => (isSensitive(a) ? { ...a, sensitive: true, rhyme: "" } : a));
-    const decisions = decideAll(planned, { trustLevel: ctx.settings.trustLevel, repo: ctx.config.repo });
+    const decisions = decideAll(planned, { trustLevel: ctx.settings.trustLevel, repo: ctx.config.repo, learned: learnedKinds(deps.db) });
     for (const [index, action] of planned.entries()) {
       const decision = decisions[index]!;
       const { stored, isNew } = record(deps.db, ctx.runId, action, decision);

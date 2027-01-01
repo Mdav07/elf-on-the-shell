@@ -62,7 +62,7 @@ export const codeFixes: Chore<CodeGathered> = {
     const isSmall = (issue: Issue) => issue.title.length + issue.body.length <= MAX_ISSUE_CHARS;
     const issues = labeled.filter((i) => !isWaiting(i) && isSmall(i)).slice(0, MAX_ISSUES);
     const skipped = labeled.filter((i) => isWaiting(i) || !isSmall(i))
-      .map((i) => ({ target: issueName(i), reason: isWaiting(i) ? WAITING : "It is too long to be a small fix." }));
+      .map((i) => ({ target: issueName(i), reason: isWaiting(i) ? WAITING : "It is too long to be a small fix.", url: i.url }));
 
     const allPaths = await github.listFiles(repo);
     const hint = issues.map((i) => `${i.title}\n${i.body}`).join("\n");
@@ -89,7 +89,7 @@ export const codeFixes: Chore<CodeGathered> = {
         if (!(error instanceof ModelUnavailable)) throw error;
         console.error("The code part stopped:", error.message, error.cause instanceof Error ? error.cause.name : "");
         // The issues were really read, so say so, and say plainly that nothing was fixed.
-        return { actions: [], skipped: [...skipped, ...gathered.issues.map((i) => ({ target: issueName(i), reason: "I read it, but I can't write fixes right now." }))] };
+        return { actions: [], skipped: [...skipped, ...gathered.issues.map((i) => ({ target: issueName(i), reason: "I can't write fixes right now.", url: i.url }))] };
       }
       if ("action" in result) return { actions: [result.action], skipped };
       skipped.push(result.skip);

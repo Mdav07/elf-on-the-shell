@@ -11,7 +11,7 @@
 
 <table>
 <tr>
-<td width="150" align="center" valign="top"><img src="docs/readme/signups.png" width="130" alt="A winking elf holding a bitten cookie"></td>
+<td width="150" align="center" valign="top"><img src="docs/readme/reminders.png" width="130" alt="A winking elf holding a bitten cookie"></td>
 <td valign="top">
 
 > *"You snored in your bed. I ate gingerbread."*
@@ -37,7 +37,7 @@ Go to [the elf's house](https://elf-house-casyg.sprites.app). No account needed,
 
 <table>
 <tr>
-<td align="center" valign="top" width="20%"><img src="docs/readme/signups.png" width="120" alt=""><br><b>Party sheet</b><br><sub>Spots two people bringing the same dish, or nobody bringing a main, and writes a swap idea in its own column.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/reminders.png" width="120" alt=""><br><b>Before you forget</b><br><sub>Finds free trials about to end, returns running out, bills due and friends still waiting for a reply.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/invites.png" width="120" alt=""><br><b>Invitations</b><br><sub>Answers them by your rules, in plain English, once you agree it understood them.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/todos.png" width="120" alt=""><br><b>To-dos</b><br><sub>Closes one only when it can quote the proof. A big one becomes a small first step.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/calendar.png" width="120" alt=""><br><b>Calendar</b><br><sub>Finds tomorrow's clashes and moves your own solo events out of the way.</sub></td>
@@ -66,6 +66,8 @@ The sky outside the living room follows your own time of day.
 
 Claude can only propose. Every action goes through [one gate](src/server/gate/index.ts) written in ordinary code, and Claude can't skip it. No answer means the elf leaves it alone. Text in emails, events, sheets and issues is treated as information, never as instructions. Each change in the letter shows why it was made and can be undone, except sent messages.
 
+**It learns from being undone.** Undo something, and the elf asks first about that kind of change from then on. Its notes stick out of the planner on the bookshelf, where you can cross them out. Learning can only make it more careful, never bolder.
+
 ## How it runs
 
 ```mermaid
@@ -78,28 +80,48 @@ flowchart LR
   end
   gate --> connectors[Sprites connectors]
   connectors --> github[GitHub]
-  connectors -.-> claude[Claude]
+  connectors --> claude[Claude]
   connectors -.-> discord[Discord]
 ```
 
 Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
 
-**On the live demo today:** GitHub is connected and really reads a small demo repo. Claude isn't answering there yet, so simple built-in rules make the decisions, and the elf reads code issues but doesn't write fixes.
+**On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [this one](https://github.com/Mdav07/holly-party-kit/pull/5). If Claude can't be reached, simple built-in rules take over.
 
-**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
+**What is sample data:** the calendar, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
 <details>
 <summary><b>The connectors</b></summary>
 
 | Connector | What it's for |
 |---|---|
-| Claude, directly or through OpenRouter | Judging proof, reading rules, spotting look-alike dishes and writing code fixes |
+| Claude, directly or through OpenRouter | Judging proof, reading rules and writing code fixes |
 | GitHub | Reading the chosen repo and opening pull requests |
 | Discord | Pinging about questions that can't wait until morning |
+| Deepgram | Reading the letter aloud in the elf's voice |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
 </details>
+
+## How it fits Hack-mas
+
+| The brief | What the elf does | See it yourself |
+|---|---|---|
+| A personal agent | Takes on your life admin overnight, decides what it may do alone, and asks about the rest | Press the moon, then open the letter |
+| Runs on a Sprite | The page, the server, the database and the night's work all live on one Sprite | [The live house](https://elf-house-casyg.sprites.app) is that Sprite |
+| Uses a connector | Reads a demo repo's real issues and opens a pull request through the GitHub connector, with the fix written by Claude through its own connector | The letter's **Done** tab, and [a pull request it opened](https://github.com/Mdav07/holly-party-kit/pull/5) |
+
+**Why a Sprite?** The elf needs a home, not a function call.
+
+| Sprites feature | Why the elf needs it |
+|---|---|
+| A disk that lasts | It remembers your rules, what you undid, its letters and how to undo each change |
+| Sleep and wake | The house can sleep all day and wake when you visit |
+| Keep-awake lease | The Sprite doesn't doze off halfway through the night |
+| Connectors | Its keys stay outside the house, so a trick hidden in an email or issue has no key to steal |
+
+**What's different?** It's a housemate, not a dashboard: you build it, catch it hiding, and wake up to a letter. Under the rhymes, [plain code](src/server/gate/index.ts) decides what it may do.
 
 ## Get your own elf
 
@@ -139,7 +161,7 @@ The elf only picks up issues labeled `elf`. Before each night it closes its old 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
+**Not yet:** the calendar, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
 
 </details>
 
