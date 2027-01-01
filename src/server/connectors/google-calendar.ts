@@ -7,7 +7,9 @@ const TOOLS_VERSION = "20261221_00";
 const MAX_PAGES = 10;
 
 const when = z.object({ date: z.string().optional(), dateTime: z.string().optional(), timeZone: z.string().optional() })
-  .refine((t) => !Number.isNaN(Date.parse(t.dateTime ?? t.date ?? "")), "has no usable time");
+  .refine((t) => !Number.isNaN(Date.parse(t.dateTime ?? t.date ?? "")), "has no usable time")
+  // Without one, the server would read the time in its own zone.
+  .refine((t) => !t.dateTime || /(Z|[+-]\d\d:\d\d)$/i.test(t.dateTime), "has no offset");
 const response = z.enum(["needsAction", "accepted", "tentative", "declined"]);
 const eventShape = z.object({
   id: z.string().min(1), etag: z.string().min(1), status: z.enum(["confirmed", "tentative", "cancelled"]).default("confirmed"),
@@ -86,7 +88,7 @@ export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: { b
       // The change went through, so its own reply will do. Calling this a failure would lose the undo.
       try { return toEvent(unwrap(reply, "id")); } catch { throw error; }
     });
-    if (done(event)) return event;
+    if (event.id === id && event.status !== "cancelled" && done(event)) return event;
     throw failure ?? new Error("Google Calendar accepted the change, but the event is not as expected");
   }
 

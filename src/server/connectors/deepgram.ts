@@ -10,7 +10,7 @@ export function createVoice({ baseUrl, model = MODEL, fetch: doFetch = fetch }: 
   return {
     async speak(text) {
       const response = await doFetch(url, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(20_000),
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }), signal: AbortSignal.timeout(45_000),
       });
       if (!response.ok) throw new GatewayError(response.status, `Deepgram failed (${response.status}): ${(await response.text()).slice(0, 200)}`);
       const type = response.headers.get("content-type") ?? "";
