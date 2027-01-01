@@ -147,17 +147,31 @@ Then open http://localhost:8080. Without connectors it uses only the sample data
 
 Everyone runs their own copy, on their own private [Sprite](https://sprites.dev), with their own accounts:
 
-1. Copy this repo with `git clone https://github.com/Mdav07/elf-on-the-shell`. Install Node and the [Fly command line tool](https://fly.io/docs/flyctl/install/), then sign in with `fly auth login`.
-2. In the Fly dashboard, connect any of GitHub, Claude and Discord. You sign in there, so your keys never touch this repo or the Sprite. [The setup guide](docs/setup/README.md) has the steps.
+1. Install Node 22.13 or newer and the [Fly command line tool](https://fly.io/docs/flyctl/install/). Then copy this repo and sign in:
+
+   ```sh
+   git clone https://github.com/Mdav07/elf-on-the-shell
+   cd elf-on-the-shell
+   fly auth login
+   ```
+
+2. In the Fly dashboard, connect GitHub and Claude. Set **Name prefix** to `elf-` on each one: without it, your Sprite can't use the connector. You sign in there, so your keys never touch this repo or the Sprite. [The setup guide](docs/setup/README.md) has the steps, and the optional connectors.
 3. Commit any changes, then run the deploy with your own time zone and the one repo it may fix:
 
    ```sh
    ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
    ```
 
-4. Run `scripts/deploy/schedule.sh` to have it work every night. It starts paused, so you can try one night first.
+4. Open the address it prints, sign in to Fly if asked, and finish meeting your elf. Until you do, its nights do nothing.
+5. To have it work every night at 3 AM, run this with the same time zone. It starts paused, and prints the commands to try one night and to turn it on:
 
-The elf only picks up issues labeled `elf`. Before each night it closes its old pull requests, meaning any open one on a branch starting with `elf/`, so merge the ones you like first.
+   ```sh
+   ELF_TIME_ZONE=America/New_York scripts/deploy/schedule.sh
+   ```
+
+Connected something later? Run the deploy again so the elf can use it.
+
+The elf only picks up issues labeled `elf`. It checks each fix with `npm test`, with no network and nothing installed. If those tests can't run or don't pass, it asks you before opening a pull request. Before each night it closes its old pull requests, meaning any open one on a branch starting with `elf/`, so merge the ones you like first.
 
 The address stays private unless you add `--public`.
 

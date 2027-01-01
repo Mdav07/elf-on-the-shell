@@ -2,13 +2,13 @@
 
 Do these in order. Never paste a key or token into chat, the repo or a terminal command: type it only into the page named in the step.
 
-1. **Sign in to the Fly CLI.** Run `~/.fly/bin/fly auth login` and approve it in the browser.
+1. **Sign in to the Fly CLI.** Run `fly auth login` and approve it in the browser.
 2. **Choose the Google route.** Fly has not enabled the Google Workspace connector for this account. The options are:
    - Sample calendar, sheet and to-dos stored on the Sprite. This is ready soonest.
    - Ask support@fly.io to enable the connector. It may not arrive before the deadline.
 3. **Create a small demo repo on GitHub** for the elf to fix, with a few planted issues labeled `elf`.
    Prefer a separate GitHub account that can reach only that repo. The connector gets the permissions of whoever approves it. Our code refuses other repos, but a separate account limits the damage if that code is ever bypassed.
-4. **Add the connectors** in the [Fly dashboard](https://fly.io/dashboard) under **Sprites → Connectors → Add connector**. For each one, set **Name prefix** to `elf-` so no other Sprite can use it.
+4. **Add the connectors** in the [Fly dashboard](https://fly.io/dashboard) under **Sprites → Connectors → Add connector**. For each one, set **Name prefix** to `elf-`. With no prefix and no labels, no Sprite can use it, not even the elf's. If you already deployed, deploy again afterwards.
    - **GitHub:** approve with the account from step 3.
    - **Claude:** link your Claude organization or enter an API key. Set a monthly spend cap if you link it.
    - **OpenRouter, instead of Claude:** turn on the one managed by Fly. It runs the same Claude model, needs no other account, and its use goes on your Fly bill, so set a spending limit. If both are connected, the elf uses OpenRouter. A Claude subscription can't be linked: the Claude connector needs API credit or an API key.
@@ -25,7 +25,9 @@ This creates a Sprite named `elf-house` if needed, builds the current commit, an
 
 To run the elf every night at 3 AM Central, after the first deploy:
 
-    scripts/deploy/schedule.sh
+    ELF_TIME_ZONE=America/Chicago scripts/deploy/schedule.sh
+
+Use the same `ELF_TIME_ZONE` for both scripts; each falls back to Central time. Finish the elf's setup on the page first, because until then its nights do nothing.
 
 It saves the schedule paused, so you can try one run before turning it on. The script prints both commands.
 
