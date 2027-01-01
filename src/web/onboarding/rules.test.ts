@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RULE_PRESETS } from "../../shared/rule-presets.ts";
+import { CUSTOM_RULES, RULE_PRESETS } from "../../shared/rule-presets.ts";
 import { buildRulesText, FREE_TEXT_MAX, readableRules, splitRulesText } from "./rules.ts";
 
 const [first, second] = RULE_PRESETS;
@@ -20,8 +20,9 @@ describe("buildRulesText", () => {
 
 describe("splitRulesText", () => {
   it("undoes buildRulesText", () => {
-    expect(splitRulesText(buildRulesText([second.id, first.id], "No karaoke"))).toEqual({ pickedIds: [first.id, second.id], freeText: "No karaoke" });
-    expect(splitRulesText("")).toEqual({ pickedIds: [], freeText: "" });
+    expect(splitRulesText(buildRulesText([second.id, first.id], "No karaoke"))).toEqual({ pickedIds: [first.id, second.id], custom: null, freeText: "No karaoke" });
+    expect(splitRulesText("")).toEqual({ pickedIds: [], custom: null, freeText: "" });
+    for (const [text, custom] of CUSTOM_RULES) expect(splitRulesText(buildRulesText([first.id], "", custom))).toEqual({ pickedIds: [first.id], custom, freeText: "" }), expect(buildRulesText([], "", custom)).toBe(text);
   });
 });
 

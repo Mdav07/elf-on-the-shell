@@ -10,6 +10,7 @@ import { forget, forgetAll, learn, learnedKinds } from "./learned.ts";
 import { contextFor, currentChore, isRunning, NightBusyError, recoverStaleNight, startNight, type RunnerDeps } from "./runner/index.ts";
 import { audioResponse, readLetter } from "./voice.ts";
 import { ConflictError } from "./connectors/types.ts";
+import { CUSTOM_RULES } from "../shared/rule-presets.ts";
 
 export interface DemoGuard {
   check(): { allowed: boolean; reason: "cooldown" | "cap" | null; nextRunAt: string | null; runsLeftToday: number };
@@ -101,7 +102,9 @@ export function createApp(deps: AppDeps): Hono {
     const input = await body(c, RulesText);
     if (!input) return fail(c, `Please keep the rules under ${MAX_RULES} letters.`, 400);
     const text = tidyRules(input.text);
-    if (deps.allowedRuleTexts && !text.split("\n").every((line) => deps.allowedRuleTexts!.includes(line))) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
+    const lines = text.split("\n");
+    // One built rule each, so nobody can fill the shared house with combinations.
+    if (deps.allowedRuleTexts && (!lines.every((line) => deps.allowedRuleTexts!.includes(line)) || lines.filter((line) => CUSTOM_RULES.has(line)).length > 1)) return fail(c, "In the demo house, please pick from the rules on the wall.", 400);
     const saved = getValue<InviteRules>(db, interpretedKey(text));
     if (saved) return c.json(saved);
     try {

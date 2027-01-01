@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { InviteRules } from "../../../shared/types.ts";
-import { RULE_PRESETS, type RulePresetId } from "../../../shared/rule-presets.ts";
+import { CUSTOM_RULES, RULE_PRESETS, type RulePresetId } from "../../../shared/rule-presets.ts";
 import type { ModelClient } from "../../connectors/types.ts";
 import { DAYS, ruleToSentence, sentenceToRule, unsupportedSentence, type Rule } from "./rules.ts";
 
@@ -9,7 +9,6 @@ export const PRESET_RULES: Record<RulePresetId, Rule> = {
   "no-mornings": { effect: "no", conditions: [{ type: "startsBefore", minutes: 600 }] },
   robotics: { effect: "yes", conditions: [{ type: "title", words: ["robotics", "robot", "robots"] }] },
   "no-networking": { effect: "no", conditions: [{ type: "title", words: ["networking", "mixer"] }] },
-  "free-sundays": { effect: "no", conditions: [{ type: "days", days: ["Sunday"] }] },
 };
 
 const minutes = z.number().int().min(0).max(1439);
@@ -51,10 +50,11 @@ export async function interpretRules(text: string, model: ModelClient): Promise<
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   if (lines.length === 0) throw new Error("Write at least one rule first");
   if (text.length > 1000) throw new Error("Keep the rules under 1,000 characters");
-  const presets = lines.map((l) => RULE_PRESETS.find((p) => normal(p.text) === normal(l)));
-  if (presets.every((p) => p !== undefined)) {
-    return { text, interpretation: [...new Set(presets.map((p) => ruleToSentence(PRESET_RULES[p.id])))] };
-  }
+  const known = lines.map((l) => {
+    const preset = RULE_PRESETS.find((p) => normal(p.text) === normal(l));
+    return preset ? ruleToSentence(PRESET_RULES[preset.id]) : CUSTOM_RULES.has(l) ? l : null; // A built rule is already an exact sentence.
+  });
+  if (known.every((s) => s !== null)) return { text, interpretation: [...new Set(known)] };
   const interpretation = await model.json({
     name: "invites.interpret", system: SYSTEM, prompt: "Turn these rules into JSON.", untrusted: { rules: text },
     parse: (value) => Answer.parse(value).rules.map((r) => {

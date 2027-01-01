@@ -1,21 +1,23 @@
-import { RULE_PRESETS, type RulePresetId } from "../../shared/rule-presets.ts";
+import { CUSTOM_RULES, customRuleText, RULE_PRESETS, type CustomRule, type RulePresetId } from "../../shared/rule-presets.ts";
 import type { InviteRules } from "../../shared/types.ts";
 
 export const FREE_TEXT_MAX = 500;
 
-/** One rule per line, presets first and in list order, so the same choices always give the same text. */
-export function buildRulesText(pickedIds: readonly RulePresetId[], freeText = ""): string {
+/** One rule per line, presets first and in list order, then the one they built, so the same choices always give the same text. */
+export function buildRulesText(pickedIds: readonly RulePresetId[], freeText = "", custom: CustomRule | null = null): string {
   const picked = RULE_PRESETS.filter((rule) => pickedIds.includes(rule.id)).map((rule) => rule.text);
   const typed = freeText.slice(0, FREE_TEXT_MAX).split("\n").map((line) => line.trim()).filter(Boolean);
-  return [...picked, ...typed].join("\n");
+  return [...picked, ...(custom ? [customRuleText(custom)] : []), ...typed].join("\n");
 }
 
-/** The other way around: which presets a saved text holds, and what was typed. */
-export function splitRulesText(text: string): { pickedIds: RulePresetId[]; freeText: string } {
+/** The other way around: which presets a saved text holds, what was built, and what was typed. */
+export function splitRulesText(text: string): { pickedIds: RulePresetId[]; custom: CustomRule | null; freeText: string } {
   const lines = text.split("\n");
+  const built = lines.find((line) => CUSTOM_RULES.has(line));
   return {
     pickedIds: RULE_PRESETS.filter((rule) => lines.includes(rule.text)).map((rule) => rule.id),
-    freeText: lines.filter((line) => !RULE_PRESETS.some((rule) => rule.text === line)).join("\n"),
+    custom: (built !== undefined && CUSTOM_RULES.get(built)) || null,
+    freeText: lines.filter((line) => line !== built && !RULE_PRESETS.some((rule) => rule.text === line)).join("\n"),
   };
 }
 

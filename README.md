@@ -161,7 +161,7 @@ The elf only picks up issues labeled `elf`. Before each night it closes its old 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
+**Not yet:** the calendar, to-dos and email are sample data for now, on your own Sprite too, and rules come from the setup: three ready-made, and one you build from two lists.
 
 </details>
 

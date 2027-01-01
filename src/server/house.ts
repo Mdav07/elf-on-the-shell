@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { dirname } from "node:path";
 import { promisify } from "node:util";
 import type { Hono } from "hono";
-import { RULE_PRESETS } from "../shared/rule-presets.ts";
+import { CUSTOM_RULES, RULE_PRESETS } from "../shared/rule-presets.ts";
 import type { AppDeps } from "./app.ts";
 import { invites, interpretRules } from "./chores/invites/index.ts";
 import { todos } from "./chores/todos/index.ts";
@@ -58,7 +58,7 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
     interpretRules: (text) => interpretRules(text, connectors.model),
     demo: { sampleData: true, check: demo.check },
     prepare: demo.reset,
-    allowedRuleTexts: RULE_PRESETS.map((p) => p.text),
+    allowedRuleTexts: [...RULE_PRESETS.map((p) => p.text), ...CUSTOM_RULES.keys()],
     keepAwake: env.ELF_ON_SPRITE === "1" ? async () => { await run("sprite-env", ["keep-awake", "--for", "45m"]); } : undefined,
   };
 }

@@ -35,6 +35,12 @@ describe("onboarding pages", () => {
     expect(rulesPage(false)).not.toMatch(/<textarea|type="text"/);
     expect(rulesPage(true)).toContain("<textarea");
   });
+  it("shows the rule maker only once its card is ticked", () => {
+    expect(rulesPage(false)).not.toContain("<select");
+    const html = renderToStaticMarkup(<RulesPage {...base} flow={{ ...firstPage, customOn: true }} allowFreeText={false} onRead={noop} />);
+    expect(html).toMatch(/<option[^>]*selected=""[^>]*>Say no to</);
+    expect(html).toMatch(/<option[^>]*selected=""[^>]*>Fridays</);
+  });
   it("shows only what interpretRules returned, as text", () => {
     const flow: Flow = { ...firstPage, page: "confirm", reading: { text: "a", status: "ready", rules: { text: "a", interpretation: ["<b>Only this</b>"] } } };
     const html = renderToStaticMarkup(<ConfirmPage {...base} flow={flow} onRead={noop} onConfirm={noop} />);

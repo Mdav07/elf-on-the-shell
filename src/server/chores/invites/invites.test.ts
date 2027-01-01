@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { demoWorld } from "../../../../fixtures/world.ts";
 import type { InviteRules } from "../../../shared/types.ts";
-import type { RulePresetId } from "../../../shared/rule-presets.ts";
+import { CUSTOM_ANSWERS, CUSTOM_EVENTS, CUSTOM_RULES, type RulePresetId } from "../../../shared/rule-presets.ts";
 import { createFakes, type FakeWorld } from "../../connectors/fakes.ts";
 import { ConflictError, type CalendarEvent } from "../../connectors/types.ts";
 import { decideAll } from "../../gate/index.ts";
@@ -11,6 +11,7 @@ import { matches, ruleToSentence, sentenceToRule, type Rule } from "./rules.ts";
 
 const NOW = "2026-12-31T08:00:00Z";
 const sent = (to: string) => ({ id: to, from: "Holly <holly@example.com>", to, date: NOW, subject: "Hi", body: "", url: "" });
+const sundays: InviteRules = { text: "Say no to events on Sunday.", interpretation: ["Say no to events on Sunday."], confirmedAt: "2026-12-31T00:00:00.000Z" };
 const rulesFor = (...ids: RulePresetId[]): InviteRules => ({
   text: "", confirmedAt: NOW, interpretation: ids.map((id) => ruleToSentence(PRESET_RULES[id])),
 });
@@ -43,7 +44,7 @@ test("accepts and declines by confirmed rules", async () => {
 test("asks when rules disagree, don't cover the event, or the sender is unknown", async () => {
   const early = (w: FakeWorld) => { w.events.find((e) => e.id === "robotics")!.start = "2027-01-01T08:00:00Z"; };
   expect((await setup(rulesFor("robotics", "no-mornings"), early).find("robotics")).ask?.code).toBe("rules-conflict");
-  expect((await setup(rulesFor("free-sundays")).find("robotics")).ask?.code).toBe("no-rule");
+  expect((await setup(sundays).find("robotics")).ask?.code).toBe("no-rule");
   expect((await setup(rulesFor("robotics"), (w) => { w.emails = []; }).find("robotics")).ask?.code).toBe("unknown-sender");
 });
 
@@ -151,6 +152,17 @@ test("presets need no model; other text goes through it and stays unconfirmed", 
   await expect(interpretRules("  ", connectors.model)).rejects.toThrow(/at least one/);
 });
 
+test("every rule people can build is an exact sentence, and needs no model", async () => {
+  const { model } = createFakes().connectors;
+  expect(CUSTOM_RULES.size).toBe(CUSTOM_ANSWERS.length * CUSTOM_EVENTS.flatMap((g) => g.options).length);
+  for (const text of CUSTOM_RULES.keys()) {
+    expect(ruleToSentence(sentenceToRule(text)!)).toBe(text);
+    expect((await interpretRules(text, model)).interpretation).toEqual([text]);
+  }
+  const mixed = await interpretRules("Always say yes to robotics\nSay no to events on Friday.", model);
+  expect(mixed.interpretation[1]).toBe("Say no to events on Friday.");
+});
+
 test("the gate lets Helper accept, only Trusted decline, and nobody skip a question", async () => {
   const { find } = setup(rulesFor("robotics", "no-mornings"));
   const verdicts = async (id: string) => {
@@ -159,7 +171,7 @@ test("the gate lets Helper accept, only Trusted decline, and nobody skip a quest
   };
   expect(await verdicts("robotics")).toEqual(["suggest", "allow", "allow"]);
   expect(await verdicts("early")).toEqual(["suggest", "ask", "allow"]);
-  const uncovered = await setup(rulesFor("free-sundays")).find("robotics");
+  const uncovered = await setup(sundays).find("robotics");
   expect(decideAll([uncovered], { trustLevel: "trusted", repo: "" })[0]!.rule).toBe("no-rule");
 });
 
