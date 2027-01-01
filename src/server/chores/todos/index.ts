@@ -11,7 +11,8 @@ const LOOK_BACK_DAYS = 60;
 const LOOK_AHEAD_DAYS = 30;
 const SURE = 0.8;
 const MAX_STEP_LENGTH = 80;
-const SHRUNK_MARK = "Smaller first step by your elf. The whole to-do was: ";
+/** Goes after the to-do's own words, so the big goal is never lost. */
+const FIRST_STEP_MARK = " (start here: ";
 
 const SENSITIVE =
   /\b(doctor|dentist|dental|medical|medicine|prescription|therap(y|ist)|hospital|clinic|surgery|diagnosis|lawyer|attorney|legal|court|visa|immigration|lawsuit|tax(es)?|bank|loan|mortgage|rent|invoice|payment|insurance|debt|salary|financial|exams?|midterms?|finals?)\b/i;
@@ -53,8 +54,6 @@ const SHRINK_RHYMES = ["A mountain, so steep! One snowball's to keep.", "Too big
 
 const pick = (lines: string[], seed: string) =>
   lines[[...seed].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) % lines.length] ?? "";
-
-const shrunkNotes = (task: TodoTask) => `${SHRUNK_MARK}${task.title}${task.notes ? `\n\n${task.notes}` : ""}`;
 
 /** One short plain line without links, or null if the model gave us something else. */
 function cleanStep(step: string | null, task: TodoTask): string | null {
@@ -144,13 +143,13 @@ function propose({ task, candidates }: Investigation, judgement: Judgement, ctx:
     };
   }
 
-  const step = task.notes.includes(SHRUNK_MARK) ? null : cleanStep(judgement.firstStep, task);
+  const step = task.title.includes(FIRST_STEP_MARK) ? null : cleanStep(judgement.firstStep, task);
   if (!step) return { target: task.title, reason: "No proof that it's done." };
   return {
     ...base,
     idempotencyKey: `${ctx.nightId}:todos:${task.id}:shrink`,
-    payload: { kind: "task.shrink", taskId: task.id, title: step, notes: shrunkNotes(task) },
-    plain: `Rename "${task.title}" to "${step}".`,
+    payload: { kind: "task.shrink", taskId: task.id, title: `${task.title}${FIRST_STEP_MARK}${step})`, notes: task.notes },
+    plain: `Give "${task.title}" a first step: "${step}".`,
     rhyme: say(SHRINK_RHYMES),
     reason: "I found no proof that it's done, and it's a lot to start in one go.",
     evidence: [{ type: "task", sourceId: task.id, url: task.url, summary: task.title, observedAt }],
@@ -235,8 +234,7 @@ export const todos: Chore<Gathered> = {
       const after = await tasks.complete(task.id);
       return { undo: { taskId: task.id, updated: after.updated }, resultUrl: task.url };
     }
-    // The new notes hold the old ones, so a mismatch means they were edited in the meantime.
-    if (payload.notes !== shrunkNotes(task)) throw changed(action.target);
+    if (payload.notes !== task.notes) throw changed(action.target);
     const after = await tasks.update(task.id, { title: payload.title, notes: payload.notes });
     return { undo: { taskId: task.id, updated: after.updated, title: task.title, notes: task.notes }, resultUrl: task.url };
   },

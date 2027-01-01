@@ -39,7 +39,7 @@ Go to [the elf's house](https://elf-house-casyg.sprites.app). No account needed,
 <tr>
 <td align="center" valign="top" width="20%"><img src="docs/readme/reminders.png" width="120" alt=""><br><b>Before you forget</b><br><sub>Finds free trials about to end, returns running out, bills due and friends still waiting for a reply.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/invites.png" width="120" alt=""><br><b>Invitations</b><br><sub>Answers them by your rules, in plain English, once you agree it understood them.</sub></td>
-<td align="center" valign="top" width="20%"><img src="docs/readme/todos.png" width="120" alt=""><br><b>To-dos</b><br><sub>Closes one only when it can quote the proof. A big one becomes a small first step.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/todos.png" width="120" alt=""><br><b>To-dos</b><br><sub>Closes one only when it can quote the proof. A big one gets a small first step.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/calendar.png" width="120" alt=""><br><b>Calendar</b><br><sub>Finds tomorrow's clashes and moves your own solo events out of the way.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/code.png" width="120" alt=""><br><b>Code</b><br><sub>Fixes one small issue in a GitHub repo you choose, runs the tests and opens a pull request. It never merges.</sub></td>
 </tr>
