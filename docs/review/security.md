@@ -52,8 +52,8 @@ The measured night is one run, described in the [model check](model.md). It went
 
 ## Still to do
 
-1. Set a spending limit on the Sprite. It had none at this update: `fly sprites spend-limit set elf-house <usd>`.
-2. Keep a spending cap on the Claude account. It is the only hard limit on what Claude can cost.
+1. Keep a spending limit on the Sprite: `fly sprites spend-limit set <sprite> <usd>`.
+2. Keep a spending cap on the Claude account.
 3. Use the demo repo for nothing else: each demo night closes every open pull request on an `elf/` branch. The GitHub connector uses Madhav's own account, so give it access to that repo only, if GitHub allows it.
 4. Check the cost of a live night in the Claude Console.
 

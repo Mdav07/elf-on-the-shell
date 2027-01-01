@@ -86,7 +86,7 @@ flowchart LR
 
 Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
 
-**On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [this one](https://github.com/Mdav07/holly-party-kit/pull/5). If Claude can't be reached, simple built-in rules take over.
+**On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [these](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07). Each night closes the last one and opens a fresh one. If Claude can't be reached, simple built-in rules take over.
 
 **What is sample data:** the calendar, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
@@ -110,7 +110,7 @@ Each one switches on when it's connected. The repo's tests run in a sandbox with
 |---|---|---|
 | A personal agent | Takes on your life admin overnight, decides what it may do alone, and asks about the rest | Press the moon, then open the letter |
 | Runs on a Sprite | The page, the server, the database and the night's work all live on one Sprite | [The live house](https://elf-house-casyg.sprites.app) is that Sprite |
-| Uses a connector | Reads a demo repo's real issues and opens a pull request through the GitHub connector, with the fix written by Claude through its own connector | The letter's **Done** tab, and [a pull request it opened](https://github.com/Mdav07/holly-party-kit/pull/5) |
+| Uses a connector | Reads a demo repo's real issues and opens a pull request through the GitHub connector, with the fix written by Claude through its own connector | The letter's **Done** tab, and [the pull requests it opened](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07) |
 
 **Why a Sprite?** The elf needs a home, not a function call.
 
