@@ -412,6 +412,51 @@ describe("the elf on a messy real calendar", () => {
       expect(n.status(id)).toEqual(["done"]);
     });
 
+    describe("a change is done only if Google shows exactly that change", () => {
+      const to = { start: "2027-01-01T23:00:00Z", end: "2027-01-02T00:30:00Z" };
+      const right: GoogleEvent = { ...study, etag: '"9"', start: { dateTime: to.start }, end: { dateTime: to.end } };
+      const wrong: [string, GoogleEvent][] = [
+        ["the old time", { ...study, etag: '"9"' }],
+        ["the right start and the wrong end", { ...right, end: { dateTime: "2027-01-02T00:00:00Z" } }],
+        ["the wrong start and the right end", { ...right, start: { dateTime: "2027-01-01T22:30:00Z" } }],
+        ["the right clock time in another zone", { ...right, start: { dateTime: "2027-01-01T23:00:00-06:00" }, end: { dateTime: "2027-01-02T00:30:00-06:00" } }],
+        ["the right clock time with its zone only on the side", { ...right, start: { dateTime: "2027-01-01T23:00:00", timeZone: "Pacific/Chatham" }, end: { dateTime: "2027-01-02T00:30:00", timeZone: "Pacific/Chatham" } }],
+        ["an all-day event", { ...right, start: { date: "2027-01-01" }, end: { date: "2027-01-02" } }],
+        ["no version", { ...right, etag: undefined }],
+        ["a different event", { ...right, id: "group" }],
+        ["a cancelled event", { ...right, status: "cancelled" }],
+      ];
+      const reply = (data: unknown) => ({ data, error: null, successful: true });
+      /** Google takes the patch. Then either the patch reply is all there is, or the read-back shows `event`. */
+      const attempt = async (event: GoogleEvent, seen: "patch reply" | "read-back") => {
+        const calendar = messyCalendar([study]);
+        const { etag } = await client(calendar).get("study");
+        calendar.onCall((call) => {
+          if (call.tool !== PATCH) return;
+          calendar.trouble(GET, seen === "patch reply" ? { kind: "http", status: 429 } : { kind: "garbled", reply: reply(event) });
+          if (seen === "patch reply") calendar.trouble(PATCH, { kind: "garbled", reply: reply(event) });
+        });
+        return client(calendar).move("study", to, etag);
+      };
+      for (const seen of ["patch reply", "read-back"] as const) {
+        test(`the right time in the ${seen} is done`, async () => { expect((await attempt(right, seen)).etag).toBe('"9"'); });
+        // Without a version the read-back is unusable, so the good patch reply counts instead.
+        test.each(wrong.filter(([name]) => seen === "patch reply" || name !== "no version"))(`%s in the ${seen} is not`, async (_name, event) => { await expect(attempt(event, seen)).rejects.toThrow(); });
+      }
+      test("an answer isn't done while Google shows another one", async () => {
+        const calendar = messyCalendar([robotics]);
+        calendar.onCall((call) => { if (call.tool === PATCH) { calendar.trouble(GET, { kind: "http", status: 429 }); calendar.trouble(PATCH, { kind: "garbled", reply: reply({ ...robotics, etag: '"9"' }) }); } });
+        await expect(client(calendar).setMyResponse("robotics", "accepted")).rejects.toThrow();
+      });
+    });
+
+    test("a time without an offset is read in its own zone, or refused", async () => {
+      const calendar = messyCalendar([study]);
+      calendar.trouble(GET, { kind: "garbled", reply: { data: { ...study, etag: '"9"', start: { dateTime: "2027-01-01T15:00:00", timeZone: "Pacific/Chatham" }, end: { dateTime: "2027-01-01T16:00:00", timeZone: "Pacific/Chatham" } }, error: null, successful: true } });
+      const event = await client(calendar).get("study").catch(() => null);
+      expect(event?.start ?? "refused").toMatch(/^(refused|2027-01-01T01:15:00)/);
+    });
+
     test("an event deleted before the yes is reported as gone", async () => {
       const n = await night([friendship, lunch, call]);
       n.calendar.events.splice(n.calendar.events.findIndex((e) => e.id === "lunch"), 1);
