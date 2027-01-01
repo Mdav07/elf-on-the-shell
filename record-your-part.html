@@ -67,6 +67,7 @@ dialog footer { display: flex; gap: 10px; justify-content: flex-end; margin-top:
   <button id="stop" class="main" hidden>Stop</button>
   <button id="shut" class="main" hidden>Close</button>
   <button id="save" class="main" hidden>Save my part</button>
+  <button id="fresh" hidden>Start over</button>
   <p id="note" role="status"></p>
 </footer>
 <dialog id="words"><h2>Words to say</h2><form method="dialog"><div id="lines"></div><footer><button type="button" id="reset">Start over</button><button class="main" value="ok">Done</button></footer></form></dialog>
@@ -139,7 +140,7 @@ setInterval(() => {
 
 function show() {
   const ready = !!stream, idle = mode === "setup", busy = ["count", "record", "practice"].includes(mode), have = !!takes[line()], all = mine().every((i) => takes[i]);
-  const on = { pick: idle && !ready, both: idle && !ready, voice: idle && !ready, cams: idle && ready && withFace, mics: idle && ready, meter: ready, edit: idle, practice: idle && !have, record: idle && ready, back: idle && at > 0, forward: idle && have && at < mine().length - 1, hear: idle && have, stop: busy, save: idle && all, canvas: mode !== "hear", result: mode === "hear", shut: mode === "hear", count: mode === "count" };
+  const on = { pick: idle && !ready, both: idle && !ready, voice: idle && !ready, cams: idle && ready && withFace, mics: idle && ready, meter: ready, edit: idle, practice: idle && !have, record: idle && ready, back: idle && at > 0, forward: idle && have && at < mine().length - 1, hear: idle && have, stop: busy, save: idle && all, fresh: idle && mine().some((i) => takes[i]), canvas: mode !== "hear", result: mode === "hear", shut: mode === "hear", count: mode === "count" };
   for (const [id, visible] of Object.entries(on)) $(id).hidden = !visible;
   $("record").textContent = have ? "Redo" : "Record"; $("record").className = have ? "" : "main"; $("dots").hidden = mode === "hear";
   $("dots").replaceChildren(...mine().map((i, n) => { const b = document.createElement("i"); b.className = `${takes[i] ? "yes" : ""} ${n === at ? "here" : ""}`; return b; }));
@@ -245,7 +246,15 @@ const fields = () => $("lines").replaceChildren(...mine().map((i) => { const w =
 $("edit").onclick = () => { fields(); $("words").showModal(); };
 $("reset").onclick = () => { lines = original.slice(); fields(); };
 $("words").onclose = () => { for (const a of $("lines").querySelectorAll("textarea")) lines[a.dataset.i] = a.value.trim() || original[a.dataset.i]; try { localStorage.setItem("elf-words-4", JSON.stringify(lines)); } catch {} load(); };
-show(); requestAnimationFrame(draw); load();
+/** Empties this person's list for a new try. The last try is set aside in this browser, in case it's wanted after all. */
+async function fresh() {
+  const db = await store; if (db) await new Promise((ok) => { const t = db.transaction("t", "readwrite"), o = t.objectStore("t"), q = o.get(me()); q.onsuccess = () => { if (q.result) o.put(q.result, `${me()} before`); o.delete(me()); }; t.oncomplete = t.onerror = ok; });
+  takes = {}; await load(); note("All clear. Start from line 1.");
+}
+$("fresh").onclick = () => { if (!$("fresh").classList.toggle("main")) { $("fresh").textContent = "Start over"; fresh(); } else { $("fresh").textContent = "Sure? Press again"; setTimeout(() => { $("fresh").className = ""; $("fresh").textContent = "Start over"; }, 4000); } };
+const again = /^#again-(Madhav|Audrey)$/.exec(location.hash);
+if (again) { $("me").value = again[1]; try { localStorage.setItem("elf-me", again[1]); } catch {} history.replaceState(null, "", location.pathname); }
+show(); requestAnimationFrame(draw); if (again) fresh(); else load();
 </script>
 </body>
 </html>
