@@ -18,6 +18,8 @@ export interface DemoGuard {
 }
 export interface AppDeps extends RunnerDeps {
   interpretRules(text: string): Promise<InviteRules>;
+  /** False when Claude isn't connected. Ready-made rules still work, but typed ones can't be read. */
+  canReadOwnWords?: boolean;
   demo: DemoGuard;
   /** In the public demo, each line of the rules must be one of these. Null means any text is fine. */
   allowedRuleTexts: readonly string[] | null;
@@ -61,7 +63,7 @@ export function createApp(deps: AppDeps): Hono {
     if (!chore) throw new Error(`No chore ${id}`);
     return chore;
   };
-  const fail = (c: Context, error: string, status: 400 | 404 | 409 | 429 | 502) => c.json({ error }, status);
+  const fail = (c: Context, error: string, status: 400 | 404 | 409 | 429 | 502 | 503) => c.json({ error }, status);
   const body = async <T>(c: Context, schema: z.ZodType<T>): Promise<T | null> => {
     const parsed = schema.safeParse(await c.req.json().catch(() => null));
     return parsed.success ? parsed.data : null;
@@ -113,6 +115,7 @@ export function createApp(deps: AppDeps): Hono {
       return c.json(rules);
     } catch (error) {
       log(`Rules failed: ${errorText(error)}`);
+      if (deps.canReadOwnWords === false) return fail(c, "I need Claude to read your own words, and it isn't connected yet. The picture rules work without it.", 503);
       return fail(c, "I couldn't read those rules just now. Please try again.", 502);
     }
   });
