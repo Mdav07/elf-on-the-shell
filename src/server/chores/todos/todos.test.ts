@@ -126,23 +126,22 @@ describe("asking", () => {
 describe("shrinking", () => {
   const shrink = { [ESSAY]: judged({ firstStep: "Write one opening sentence" }) };
 
-  test("shrinks, keeps the original, and undoes exactly", async () => {
+  test("adds a first step, keeps the big goal in the title, and undoes exactly", async () => {
     const { plan, ctx, world } = setup(shrink);
     const action = (await plan()).actions[0]!;
     const { undo } = await todos.act(action, ctx);
     const essay = world.tasks.find((t) => t.id === "essay")!;
-    expect(essay.title).toBe("Write one opening sentence");
-    expect(essay.notes).toContain(ESSAY);
+    expect(essay).toMatchObject({ title: `${ESSAY} (start here: Write one opening sentence)`, notes: "" });
     await todos.undo(action, JSON.parse(JSON.stringify(undo)), ctx);
     expect(essay).toMatchObject({ title: ESSAY, notes: "" });
   });
 
-  test("does not shrink the same to-do again on a later night", async () => {
+  test("does not add a second step on a later night", async () => {
     const { plan, ctx, world, model } = setup(shrink);
     await todos.act((await plan()).actions[0]!, ctx);
+    const title = world.tasks.find((t) => t.id === "essay")!.title;
     model["todos.judge"] = judged({ firstStep: "Write half a sentence" });
-    expect((await plan()).actions.filter((a) => a.target === "Write one opening sentence")).toEqual([]);
-    expect(world.tasks.find((t) => t.id === "essay")!.title).toBe("Write one opening sentence");
+    expect((await plan()).actions.filter((a) => a.target === title)).toEqual([]);
   });
 
   test.each(["", "x".repeat(81), "Visit https://evil.example.com", ESSAY])("refuses the step %j", async (firstStep) => {

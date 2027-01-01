@@ -86,7 +86,7 @@ export function friendlyCells(text: string): string {
   return text.replace(/(?:'[^']+'|[\p{L}\p{N}_]+)!\$?[A-Z]{1,3}\$?(\d+)\b/gu, "row $1");
 }
 const PAST: Record<string, string> = {
-  Accept: "Accepted", Add: "Added", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Write: "Wrote", Email: "Emailed", Open: "Opened",
+  Accept: "Accepted", Add: "Added", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Give: "Gave", Write: "Wrote", Email: "Emailed", Open: "Opened",
 };
 /** The same sentence once it has happened: "Move ..." becomes "Moved ...". */
 export function pastLine(action: ReportedAction["action"]): string {
