@@ -2,6 +2,7 @@ import { createVoice } from "./deepgram.ts";
 import { createDiscord } from "./discord.ts";
 import { createGitHub } from "./github.ts";
 import { guardMail } from "./mail-guard.ts";
+import { createGoogleCalendar } from "./google-calendar.ts";
 import { createModel } from "./model.ts";
 import { OPENROUTER_MODEL, openRouterFetch } from "./openrouter.ts";
 import type { Connectors } from "./types.ts";
@@ -35,6 +36,11 @@ export function withLiveConnectors(base: Connectors, { env, repo }: { env: Env; 
   if (env.DEEPGRAM_GATEWAY_URL) {
     connectors.voice = createVoice({ baseUrl: env.DEEPGRAM_GATEWAY_URL, model: env.DEEPGRAM_MODEL || undefined });
     live.push("Deepgram");
+  }
+  if (env.COMPOSIO_GATEWAY_URL && env.GOOGLE_CALENDAR_ACCOUNT) {
+    if (env.ELF_PRIVATE !== "1") throw new Error("A real calendar needs a private page, or every visitor could read it");
+    connectors.calendar = createGoogleCalendar({ baseUrl: env.COMPOSIO_GATEWAY_URL, accountId: env.GOOGLE_CALENDAR_ACCOUNT });
+    live.push("Google Calendar");
   }
   return { connectors, live };
 }
