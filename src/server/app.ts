@@ -8,6 +8,7 @@ import { elfInput } from "./elf.ts";
 import { ActionStateError, errorText, execute, getAction, refreshReport, refuse, undo } from "./gate/log.ts";
 import { forget, forgetAll, learn, learnedKinds } from "./learned.ts";
 import { contextFor, currentChore, isRunning, NightBusyError, recoverStaleNight, startNight, type RunnerDeps } from "./runner/index.ts";
+import { audioResponse, readLetter } from "./voice.ts";
 import { ConflictError } from "./connectors/types.ts";
 
 export interface DemoGuard {
@@ -39,7 +40,7 @@ export function houseState(deps: AppDeps): HouseState {
   return {
     status: last?.status === "running" ? "running" : last?.status === "failed" ? "failed" : "idle",
     settings: getSettings(db), report: report && refreshReport(db, report),
-    isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db), learned: learnedKinds(db),
+    isReplay: report !== null && demo.reason === "cap", currentChore: currentChore(db), learned: learnedKinds(db), voice: deps.connectors.voice !== undefined,
     demo: { nextRunAt: demo.nextRunAt, runsLeftToday: demo.runsLeftToday, sampleData: deps.demo.sampleData },
   };
 }
@@ -83,6 +84,18 @@ export function createApp(deps: AppDeps): Hono {
 
   app.get("/api/health", (c) => c.json({ ok: true }));
   app.get("/api/house", (c) => c.json(houseState(deps)));
+
+  app.get("/api/letter/voice", async (c) => {
+    const { voice } = deps.connectors;
+    if (!voice) return fail(c, "I don't have a voice here.", 404);
+    try {
+      const audio = await readLetter(db, voice);
+      return audio ? audioResponse(audio, c.req.header("range")) : fail(c, "There's no letter to read.", 404);
+    } catch (error) {
+      log(`Voice failed: ${errorText(error)}`);
+      return fail(c, "I lost my voice. Please try again.", 502);
+    }
+  });
 
   app.post("/api/rules/interpret", async (c) => {
     const input = await body(c, RulesText);

@@ -65,6 +65,9 @@ export interface GitHubClient {
 
 export interface DiscordClient { post(text: string): Promise<void> }
 
+/** Reads text aloud and returns an MP3. */
+export interface VoiceClient { speak(text: string): Promise<Uint8Array> }
+
 export interface ModelClient {
   /** Returns JSON checked by `parse`, which must throw on bad output. Put outside text in `untrusted`, never in `system`. */
   json<T>(request: { name: string; system: string; prompt: string; untrusted?: Record<string, string>; parse: (value: unknown) => T }): Promise<T>;
@@ -78,6 +81,8 @@ export interface TestRunner {
 export interface Connectors {
   calendar: CalendarClient; sheets: SheetsClient; tasks: TasksClient; evidence: EvidenceClient;
   mail: MailClient; github: GitHubClient; discord: DiscordClient; model: ModelClient; testRunner: TestRunner;
+  /** Missing until a voice is connected. */
+  voice?: VoiceClient;
 }
 
 export class NotFoundError extends Error {}

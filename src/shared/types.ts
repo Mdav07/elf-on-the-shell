@@ -147,6 +147,8 @@ export interface HouseState {
   currentChore: ChoreId | null;
   /** Kinds of change the elf asks about first, because one was undone. */
   learned: ActionKind[];
+  /** True when the elf can read its letter aloud. */
+  voice?: boolean;
   demo: {
     nextRunAt: string | null;
     runsLeftToday: number;

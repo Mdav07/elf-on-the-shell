@@ -79,10 +79,7 @@ export function questionRhyme(r: ReportedAction): string {
   return r.decision.rule === "learned" ? "You took one back, so I changed my tack." : r.action.rhyme.trim();
 }
 
-/** Jokes sit only on work that is really done, and never on anything sensitive. An item that was a question has a rhyme that still asks. */
-export function doneRhyme(r: ReportedAction): string {
-  return r.status === "done" && r.decision.verdict !== "ask" && !r.action.sensitive ? r.action.rhyme.trim() : "";
-}
+export { doneRhyme } from "../../shared/letter";
 
 /** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
 export function friendlyCells(text: string): string {

@@ -78,6 +78,9 @@
 .m-sticker { width: 40px; height: 40px; overflow: visible; rotate: -8deg; filter: drop-shadow(0 2px 1px rgb(74 43 42 / 0.3)); }
 .m-sticker__edge * { fill: var(--c-white); stroke: var(--c-white); stroke-width: 15px; stroke-dasharray: none; }
 
+.m-aloud { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.5rem; }
+.m-aloud .t-button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem; font-size: 1.05rem; }
+
 /* Each item is one line on a hand-ticked list */
 .m-entries { list-style: none; }
 .m-entry { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 0 0.7rem; margin-top: 0.55rem; }

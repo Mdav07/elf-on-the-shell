@@ -127,6 +127,7 @@ export function App() {
           <MorningNote
             report={house.report}
             learned={house.learned}
+            voice={house.voice}
             isReplay={house.isReplay}
             onAnswer={(id, approve) => change(api.answer(id, approve))}
             onUndo={(id) => change(api.undo(id))}

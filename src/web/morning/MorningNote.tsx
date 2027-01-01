@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import type { ActionKind, NightReport } from "../../shared/types";
+import { spokenLetter } from "../../shared/letter";
 import { Elf } from "../elf";
 import { Button, Letter } from "../theme";
 import { Arrow, Mark, Postmark, Sticker } from "./Art";
@@ -7,6 +8,7 @@ import { OutsideLink } from "./Details";
 import { Entry } from "./Entry";
 import { MoreButton, useMore } from "./More";
 import { askedActions, groupByArea, leftAlone, nightMood, readOnGitHub, signature, type LeftAlone } from "./note";
+import { ReadAloud } from "./ReadAloud";
 import { QuestionCards } from "./QuestionCards";
 import "./morning.css";
 
@@ -19,6 +21,8 @@ export interface MorningNoteProps {
   elfName?: string | undefined;
   /** Kinds of change the elf now asks about first. */
   learned?: readonly ActionKind[];
+  /** True when the elf can read the letter aloud. */
+  voice?: boolean | undefined;
   /** Both reject with an Error whose message is safe to show. Add `status: 409` to it for a conflict. */
   onAnswer: (id: string, approve: boolean) => Promise<void>;
   onUndo: (id: string) => Promise<void>;
@@ -35,7 +39,7 @@ const TABS = ["questions", "done"] as const;
 type Tab = (typeof TABS)[number];
 const KEYS: Record<string, Tab> = { ArrowLeft: "questions", Home: "questions", ArrowRight: "done", End: "done" };
 
-function Morning({ report, isReplay, elfName, learned = [], onAnswer, onUndo, onClose }: MorningNoteProps) {
+function Morning({ report, isReplay, elfName, learned = [], voice = false, onAnswer, onUndo, onClose }: MorningNoteProps) {
   const waiting = askedActions(report).length;
   // Decided once, so answering the last question doesn't pull the tabs away.
   const [hasQuestions] = useState(waiting > 0);
@@ -85,14 +89,14 @@ function Morning({ report, isReplay, elfName, learned = [], onAnswer, onUndo, on
         </div>
       )}
       <div className="m-page" {...page("done")}>
-        <NightLetter report={report} learned={learned} elfName={elfName} onUndo={onUndo} />
+        <NightLetter report={report} learned={learned} voice={voice} elfName={elfName} onUndo={onUndo} />
       </div>
     </div>
   );
 }
 
 /** A short poem: one rhyme for each thing done, with the plain fact under it. */
-function NightLetter({ report, onUndo, elfName, learned }: Pick<MorningNoteProps, "report" | "onUndo" | "elfName"> & { learned: readonly ActionKind[] }) {
+function NightLetter({ report, onUndo, elfName, learned, voice }: Pick<MorningNoteProps, "report" | "onUndo" | "elfName"> & { learned: readonly ActionKind[]; voice: boolean }) {
   const [news, setNews] = useState("");
   const mood = nightMood(report);
   const greeting = report.greeting.trim();
@@ -108,6 +112,7 @@ function NightLetter({ report, onUndo, elfName, learned }: Pick<MorningNoteProps
         {mood === "ideas" && <><h2 className="m-hidden">Good morning!</h2><p className="m-rhyme m-greeting">I peeked and I pondered. My hands never wandered.</p><p>I changed nothing.</p></>}
         {mood === "quiet" && <><h2>A quiet night</h2><p>I changed nothing.</p></>}
         {mood === "failed" && <><h2>Last night didn't work</h2><p>I'm sorry. Nothing got done.</p></>}
+        {voice && spokenLetter(report) && <ReadAloud />}
       </header>
       <ul className="m-entries">
         {groupByArea(report.chores).flatMap((group) => [
