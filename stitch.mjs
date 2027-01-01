@@ -59,7 +59,7 @@ const spans = clips.map((c) => { const next = clips.find((o) => o.i === c.i + 1)
 // Voices: each one cut, cleaned and faded, then all laid on one track with the video's own sound (the elf reading its letter).
 const wavs = spans.map((c, n) => {
   const a = Math.max(0, c.from - 0.25), b = Math.min(END, c.to + 0.45), path = join(tmp, `voice-${n}.wav`);
-  ff("-i", c.path, "-vn", "-af", `aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,highpass=f=80,afftdn=nr=8:nf=-45,volume=${gain[c.who] + c.trim}dB,atrim=start=${a - c.move}:end=${b - c.move},asetpts=PTS-STARTPTS,afade=t=in:d=0.2,afade=t=out:st=${b - a - 0.35}:d=0.35`, path);
+  ff("-i", c.path, "-vn", "-af", `aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo,highpass=f=80,afftdn=nr=8:nf=-45,volume=${(Number(gain[c.who]) + c.trim).toFixed(1)}dB,atrim=start=${a - c.move}:end=${b - c.move},asetpts=PTS-STARTPTS,afade=t=in:d=0.2,afade=t=out:st=${b - a - 0.35}:d=0.35`, path);
   return { path, delay: Math.round(a * 1000) };
 });
 if (probe(join(dir, T.video)).includes("audio")) sections.forEach((q, i) => {
