@@ -28,6 +28,8 @@ describe("onboarding pages", () => {
   it("calls nothing pretend in a copy with real accounts", () => {
     const html = renderToStaticMarkup(<Onboarding sampleData={false} interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} />);
     expect(html).toContain("Come on in");
+    expect(html).toContain("untangle the rest");
+    expect(html).not.toContain("to-dos");
     expect(html).not.toMatch(/pretend|Take me home/);
   });
   it("preselects Helper with real radios and states what is always asked", () => {

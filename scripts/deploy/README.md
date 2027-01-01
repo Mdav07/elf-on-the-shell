@@ -1,6 +1,6 @@
 # Deploying and checking the house
 
-For Madhav, who owns the accounts. Do [docs/setup](../../docs/setup/README.md) first. Never paste a key here or into a command: keys go only into the Fly dashboard. The calendar, to-dos, reminders and evidence use sample data, unless you [use your own calendar](#using-your-own-google-calendar).
+For whoever owns the accounts. Do [docs/setup](../../docs/setup/README.md) first. Never paste a key here or into a command: keys go only into the Fly dashboard. The calendar, to-dos, reminders and evidence use sample data, unless you [use your own calendar](#using-your-own-google-calendar).
 
 1. **Deploy.** Commit first, then:
 

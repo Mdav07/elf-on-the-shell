@@ -76,7 +76,7 @@ export function Onboarding({ interpretRules, onFinish, sampleData = true, allowF
   // Shop: the elf maker, which has its own elf. Solo: just the elf. Wall: things on the wall. Duo: the elf beside things on the wall.
   const layout = view === "adopt" ? "shop" : view === "trust" ? "wall" : view === "home" || view === "rules" || view === "confirm-ready" ? "duo" : "solo";
   const showElf = layout === "solo" || layout === "duo";
-  const line = <h2 ref={heading} tabIndex={-1} key={view}>{home ? "Take me home!\nI pack light." : elfLine(flow, pose)}</h2>;
+  const line = <h2 ref={heading} tabIndex={-1} key={view}>{home ? "Take me home!\nI pack light." : elfLine(flow, pose, sampleData)}</h2>;
   return (
     <ElfLookContext value={flow.elf.look}>
     <section className="ob" ref={screen} aria-label="Meet the elf">

@@ -176,7 +176,7 @@ The elf only picks up issues labeled `elf`. It checks each fix with `npm test`, 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, to-dos and email are sample data on your own Sprite too, unless you [add your Google Calendar](#add-your-google-calendar). Real to-dos and email aren't included yet. Rules come from the setup: three ready-made, and one you build from two lists.
+**Not yet:** the calendar, to-dos and email are sample data on your own Sprite too, unless you [add your Google Calendar](#add-your-google-calendar). Real to-dos and email aren't included yet. Rules come from the setup: three ready-made, and one you build from two lists. With your real calendar you can also type your own.
 
 </details>
 

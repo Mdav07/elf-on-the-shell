@@ -109,6 +109,8 @@ export function App() {
         {shown === "rules" && (
           <Onboarding
             sampleData={house.demo.sampleData}
+            // Strangers share the public house, so only a private one takes typed rules.
+            allowFreeText={!house.demo.sampleData}
             current={met && house.settings.onboarded ? house.settings : undefined}
             onCancel={house.settings.onboarded ? leaveRules : undefined}
             interpretRules={api.interpretRules}
