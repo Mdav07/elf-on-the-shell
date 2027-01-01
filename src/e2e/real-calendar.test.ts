@@ -140,7 +140,7 @@ test("the public house is unchanged, even with Composio connected", () => {
   expect(house.connectors.calendar).not.toBe(google.calendar);
 });
 
-test("with Todoist, to-dos join in, and a made-smaller one can be undone", async () => {
+test("with Todoist, to-dos join in, and a first step can be undone", async () => {
   const before = { id: "t1", title: "Clean out the entire garage", notes: "Ask Sam", status: "open" as const, updated: "2026-12-01T00:00:00.000Z", url: "https://app.todoist.com/app/task/t1" };
   fakes.world.tasks.splice(0, Infinity, structuredClone(before));
   const { house, moveIn, night, post } = open({ ...REAL, TODOIST_ACCOUNT: "ca_todo" });
@@ -152,7 +152,7 @@ test("with Todoist, to-dos join in, and a made-smaller one can be undone", async
   } };
   await moveIn();
   const shrunk = byStatus(await night(), "done").find((a) => a.action.chore === "todos")!;
-  expect(fakes.world.tasks[0]).toMatchObject({ title: "Clear one garage shelf", status: "open" });
+  expect(fakes.world.tasks[0]).toMatchObject({ title: "Clean out the entire garage (start here: Clear one garage shelf)", notes: "Ask Sam", status: "open" });
   expect((await post(`/api/actions/${shrunk.id}/undo`)).status).toBe(200);
   expect(fakes.world.tasks).toHaveLength(1);
   expect(fakes.world.tasks[0]).toMatchObject({ title: before.title, notes: before.notes });

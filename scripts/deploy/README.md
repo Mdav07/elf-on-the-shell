@@ -45,7 +45,7 @@ The elf then looks only at invitations, tomorrow's clashes and your repo, if you
 
 Not tried with a real account yet. Link Todoist in the same Composio account, and add `TODOIST_ACCOUNT=ca_456` to the deploy command above. It works only next to your calendar, and like the calendar it's needed on every deploy.
 
-The elf can then finish a to-do when a past calendar event proves it's done, and rename a big one to a small first step. Both can be undone. It never adds or deletes a to-do, and it skips repeating ones, ones with open sub-tasks, and shared projects. To judge a to-do, it sends the title, notes and matching events to Claude.
+The elf can then finish a to-do when a past calendar event proves it's done, and add a small first step to a big one's title. Both can be undone. It never adds or deletes a to-do, and it skips repeating ones, ones with open sub-tasks, and shared projects. To judge a to-do, it sends the title, notes and matching events to Claude.
 
 ## Going back to an earlier version
 
