@@ -23,6 +23,8 @@ export interface LivingRoomProps {
   house: HouseState;
   onMakeNight: () => void;
   onOpenNote: () => void;
+  /** Set once the elf has learned something. The planner then opens its notes. */
+  onOpenNotebook?: (() => void) | undefined;
   /** True when this visitor pressed the button for the night that is running. */
   startedHere?: boolean;
   /** True until the visitor opens the latest letter. It then takes the middle of the rug. */
@@ -33,7 +35,7 @@ export interface LivingRoomProps {
   error?: string | null;
 }
 
-export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false, unread = false, wokeUp = false, error }: LivingRoomProps) {
+export function LivingRoom({ house, onMakeNight, onOpenNote, onOpenNotebook, startedHere = false, unread = false, wokeUp = false, error }: LivingRoomProps) {
   const { place, shown, lightsOut, moves } = useElfPlace(house);
   const [found, setFound] = useState(false);
   const spotKey = `${place.kind}:${place.spot}`;
@@ -107,6 +109,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
     return () => clearTimeout(hush);
   }, [quip, open]);
   const poke = (it: Poke) => {
+    if (it === "planner" && onOpenNotebook && !night) return onOpenNotebook();
     const next = new Set(open);
     if (next.delete(it)) setQuip(null);
     else {
@@ -123,7 +126,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, startedHere = false
       <div className="room__pan" ref={pan}>
         <svg className="room__art" viewBox={`0 0 ${ROOM.width} ${ROOM.height}`} preserveAspectRatio="xMidYMax slice" fill="none" strokeLinecap="round" strokeLinejoin="round">
           <PokesContext.Provider value={{ open, poke }}>
-            {room === "home" && <Room light={light} minutes={minutes} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
+            {room === "home" && <Room noted={onOpenNotebook !== undefined && !night} light={light} minutes={minutes} prank={prank} news={news} plans={plans} hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "shell" && <ShellRoom hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
             {room === "workshop" && <Workshop hiding={hiding} sheepish={found} wrapElf={wrapElf} />}
           </PokesContext.Provider>
@@ -192,7 +195,7 @@ function status(house: HouseState, found: boolean, place: Place, startedHere: bo
   return "The elf is hiding in one of the rooms. It moves when you switch to another tab.";
 }
 
-interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread" | "wokeUp"> {
+interface ThingsProps extends Omit<LivingRoomProps, "startedHere" | "unread" | "wokeUp" | "onOpenNotebook"> {
   pending: boolean;
   /** The elf is in the room on screen. */
   here: boolean;

@@ -5,7 +5,7 @@ import { Elf, ElfLookContext } from "./elf/index.ts";
 import { api } from "./house/api.ts";
 import { useHouse } from "./house/useHouse.ts";
 import { LivingRoom } from "./scene/index.ts";
-import { MorningNote, Onboarding } from "./screens.tsx";
+import { MorningNote, Notebook, Onboarding } from "./screens.tsx";
 import { Bubble, Button, palette as c, Tag } from "./theme/index.ts";
 import "./app.css";
 
@@ -27,7 +27,7 @@ function hasMet(): boolean {
   try { return localStorage.getItem(MET_KEY) !== null; } catch { return false; }
 }
 
-type Screen = "room" | "note" | "rules";
+type Screen = "room" | "note" | "rules" | "notebook";
 
 export function App() {
   const { house, offline, refresh, change } = useHouse();
@@ -58,15 +58,15 @@ export function App() {
   const before = useRef(shown);
   useEffect(() => {
     if (before.current !== shown && before.current !== "loading") {
-      // The letter moves focus to its own title.
-      if (shown !== "note") main.current?.focus({ preventScroll: true });
+      // The letter and the notebook take the focus themselves.
+      if (shown !== "note" && shown !== "notebook") main.current?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
     before.current = shown;
   }, [shown]);
 
   // Escape goes back to the room, except during the first setup.
-  const canLeave = shown === "note" || (shown === "rules" && house?.settings.onboarded === true);
+  const canLeave = shown === "note" || shown === "notebook" || (shown === "rules" && house?.settings.onboarded === true);
   useEffect(() => {
     if (!canLeave) return;
     const leave = (e: KeyboardEvent) => { if (e.key === "Escape") { if (shown === "rules") leaveRules(); else setScreen("room"); } };
@@ -119,11 +119,14 @@ export function App() {
         )}
         {shown === "room" && (
           <LivingRoom house={view} startedHere={startedHere} error={error} onMakeNight={() => void makeNight()} unread={unread} wokeUp={wokeUp && unread}
+            onOpenNotebook={house.learned.length > 0 ? () => setScreen("notebook") : undefined}
             onOpenNote={() => { setError(null); setReadRun(house.report?.runId ?? null); remember(house.report?.runId); setScreen("note"); }} />
         )}
+        {shown === "notebook" && <Notebook learned={house.learned} onForget={(kind) => change(api.forget(kind))} onClose={() => setScreen("room")} />}
         {shown === "note" && house.report && (
           <MorningNote
             report={house.report}
+            learned={house.learned}
             isReplay={house.isReplay}
             onAnswer={(id, approve) => change(api.answer(id, approve))}
             onUndo={(id) => change(api.undo(id))}

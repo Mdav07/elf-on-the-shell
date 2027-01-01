@@ -5,6 +5,7 @@ import type { HouseState, ProposedAction } from "../shared/types.ts";
 import { createApp, type AppDeps } from "./app.ts";
 import type { Chore } from "./chores/types.ts";
 import { createFakes } from "./connectors/fakes.ts";
+import { learn } from "./learned.ts";
 import { getSettings, openDb, saveSettings } from "./db/index.ts";
 
 const dentist: ProposedAction = {
@@ -59,6 +60,36 @@ test("a night leaves a question, and approving it acts once", async () => {
   expect((await house()).report!.chores[0]!.actions[0]).toMatchObject({ status: "done", canUndo: true });
   expect((await post(`/api/actions/${question.id}/undo`)).status).toBe(200);
   expect((await house()).report!.chores[0]!.actions[0]).toMatchObject({ status: "undone", canUndo: false });
+});
+test("an undo is remembered until it is crossed out or someone new moves in", async () => {
+  const question = await finishNight();
+  await post(`/api/questions/${question.id}`, { approve: true });
+  expect((await house()).learned).toEqual([]);
+  await post(`/api/actions/${question.id}/undo`);
+  expect((await house()).learned).toEqual(["task.complete"]);
+  expect((await post("/api/learned/forget", {})).status).toBe(400);
+  expect((await post("/api/learned/forget", { kind: "calendar.move" })).status).toBe(200);
+  expect((await house()).learned).toEqual(["task.complete"]);
+  await post("/api/learned/forget", { kind: "task.complete" });
+  expect((await house()).learned).toEqual([]);
+
+  learn(deps.db, "task.complete");
+  await post("/api/rules/interpret", { text: "Nothing before 10am" });
+  const choices = { trustLevel: "helper", inviteRules: { text: "Nothing before 10am" } };
+  deps.allowedRuleTexts = null;
+  await post("/api/onboarding", choices);
+  expect((await house()).learned).toEqual(["task.complete"]);
+  deps.allowedRuleTexts = ["Nothing before 10am"];
+  await post("/api/onboarding", choices);
+  expect((await house()).learned).toEqual([]);
+});
+test("a failed undo teaches nothing", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const question = await finishNight();
+  await post(`/api/questions/${question.id}`, { approve: true });
+  vi.mocked(chore.undo).mockRejectedValueOnce(new Error("offline"));
+  expect((await post(`/api/actions/${question.id}/undo`)).status).toBe(500);
+  expect((await house()).learned).toEqual([]);
 });
 test("a hiccup keeps the question open for another try", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});

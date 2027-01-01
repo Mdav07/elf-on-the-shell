@@ -66,6 +66,8 @@ The sky outside the living room follows your own time of day.
 
 Claude can only propose. Every action goes through [one gate](src/server/gate/index.ts) written in ordinary code, and Claude can't skip it. No answer means the elf leaves it alone. Text in emails, events, sheets and issues is treated as information, never as instructions. Each change in the letter shows why it was made and can be undone, except sent messages.
 
+**It learns from being undone.** Undo something, and the elf asks first about that kind of change from then on. Its notes stick out of the planner on the bookshelf, where you can cross them out. Learning can only make it more careful, never bolder.
+
 ## How it runs
 
 ```mermaid
@@ -113,7 +115,7 @@ Each one switches on when it's connected. The repo's tests run in a sandbox with
 
 | Sprites feature | Why the elf needs it |
 |---|---|
-| A disk that lasts | It remembers your rules, its letters and how to undo each change |
+| A disk that lasts | It remembers your rules, what you undid, its letters and how to undo each change |
 | Sleep and wake | The house can sleep all day and wake when you visit |
 | Keep-awake lease | The Sprite doesn't doze off halfway through the night |
 | Connectors | Its keys stay outside the house, so a trick hidden in an email or issue has no key to steal |

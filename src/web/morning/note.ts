@@ -1,5 +1,5 @@
 import { emailText } from "../../shared/messages";
-import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction, SkippedItem } from "../../shared/types";
+import type { ActionKind, ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction, SkippedItem } from "../../shared/types";
 
 /** The letter is grouped by what changed. Chore IDs stay internal. */
 export type Area = "calendar" | "todos" | "party" | "code";
@@ -65,9 +65,18 @@ export function nightMood(report: NightReport): Mood {
   return report.chores.some((c) => c.status === "failed" || c.actions.length > 0) ? "failed" : "quiet";
 }
 
+/** Notes the elf keeps after an undo. Each one means: ask before doing this. */
+export const LEARNED: Record<ActionKind, string> = {
+  "sheet.suggest": "Writing on the party sheet", "calendar.admit": "Saying yes to an invitation", "calendar.decline": "Saying no to an invitation",
+  "calendar.move": "Moving your plans", "task.complete": "Ticking off a to-do", "task.shrink": "Making a to-do smaller",
+  "message.template": "Sending a nudge", "message.freeform": "Sending a message", "repo.open-pr": "Opening a pull request",
+};
+
 /** "" means show no rhyme at all. Sensitive questions never get a joke. */
 export function questionRhyme(r: ReportedAction): string {
-  return r.status === "asked" && !r.action.sensitive ? r.action.rhyme.trim() : "";
+  if (r.status !== "asked" || r.action.sensitive) return "";
+  // Its own rhyme brags about a job already done.
+  return r.decision.rule === "learned" ? "You took one back, so I changed my tack." : r.action.rhyme.trim();
 }
 
 /** Jokes sit only on work that is really done, and never on anything sensitive. An item that was a question has a rhyme that still asks. */

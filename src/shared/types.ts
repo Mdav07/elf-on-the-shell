@@ -145,6 +145,8 @@ export interface HouseState {
   /** True when the report is an old night shown because the demo hit its cap. */
   isReplay: boolean;
   currentChore: ChoreId | null;
+  /** Kinds of change the elf asks about first, because one was undone. */
+  learned: ActionKind[];
   demo: {
     nextRunAt: string | null;
     runsLeftToday: number;

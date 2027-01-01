@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import type { NightReport } from "../../shared/types";
+import type { ActionKind, NightReport } from "../../shared/types";
 import { Elf } from "../elf";
 import { Button, Letter } from "../theme";
 import { Arrow, Mark, Postmark, Sticker } from "./Art";
@@ -17,6 +17,8 @@ export interface MorningNoteProps {
   isReplay: boolean;
   /** What the person named their elf, for the signature. */
   elfName?: string | undefined;
+  /** Kinds of change the elf now asks about first. */
+  learned?: readonly ActionKind[];
   /** Both reject with an Error whose message is safe to show. Add `status: 409` to it for a conflict. */
   onAnswer: (id: string, approve: boolean) => Promise<void>;
   onUndo: (id: string) => Promise<void>;
@@ -33,7 +35,7 @@ const TABS = ["questions", "done"] as const;
 type Tab = (typeof TABS)[number];
 const KEYS: Record<string, Tab> = { ArrowLeft: "questions", Home: "questions", ArrowRight: "done", End: "done" };
 
-function Morning({ report, isReplay, elfName, onAnswer, onUndo, onClose }: MorningNoteProps) {
+function Morning({ report, isReplay, elfName, learned = [], onAnswer, onUndo, onClose }: MorningNoteProps) {
   const waiting = askedActions(report).length;
   // Decided once, so answering the last question doesn't pull the tabs away.
   const [hasQuestions] = useState(waiting > 0);
@@ -83,14 +85,14 @@ function Morning({ report, isReplay, elfName, onAnswer, onUndo, onClose }: Morni
         </div>
       )}
       <div className="m-page" {...page("done")}>
-        <NightLetter report={report} elfName={elfName} onUndo={onUndo} />
+        <NightLetter report={report} learned={learned} elfName={elfName} onUndo={onUndo} />
       </div>
     </div>
   );
 }
 
 /** A short poem: one rhyme for each thing done, with the plain fact under it. */
-function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report" | "onUndo" | "elfName">) {
+function NightLetter({ report, onUndo, elfName, learned }: Pick<MorningNoteProps, "report" | "onUndo" | "elfName"> & { learned: readonly ActionKind[] }) {
   const [news, setNews] = useState("");
   const mood = nightMood(report);
   const greeting = report.greeting.trim();
@@ -116,7 +118,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
             </li>
           )),
           // Open questions have their own tab.
-          ...group.items.filter((a) => a.status !== "asked").map((a) => <Entry key={a.id} area={group.area} item={a} onUndo={onUndo} announce={setNews} />),
+          ...group.items.filter((a) => a.status !== "asked").map((a) => <Entry key={a.id} area={group.area} item={a} noted={learned.includes(a.action.payload.kind)} onUndo={onUndo} announce={setNews} />),
         ])}
         {issues.length > 0 && <GitHubIssues items={issues} />}
         <li className="m-entry" data-status="prank">
