@@ -76,6 +76,13 @@ export function createSampleHouse(db: Db, { timeZone, now = () => new Date() }: 
     tasks: {
       list: async () => world().tasks,
       get: async (id) => find(world().tasks, id),
+      add: async (fields) => change((w) => {
+        const id = `added-${randomUUID()}`;
+        const added: TodoTask = { id, ...fields, status: "open", updated: now().toISOString(), url: `/sample/task/${id}` };
+        w.tasks.push(added);
+        return added;
+      }),
+      remove: async (id) => change((w) => { w.tasks.splice(w.tasks.indexOf(find(w.tasks, id)), 1); }),
       complete: async (id) => editTask(id, { status: "completed" }),
       reopen: async (id) => editTask(id, { status: "open" }),
       update: async (id, { title, notes }) =>

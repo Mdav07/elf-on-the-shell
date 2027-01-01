@@ -22,6 +22,15 @@ const STICKERS: Record<Area | "prank", ReactNode> = {
       <path d="M40 41 h.01 M40 51 h.01" stroke={c.berry} strokeWidth={7} />
     </>
   ),
+  reminders: (
+    <>
+      <path d="M40 10 V18" />
+      <path d="M16 58 C24 50 20 36 24 28 C30 15 50 15 56 28 C60 36 56 50 64 58Z" fill={c.mustard} />
+      <path d="M33 62 C34 72 46 72 47 62" fill={c.berry} />
+      <path d="M35 36 h.01 M46 36 h.01" strokeWidth={6} />
+      <path d="M35 44 Q40 49 46 44" fill="none" strokeWidth={3} />
+    </>
+  ),
   party: (
     <>
       <path d={cane} fill="none" strokeWidth={21} />

@@ -32,6 +32,8 @@ export interface TodoTask {
 export interface TasksClient {
   list(): Promise<TodoTask[]>;
   get(id: string): Promise<TodoTask>;
+  add(task: { title: string; notes: string; due: string }): Promise<TodoTask>;
+  remove(id: string): Promise<void>;
   complete(id: string): Promise<TodoTask>;
   reopen(id: string): Promise<TodoTask>;
   update(id: string, patch: { title?: string; notes?: string }): Promise<TodoTask>;

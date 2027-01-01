@@ -46,14 +46,14 @@ const PRANKED: Partial<Record<Poke, readonly [PrankId, string]>> = {
   jar: ["stolen-cookie", "Crumbs? What crumbs? I'm all mittens and thumbs."],
 };
 
-/** What last night left in the fridge: notes on the party food, or letters to guests. */
+/** What last night left in the fridge: its reminders for you, or letters it sent. */
 export interface FridgeNews { kind: "note" | "letter"; many: boolean }
 
 /** Counts only what is really done: nothing undone, failed or still waiting for an answer, and nothing sensitive. */
 export function fridgeNews(report: NightReport | null): FridgeNews | null {
-  const done = (report?.chores ?? []).filter((c) => c.chore === "signups").flatMap((c) => c.actions)
+  const done = (report?.chores ?? []).filter((c) => c.chore === "reminders").flatMap((c) => c.actions)
     .filter((a) => a.status === "done" && !a.action.sensitive);
-  const notes = done.filter((a) => a.action.payload.kind === "sheet.suggest").length;
+  const notes = done.filter((a) => a.action.payload.kind === "task.add").length;
   const letters = done.filter((a) => a.action.payload.kind.startsWith("message.")).length;
   if (notes) return { kind: "note", many: notes > 1 };
   return letters ? { kind: "letter", many: letters > 1 } : null;
@@ -64,8 +64,8 @@ export const plansDone = (report: NightReport | null): number =>
     .filter((a) => a.status === "done" && !a.action.sensitive).length;
 
 const NEWS_LINES: Record<FridgeNews["kind"], readonly [one: string, many: string]> = {
-  note: ["One note I wrote, on the food they'll tote.", "Some notes I wrote, on the food they'll tote."],
-  letter: ["One letter I sent. To a guest it went.", "Some letters I sent. To your guests they went."],
+  note: ["One note I wrote, so you won't miss the boat.", "Some notes I wrote, so you won't miss the boat."],
+  letter: ["One letter I sent. To a friend it went.", "Some letters I sent. To your friends they went."],
 };
 
 export function pokeLine(poke: Poke, hiding: Spot | null, prank: PrankId | null, news: FridgeNews | null = null, plans = 0): string {

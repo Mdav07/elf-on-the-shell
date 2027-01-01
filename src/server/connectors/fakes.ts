@@ -87,6 +87,13 @@ export function createFakes(seed: Partial<FakeWorld> = {}, options: FakeOptions 
     tasks: {
       async list() { return structuredClone(world.tasks); },
       async get(id) { return structuredClone(task(id)); },
+      async add(fields) {
+        const id = `added-${crypto.randomUUID()}`;
+        const added: TodoTask = { id, ...fields, status: "open", updated: now().toISOString(), url: `/sample/task/${id}` };
+        world.tasks.push(added);
+        return structuredClone(added);
+      },
+      async remove(id) { world.tasks.splice(world.tasks.indexOf(task(id)), 1); },
       async complete(id) { return structuredClone(Object.assign(task(id), { status: "completed", updated: now().toISOString() })); },
       async reopen(id) { return structuredClone(Object.assign(task(id), { status: "open", updated: now().toISOString() })); },
       async update(id, patch) { return structuredClone(Object.assign(task(id), patch, { updated: now().toISOString() })); },

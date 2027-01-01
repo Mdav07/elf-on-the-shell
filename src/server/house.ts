@@ -7,7 +7,7 @@ import type { AppDeps } from "./app.ts";
 import { invites, interpretRules } from "./chores/invites/index.ts";
 import { todos } from "./chores/todos/index.ts";
 import { calendarClashes } from "./chores/calendar/index.ts";
-import { signups } from "./chores/signups/index.ts";
+import { reminders } from "./chores/reminders/index.ts";
 import { codeFixes } from "./chores/code/index.ts";
 import type { Chore } from "./chores/types.ts";
 import { createFakes } from "./connectors/fakes.ts";
@@ -52,7 +52,7 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
   return {
     db, connectors, live, timeZone, pages: samplePages(sample, timeZone),
     // With no repo there is no code to check, so the elf must not say it looked.
-    chores: [signups, invites, todos, calendarClashes, ...(repo ? [codeFixes] : [])] as Chore[],
+    chores: [invites, todos, reminders, calendarClashes, ...(repo ? [codeFixes] : [])] as Chore[],
     config: { ...SAMPLE_SHEET, repo, repoTestCommand: env.ELF_REPO_TEST || "npm test", repoMaxFiles: 3, repoMaxChangedLines: 60 },
     houseUrl: env.HOUSE_URL || "http://localhost:8080",
     interpretRules: (text) => interpretRules(text, connectors.model),

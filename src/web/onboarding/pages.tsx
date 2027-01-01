@@ -49,7 +49,7 @@ export const TRUST_COPY: Record<TrustLevel, { name: string; line: string; may: s
   },
   trusted: {
     name: "Trusted", line: "Also sends routine replies.",
-    may: "Does what Helper does, and sends two routine messages without asking: a polite no to invitations your rules turn away, and a set reminder about a signup sheet. Sent messages can't be undone.",
+    may: "Does what Helper does, and sends one routine message without asking: a polite no to invitations your rules turn away. Sent messages can't be undone.",
   },
 };
 
