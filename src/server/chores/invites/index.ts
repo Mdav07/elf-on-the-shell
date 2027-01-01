@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { AskReason, Evidence, ProposedAction, SkippedItem } from "../../../shared/types.ts";
-import { ConflictError, type CalendarEvent, type ResponseStatus } from "../../connectors/types.ts";
+import { ConflictError, NotFoundError, type CalendarEvent, type ResponseStatus } from "../../connectors/types.ts";
 import type { Chore, ChoreContext } from "../types.ts";
 import { matches, sentenceToRule, type Rule } from "./rules.ts";
 
@@ -106,6 +106,13 @@ const answerFor = (action: ProposedAction): { eventId: string; response: Respons
   throw new Error(`Unsupported action for an invitation: ${payload.kind}`);
 };
 
+/** A deleted event counts as changed. */
+async function reread(id: string, ctx: ChoreContext): Promise<CalendarEvent> {
+  return ctx.connectors.calendar.get(id).catch((error: unknown) => {
+    throw error instanceof NotFoundError ? new ConflictError("That event no longer exists") : error;
+  });
+}
+
 export const invites: Chore<Invitation[]> = {
   id: "invites",
   title: "Invitations",
@@ -137,7 +144,7 @@ export const invites: Chore<Invitation[]> = {
 
   async act(action, ctx) {
     const { eventId, response } = answerFor(action);
-    const event = await ctx.connectors.calendar.get(eventId);
+    const event = await reread(eventId, ctx);
     if (event.status === "cancelled" || !action.idempotencyKey.endsWith(`:${keyTail(event)}`)) {
       throw new ConflictError("That event changed since the elf read it");
     }
@@ -152,7 +159,7 @@ export const invites: Chore<Invitation[]> = {
   async undo(action, record, ctx) {
     const { eventId, response } = answerFor(action);
     if (record.set !== response) throw new Error("This undo record doesn't match the invitation");
-    const current = me(await ctx.connectors.calendar.get(eventId))?.response;
+    const current = me(await reread(eventId, ctx))?.response;
     if (current === "needsAction") return;
     if (current !== response) throw new ConflictError("You changed that answer since, so the elf left it alone");
     await ctx.connectors.calendar.setMyResponse(eventId, "needsAction");

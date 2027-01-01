@@ -47,10 +47,10 @@ test("never works from half a calendar or a reply it can't read", async () => {
 });
 
 test("moves an event, and emails only when there are guests", async () => {
-  const alone = setup(ok(google()), ok({}), ok(moved));
+  const alone = setup(ok(google({ start: { dateTime: "2027-01-02T10:00:00-06:00", timeZone: "America/Chicago" } })), ok({}), ok(moved));
   expect((await alone.calendar.move("e1", to, '"1"')).etag).toBe('"2"');
   expect(tools(alone.calls)).toEqual(["EVENTS_GET", "PATCH_EVENT", "EVENTS_GET"]);
-  expect(alone.calls[1]!.body.arguments).toEqual({ calendar_id: "primary", event_id: "e1", start_time: to.start, end_time: to.end, send_updates: "none" });
+  expect(alone.calls[1]!.body.arguments).toEqual({ calendar_id: "primary", event_id: "e1", start_time: to.start, end_time: to.end, timezone: "America/Chicago", send_updates: "none" });
   const guests = { attendees: [{ email: "ivy@example.com", responseStatus: "accepted" }] };
   const shared = setup(ok(google(guests)), ok({}), ok({ ...moved, ...guests }));
   await shared.calendar.move("e1", to, '"1"');
@@ -63,6 +63,7 @@ test("leaves a changed or deleted event alone", async () => {
   expect(tools(changed.calls)).toEqual(["EVENTS_GET"]);
   await expect(setup({ successful: false, error: "404 Not Found", data: {} }).calendar.get("e1")).rejects.toThrow(NotFoundError);
   await expect(setup(ok({ id: "e1", etag: '"3"', status: "cancelled" })).calendar.get("e1")).rejects.toThrow(NotFoundError);
+  await expect(setup(ok(google({ status: "cancelled" }))).calendar.get("e1")).rejects.toThrow(NotFoundError);
 });
 
 test("a lost reply counts as done only if the change really happened", async () => {
