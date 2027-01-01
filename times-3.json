@@ -1,0 +1,148 @@
+{
+  "video": "elf-demo-3.mp4",
+  "seconds": 139,
+  "width": 1366,
+  "height": 864,
+  "captionStrip": 96,
+  "freeCorner": {
+    "x": 1176,
+    "y": 578,
+    "width": 180,
+    "height": 180
+  },
+  "captions": [
+    {
+      "start": 0,
+      "line": "Elf on the Shell"
+    },
+    {
+      "start": 3,
+      "line": "You snooze. It does your to-dos."
+    },
+    {
+      "start": 12,
+      "line": "Build your own elf."
+    },
+    {
+      "start": 21,
+      "line": "You decide how much it may do."
+    },
+    {
+      "start": 33,
+      "line": "Make it night."
+    },
+    {
+      "start": 44,
+      "line": "It only moves when you aren't looking."
+    },
+    {
+      "start": 53,
+      "line": "It asks before anything it can't take back."
+    },
+    {
+      "start": 65,
+      "line": "Undo it, and it learns."
+    },
+    {
+      "start": 75,
+      "line": "It can read you the letter."
+    },
+    {
+      "start": 87,
+      "line": "Its notes are yours to cross out."
+    },
+    {
+      "start": 96,
+      "line": "Its house has secrets."
+    },
+    {
+      "start": 105,
+      "line": "A real pull request, through Sprites connectors."
+    },
+    {
+      "start": 122,
+      "line": "Take one home."
+    },
+    {
+      "start": 131,
+      "line": "Elf on the Shell. Lives on a Fly.io Sprite."
+    }
+  ],
+  "narration": [
+    {
+      "start": 0,
+      "who": "Madhav",
+      "line": "Hi, I'm Madhav."
+    },
+    {
+      "start": 3,
+      "who": "Audrey",
+      "line": "And I'm Audrey. This is the Elf on the Shell. It does your life admin while you sleep."
+    },
+    {
+      "start": 12,
+      "who": "Audrey",
+      "line": "First, you build your own elf. Pick a hat, a face and a name."
+    },
+    {
+      "start": 21,
+      "who": "Madhav",
+      "line": "Then you choose how far to trust it, and give it a few rules. You can even make your own."
+    },
+    {
+      "start": 33,
+      "who": "Madhav",
+      "line": "Make it night, and it gets to work on your invitations, your to-dos, and that free trial you forgot to cancel."
+    },
+    {
+      "start": 44,
+      "who": "Audrey",
+      "line": "By morning it's hiding somewhere new. It only moves when you aren't looking."
+    },
+    {
+      "start": 53,
+      "who": "Madhav",
+      "line": "It leaves you a letter. Anything it can't take back, like an email, it asks about first."
+    },
+    {
+      "start": 65,
+      "who": "Audrey",
+      "line": "The rest is already done, in rhyme. Don't like something? Undo it, and next time it asks."
+    },
+    {
+      "start": 75,
+      "who": "Madhav",
+      "line": "It can even read you the letter."
+    },
+    {
+      "start": 78,
+      "who": "Elf",
+      "line": "I tiptoed, I twirled, I tidied your world. Free now, but not long! I'll ring you a gong. It pinches your toes? Then back it goes!"
+    },
+    {
+      "start": 87,
+      "who": "Madhav",
+      "line": "It writes what it learned in its planner. Change your mind? Cross it out."
+    },
+    {
+      "start": 96,
+      "who": "Audrey",
+      "line": "And its house has secrets. It can hide in Santa's workshop, or right inside the Shell."
+    },
+    {
+      "start": 105,
+      "who": "Madhav",
+      "line": "And some of its work is real. Claude wrote this fix, and the elf opened a real pull request. It all goes through Sprites connectors, so no keys live in its house."
+    },
+    {
+      "start": 122,
+      "who": "Audrey",
+      "line": "Want one? Copy the project, plug in your own accounts, and take it home."
+    },
+    {
+      "start": 131,
+      "who": "Audrey",
+      "line": "Elf on the Shell. Built with Claude, and living on a Fly.io Sprite."
+    }
+  ]
+}
