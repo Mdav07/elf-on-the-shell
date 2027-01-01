@@ -6,6 +6,7 @@
 #   ELF_NIGHTS_PER_DAY (20), ELF_REST_MINUTES (5)
 # For your own Google Calendar: GOOGLE_CALENDAR_ACCOUNT (the Composio connected account id), with SPRITE set to a name of your own.
 #   Then the page must be private, and --public is refused.
+# For your own Todoist next to it: TODOIST_ACCOUNT (its Composio connected account id).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
@@ -19,6 +20,7 @@ PUBLIC=false
 [[ -z "$(git status --porcelain)" ]] || { echo "Commit your changes first: only committed files are deployed." >&2; exit 1; }
 
 CALENDAR="${GOOGLE_CALENDAR_ACCOUNT:-}"
+if [[ -n "${TODOIST_ACCOUNT:-}" && -z "$CALENDAR" ]]; then echo "Stopped: TODOIST_ACCOUNT works only together with GOOGLE_CALENDAR_ACCOUNT." >&2; exit 1; fi
 # Anyone who can open the page can read the letters and press the buttons, so a real calendar needs a private page.
 # Only the exact answer "sprite" means private. Anything else, including no answer, stops the deploy.
 require_private() {
@@ -113,6 +115,7 @@ if [[ -n "$CALENDAR" ]]; then
   setting GOOGLE_CALENDAR_ACCOUNT "$CALENDAR"
   setting ELF_PRIVATE 1
   echo "Google Calendar: on, and the page is private"
+  if [[ -n "${TODOIST_ACCOUNT:-}" ]]; then setting TODOIST_ACCOUNT "$TODOIST_ACCOUNT"; echo "Todoist: on"; fi
 fi
 
 cat > "$(dirname "$ARCHIVE")/run.sh" <<'RUN'

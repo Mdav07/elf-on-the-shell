@@ -68,7 +68,7 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
   return {
     db, connectors, live, timeZone, pages: sample ? samplePages(sample, timeZone) : new Hono(),
     // With no repo there is no code to check, so the elf must not say it looked.
-    chores: [invites, ...(sample ? [todos, reminders] : []), calendarClashes, ...(repo ? [codeFixes] : [])] as Chore[],
+    chores: [invites, ...(sample ? [todos, reminders] : live.includes("Todoist") ? [todos] : []), calendarClashes, ...(repo ? [codeFixes] : [])] as Chore[],
     config: { ...SAMPLE_SHEET, repo, repoTestCommand: env.ELF_REPO_TEST || "npm test", repoMaxFiles: 3, repoMaxChangedLines: 60 },
     houseUrl: env.HOUSE_URL || "http://localhost:8080",
     interpretRules: (text) => interpretRules(text, connectors.model),

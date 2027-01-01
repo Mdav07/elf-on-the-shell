@@ -71,6 +71,16 @@ describe("deploying with a real calendar", () => {
     expect(calls).not.toMatch(CHANGES);
     expect(settings).toBe("");
   });
+  test("Todoist is added next to the calendar, and never on its own", () => {
+    expect(run("deploy.sh", MINE).settings).not.toContain("TODOIST");
+    expect(run("deploy.sh", { ...MINE, TODOIST_ACCOUNT: "ca_todo" }).settings).toContain("TODOIST_ACCOUNT=ca_todo\n");
+  });
+  test("Todoist without a calendar stops before anything changes", () => {
+    const { status, out, calls } = run("deploy.sh", { TODOIST_ACCOUNT: "ca_todo" });
+    expect(status).toBe(1);
+    expect(out).toMatch(/only together with/);
+    expect(calls).not.toMatch(CHANGES);
+  });
   test("--public is refused", () => {
     const { status, out, calls } = run("deploy.sh", MINE, "--public");
     expect(status).toBe(1);

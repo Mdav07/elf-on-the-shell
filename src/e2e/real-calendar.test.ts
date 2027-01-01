@@ -11,12 +11,13 @@ import { openHouse } from "../server/house.ts";
 import { byStatus } from "./house.ts";
 
 /** Stands in for the person's real Google Calendar. Everything else is the house exactly as the server opens it. */
-const google = vi.hoisted(() => ({ calendar: undefined as unknown }));
+const google = vi.hoisted(() => ({ calendar: undefined as unknown, tasks: undefined as unknown }));
 vi.mock("../server/connectors/live.ts", async (original) => {
   const real = await original<typeof import("../server/connectors/live.ts")>();
   return {
     withLiveConnectors: (base: Parameters<typeof real.withLiveConnectors>[0], options: Parameters<typeof real.withLiveConnectors>[1]) => {
       const result = real.withLiveConnectors(base, options);
+      if (result.live.includes("Todoist")) result.connectors.tasks = google.tasks as typeof result.connectors.tasks;
       if (result.live.includes("Google Calendar")) result.connectors.calendar = google.calendar as typeof result.connectors.calendar;
       return result;
     },
@@ -43,6 +44,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", async () => { throw new Error("No network in tests"); });
   fakes = createFakes({ events: [invitation, earlier] });
   google.calendar = fakes.connectors.calendar;
+  google.tasks = fakes.connectors.tasks;
   dir = mkdtempSync(join(tmpdir(), "elf-"));
 });
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); rmSync(dir, { recursive: true }); });
@@ -116,6 +118,7 @@ test("later nights and starting over leave the calendar alone, and a real change
 test("half a setup stops the server instead of showing sample data", () => {
   expect(() => open({ GOOGLE_CALENDAR_ACCOUNT: "ca_test", ELF_PRIVATE: "1" })).toThrow(/half set up/);
   expect(() => open({ ...REAL, ELF_PRIVATE: "" })).toThrow(/private page/);
+  expect(() => open({ TODOIST_ACCOUNT: "ca_todo", COMPOSIO_GATEWAY_URL: "http://gw/composio", ELF_PRIVATE: "1" })).toThrow(/next to your real Google Calendar/);
 });
 
 test("real and sample data never share a database", () => {
@@ -150,3 +153,21 @@ test("says so when Claude isn't connected and someone types a rule", async () =>
   expect(failed.status).toBe(502);
   expect(((await failed.json()) as { error: string }).error).toContain("try again");
 }, 20_000);
+
+test("with Todoist, to-dos join in, and a first step can be undone", async () => {
+  const before = { id: "t1", title: "Clean out the entire garage", notes: "Ask Sam", status: "open" as const, updated: "2026-12-01T00:00:00.000Z", url: "https://app.todoist.com/app/task/t1" };
+  fakes.world.tasks.splice(0, Infinity, structuredClone(before));
+  const { house, moveIn, night, post } = open({ ...REAL, TODOIST_ACCOUNT: "ca_todo" });
+  expect(house.live).toEqual(["Google Calendar", "Todoist"]);
+  expect(house.chores.map((c) => c.id)).toEqual(["invites", "todos", "calendar"]);
+  house.connectors.model = { json: async ({ name, parse }) => {
+    if (name !== "todos.judge") throw new Error("Not needed here");
+    return parse({ verdict: "not-done", evidenceKey: null, quote: null, confidence: 0.9, firstStep: "Clear one garage shelf", sensitive: false });
+  } };
+  await moveIn();
+  const shrunk = byStatus(await night(), "done").find((a) => a.action.chore === "todos")!;
+  expect(fakes.world.tasks[0]).toMatchObject({ title: "Clean out the entire garage (start here: Clear one garage shelf)", notes: "Ask Sam", status: "open" });
+  expect((await post(`/api/actions/${shrunk.id}/undo`)).status).toBe(200);
+  expect(fakes.world.tasks).toHaveLength(1);
+  expect(fakes.world.tasks[0]).toMatchObject({ title: before.title, notes: before.notes });
+});
