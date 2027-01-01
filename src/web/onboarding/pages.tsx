@@ -1,5 +1,5 @@
 import type { FormEvent, ReactNode } from "react";
-import { RULE_PRESETS } from "../../shared/rule-presets.ts";
+import { CUSTOM_ANSWERS, CUSTOM_EVENTS, RULE_PRESETS } from "../../shared/rule-presets.ts";
 import { TRUST_LEVELS, type TrustLevel } from "../../shared/types.ts";
 import { ElfMaker } from "../adopt/index.ts";
 import { Button, Letter, Tag } from "../theme";
@@ -100,6 +100,25 @@ export function TrustPage({ flow, send }: PageProps) {
   );
 }
 
+/** Two lists that read as one sentence, such as "Say no to" "Fridays". */
+function RuleMaker({ flow: { custom }, send }: PageProps) {
+  let next = 0;
+  return (
+    <div className="ob-maker" role="group" aria-label="Your own rule">
+      <select aria-label="What I should do" value={custom.answer} onChange={(e) => send({ type: "custom", custom: { ...custom, answer: Number(e.target.value) } })}>
+        {CUSTOM_ANSWERS.map((answer, i) => <option key={answer.label} value={i}>{answer.label}</option>)}
+      </select>
+      <select aria-label="Which events" value={custom.event} onChange={(e) => send({ type: "custom", custom: { ...custom, event: Number(e.target.value) } })}>
+        {CUSTOM_EVENTS.map(({ group, options }) => (
+          <optgroup key={group} label={group}>
+            {options.map((option) => <option key={option.label} value={next++}>{option.label}</option>)}
+          </optgroup>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function RulesPage({ flow, send, allowFreeText, onRead }: PageProps & { allowFreeText: boolean; onRead: () => void }) {
   return (
     <form className="ob-form" onSubmit={onSubmit(onRead)}>
@@ -118,7 +137,13 @@ export function RulesPage({ flow, send, allowFreeText, onRead }: PageProps & { a
               <span id={`ob-rule-${rule.id}-text`} hidden>{rule.text}</span>
             </label>
           ))}
+          <label className="ob-rule">
+            <input type="checkbox" checked={flow.customOn} aria-labelledby="ob-rule-custom" onChange={() => send({ type: "toggle-custom" })} />
+            <RuleArt id="custom" />
+            <span id="ob-rule-custom">Make your own</span>
+          </label>
         </fieldset>
+        {flow.customOn && <RuleMaker flow={flow} send={send} />}
         {allowFreeText && (
           <div className="ob-own">
             <label htmlFor="ob-own-rules">Your own, one per line</label>

@@ -44,7 +44,7 @@ function Under() {
   return <Gift x={44} y={152} width={152} height={76} />;
 }
 
-const RULE_ART: Partial<Record<RulePresetId, ReactNode>> = {
+const RULE_ART: Partial<Record<RulePresetId | "custom", ReactNode>> = {
   "no-mornings": (
     <>
       <path d="M40 78 L32 88 M80 78 L88 88" />
@@ -78,20 +78,19 @@ const RULE_ART: Partial<Record<RulePresetId, ReactNode>> = {
       <path d="M16 82 L104 14" stroke={c.berry} strokeWidth={7} />
     </>
   ),
-  "free-sundays": (
+  custom: (
     <>
-      <path d="M44 8 V2 M16 20 L11 15 M72 20 L77 15 M6 48 H0" stroke={c.mustardDark} strokeWidth={6} />
-      <circle cx={44} cy={46} r={28} fill={c.mustard} />
-      <path d="M34 42 q4 -5 8 0 M50 42 q4 -5 8 0 M38 54 q7 6 14 0" strokeWidth={4} />
-      <path d="M94 56 h8 q10 0 10 9 q0 10 -14 10" />
-      <path d="M56 48 H96 V74 Q96 86 84 86 H68 Q56 86 56 74Z" fill={c.berry} />
-      <path d="M66 38 q-5 -7 0 -13 M82 38 q-5 -7 0 -13" strokeWidth={4} />
+      <path d="M22 8 H84 V86 H22Z" fill={c.white} />
+      <path d="M34 26 H70 M34 42 H62 M34 58 H50" strokeWidth={4} />
+      <path d="M56 72 L60 56 L98 18 L112 32 L74 70Z" fill={c.mustard} />
+      <path d="M90 26 L104 40" strokeWidth={4} />
+      <path d="M56 72 L64 70 L58 64Z" fill={c.ink} strokeWidth={4} />
     </>
   ),
 };
 
-/** Picture for a preset rule. A preset without its own picture gets a plain note. */
-export function RuleArt({ id }: { id: RulePresetId }) {
+/** Picture for a rule card. A preset without its own picture gets a plain note. */
+export function RuleArt({ id }: { id: RulePresetId | "custom" }) {
   return (
     <svg viewBox="-4 -4 128 98" aria-hidden="true" {...ink}>
       {RULE_ART[id] ?? <path d="M30 10 H90 V84 H30Z M42 30 H78 M42 46 H78 M42 62 H64" fill={c.white} />}

@@ -37,6 +37,13 @@ describe("onboarding flow", () => {
     expect(flow).toMatchObject({ page: "rules", needsRule: true, reading: null });
     expect(run(flow, { type: "toggle-rule", id: two.id }).needsRule).toBe(false);
   });
+  it("counts a built rule only while its card is ticked, and brings it back later", () => {
+    const made = run(onRules, { type: "toggle-custom" }, { type: "custom", custom: { answer: 1, event: 6 } });
+    expect(textToRead(made)).toBe("Say no to events on Sunday.");
+    expect(textToRead(run(made, { type: "toggle-custom" }))).toBeNull();
+    const saved = { elf, trustLevel: "helper" as const, inviteRules: { text: textToRead(made)!, interpretation: [] } };
+    expect(startFlow(saved, false)).toMatchObject({ customOn: true, custom: { answer: 1, event: 6 }, freeText: "" });
+  });
   it("keeps every choice when going back", () => {
     const flow = run(ready, back, back, { type: "trust", level: "watch" }, back, { type: "elf", elf }, back);
     expect(flow).toMatchObject({ page: "meet", elf, trustLevel: "watch", pickedIds: [one.id], reading: { status: "ready" } });

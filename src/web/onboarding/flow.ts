@@ -1,5 +1,5 @@
 import { DEFAULT_ELF, type ElfProfile } from "../../shared/elf.ts";
-import type { RulePresetId } from "../../shared/rule-presets.ts";
+import type { CustomRule, RulePresetId } from "../../shared/rule-presets.ts";
 import type { InviteRules, Settings, TrustLevel } from "../../shared/types.ts";
 import type { ElfPose } from "../elf/poses.ts";
 import { buildRulesText, splitRulesText } from "./rules.ts";
@@ -21,6 +21,9 @@ export interface Flow {
   elf: ElfProfile;
   trustLevel: TrustLevel;
   pickedIds: readonly RulePresetId[];
+  /** The rule they built themselves. It counts only while its card is ticked. */
+  custom: CustomRule;
+  customOn: boolean;
   freeText: string;
   /** The person tried to continue without any rule. */
   needsRule: boolean;
@@ -29,7 +32,7 @@ export interface Flow {
 }
 
 export const firstPage: Flow = {
-  page: PAGES[0], elf: DEFAULT_ELF, trustLevel: "helper", pickedIds: [], freeText: "", needsRule: false, reading: null, saving: { status: "no" },
+  page: PAGES[0], elf: DEFAULT_ELF, trustLevel: "helper", pickedIds: [], custom: { answer: 1, event: 4 }, customOn: false, freeText: "", needsRule: false, reading: null, saving: { status: "no" },
 };
 
 /** Ticked for newcomers, so a hurried visitor isn't stopped. They still see and confirm these before anything is saved. */
@@ -40,8 +43,8 @@ export type SavedChoices = Pick<Settings, "trustLevel" | "inviteRules" | "elf">;
 /** Starts from choices that were saved before, if there are any. */
 export function startFlow(saved: SavedChoices | undefined, allowFreeText: boolean): Flow {
   if (!saved) return { ...firstPage, pickedIds: STARTER_RULES };
-  const { pickedIds, freeText } = splitRulesText(saved.inviteRules?.text ?? "");
-  return { ...firstPage, elf: saved.elf ?? DEFAULT_ELF, trustLevel: saved.trustLevel, pickedIds, freeText: allowFreeText ? freeText : "" };
+  const { pickedIds, custom, freeText } = splitRulesText(saved.inviteRules?.text ?? "");
+  return { ...firstPage, elf: saved.elf ?? DEFAULT_ELF, trustLevel: saved.trustLevel, pickedIds, custom: custom ?? firstPage.custom, customOn: custom !== null, freeText: allowFreeText ? freeText : "" };
 }
 
 export type FlowEvent =
@@ -49,12 +52,14 @@ export type FlowEvent =
   | { type: "elf"; elf: ElfProfile }
   | { type: "trust"; level: TrustLevel }
   | { type: "toggle-rule"; id: RulePresetId }
+  | { type: "toggle-custom" }
+  | { type: "custom"; custom: CustomRule }
   | { type: "free-text"; text: string }
   | { type: "read-rules" }
   | { type: "read"; reading: Exclude<Reading, { status: "loading" }> }
   | { type: "saving"; saving: Saving };
 
-export const rulesText = (flow: Flow) => buildRulesText(flow.pickedIds, flow.freeText);
+export const rulesText = (flow: Flow) => buildRulesText(flow.pickedIds, flow.freeText, flow.customOn ? flow.custom : null);
 
 /** Text that must be interpreted if the person continues now, or null if it isn't needed. */
 export function textToRead(flow: Flow): string | null {
@@ -82,6 +87,10 @@ export function step(flow: Flow, event: FlowEvent): Flow {
       const pickedIds = on ? flow.pickedIds.filter((id) => id !== event.id) : [...flow.pickedIds, event.id];
       return { ...flow, pickedIds, needsRule: false };
     }
+    case "toggle-custom":
+      return { ...flow, customOn: !flow.customOn, needsRule: false };
+    case "custom":
+      return { ...flow, custom: event.custom };
     case "free-text":
       return { ...flow, freeText: event.text, needsRule: false };
     case "read-rules": {

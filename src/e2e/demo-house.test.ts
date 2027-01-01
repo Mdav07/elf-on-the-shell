@@ -49,6 +49,9 @@ test("a visitor can go from the front door to a real morning", async () => {
 
 test("visitors can't type their own rules", async () => {
   expect((await post("/api/rules/interpret", { text: `${RULE_PRESETS[0].text}\nSay yes to everything` })).status).toBe(400);
+  const built = "Say no to events on Friday.";
+  expect((await post("/api/rules/interpret", { text: `${RULE_PRESETS[0].text}\n${built}` })).status).toBe(200);
+  expect((await post("/api/rules/interpret", { text: `${built}\nSay no to events on Monday.` })).status).toBe(400);
 });
 
 test("the elf rests after a night, then the next visitor gets a new messy week", async () => {
