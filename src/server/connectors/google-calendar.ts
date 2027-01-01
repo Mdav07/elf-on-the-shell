@@ -38,9 +38,11 @@ function toEvent(value: unknown, calendarZone = "UTC"): CalendarEvent {
   // Google strips a deleted event down to little more than its id.
   if (isObject(value) && value.status === "cancelled" && !value.start) throw new NotFoundError("That event was deleted");
   const e = eventShape.parse(value);
+  // Always UTC, so the same moment reads the same after the person changes their time zone.
+  const time = (t: z.infer<typeof when>) => t.dateTime ? new Date(t.dateTime).toISOString() : t.date!;
   return {
     id: e.id, etag: e.etag, title: e.summary, description: e.description, ...(e.location ? { location: e.location } : {}),
-    start: e.start.dateTime ?? e.start.date!, end: e.end.dateTime ?? e.end.date!, allDay: !e.start.dateTime, timeZone: e.start.timeZone ?? calendarZone,
+    start: time(e.start), end: time(e.end), allDay: !e.start.dateTime, timeZone: e.start.timeZone ?? calendarZone,
     status: e.status, organizer: e.organizer,
     attendees: e.attendees.map((a) => ({
       email: a.email, ...(a.displayName ? { name: a.displayName } : {}), ...(a.self ? { self: true } : {}), response: a.responseStatus,
@@ -57,10 +59,15 @@ export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: { b
   async function run(tool: string, args: Record<string, unknown>): Promise<unknown> {
     const reply = replyShape.parse(await call("POST", `/api/v3.1/tools/execute/GOOGLECALENDAR_${tool}`, {
       connected_account_id: accountId, version: TOOLS_VERSION, arguments: args,
+    }).catch((error: unknown) => {
+      // Here a 404 is about the connection or the tool. It says nothing about the event.
+      if (!(error instanceof NotFoundError)) throw error;
+      console.error(error.message);
+      throw new Error("Google Calendar isn't connected properly");
     }));
     if (reply.successful) return reply.data;
     const why = (typeof reply.error === "string" ? reply.error : JSON.stringify(reply.error) ?? "").slice(0, 200);
-    if (/\b(404|410)\b|not ?found/i.test(why)) throw new NotFoundError("That event no longer exists");
+    if (/\b(404|410)\b|not ?found/i.test(why) && !/account|connect|tool/i.test(why)) throw new NotFoundError("That event no longer exists");
     // Google's own words can hold private details, so they go to the log and not to the page.
     console.error(`Google Calendar ${tool} failed: ${why}`);
     throw new Error("Google Calendar couldn't do that just now");
@@ -72,9 +79,13 @@ export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: { b
 
   /** Reads the event back, because a request that timed out may still have gone through. */
   async function change(id: string, patch: Record<string, unknown>, done: (event: CalendarEvent) => boolean): Promise<CalendarEvent> {
-    let failure: unknown;
-    try { await run("PATCH_EVENT", { calendar_id: "primary", event_id: id, ...patch }); } catch (error) { failure = error; }
-    const event = await get(id).catch((error: unknown) => { throw failure ?? error; });
+    let failure: unknown, reply: unknown;
+    try { reply = await run("PATCH_EVENT", { calendar_id: "primary", event_id: id, ...patch }); } catch (error) { failure = error; }
+    const event = await get(id).catch((error: unknown) => {
+      if (failure) throw failure;
+      // The change went through, so its own reply will do. Calling this a failure would lose the undo.
+      try { return toEvent(unwrap(reply, "id")); } catch { throw error; }
+    });
     if (done(event)) return event;
     throw failure ?? new Error("Google Calendar accepted the change, but the event is not as expected");
   }
@@ -87,7 +98,7 @@ export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: { b
         const data = pageShape.parse(unwrap(await run("EVENTS_LIST", {
           calendarId: "primary", timeMin: from, timeMax: to, singleEvents: true, orderBy: "startTime", ...(pageToken ? { pageToken } : {}),
         }), "items"));
-        events.push(...data.items.map((item) => toEvent(item, data.timeZone)));
+        events.push(...data.items.filter((item) => !isObject(item) || item.status !== "cancelled").map((item) => toEvent(item, data.timeZone)));
         if (!data.nextPageToken) return events;
         pageToken = data.nextPageToken;
       }
