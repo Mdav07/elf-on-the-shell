@@ -34,8 +34,8 @@ function unwrap(data: unknown, key: string): unknown {
 }
 
 function toEvent(value: unknown, calendarZone = "UTC"): CalendarEvent {
-  // Google strips a deleted event down to little more than its id.
-  if (isObject(value) && value.status === "cancelled" && !value.start) throw new NotFoundError("That event was deleted");
+  // A deleted event can still come back in full, or as little more than its id.
+  if (isObject(value) && value.status === "cancelled") throw new NotFoundError("That event was deleted");
   const e = eventShape.parse(value);
   // Always UTC, so the same moment reads the same after the person changes their time zone.
   const time = (t: z.infer<typeof when>) => t.dateTime ? new Date(t.dateTime).toISOString() : t.date!;
@@ -93,7 +93,8 @@ export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: Com
       const event = await get(id);
       if (event.etag !== etag) throw new ConflictError("That event changed since I last looked, so I left it alone.");
       const shared = event.attendeesOmitted || event.attendees.some((a) => !a.self);
-      return change(id, { start_time: start, end_time: end, send_updates: shared ? "all" : "none" },
+      // Without its zone, the tool would relabel the event as UTC.
+      return change(id, { start_time: start, end_time: end, timezone: event.timeZone, send_updates: shared ? "all" : "none" },
         (e) => Date.parse(e.start) === Date.parse(start) && Date.parse(e.end) === Date.parse(end));
     },
     setMyResponse: (id: string, answer: ResponseStatus) =>
