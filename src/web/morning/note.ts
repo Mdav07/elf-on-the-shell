@@ -68,7 +68,7 @@ export function nightMood(report: NightReport): Mood {
 /** Notes the elf keeps after an undo. Each one means: ask before doing this. */
 export const LEARNED: Record<ActionKind, string> = {
   "sheet.suggest": "Writing on the party sheet", "calendar.admit": "Saying yes to an invitation", "calendar.decline": "Saying no to an invitation",
-  "calendar.move": "Moving your plans", "task.complete": "Ticking off a to-do", "task.shrink": "Making a to-do smaller", "task.add": "Adding a reminder",
+  "calendar.move": "Moving your plans", "task.complete": "Ticking off a to-do", "task.shrink": "Adding a first step", "task.add": "Adding a reminder",
   "message.template": "Sending a nudge", "message.freeform": "Sending a message", "repo.open-pr": "Opening a pull request",
 };
 
