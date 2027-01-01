@@ -100,7 +100,7 @@ Everything lives on one Sprite. An automation can start the night on a schedule,
 | Deepgram | Reading the letter aloud in the elf's voice | Yes, on the live demo |
 | OpenRouter | Another way to reach Claude | Not yet, only with stand-ins |
 | Discord | Pinging about questions that can't wait until morning | Not yet, only with stand-ins |
-| Composio Tools | Your real Google Calendar, only on your own private copy | Not yet, only with stand-ins |
+| Composio Tools | Your real Google Calendar, and Todoist if you add it, only on your own private copy | Not yet, only with stand-ins |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
@@ -177,7 +177,7 @@ The elf only picks up issues labeled `elf`. It checks each fix with `npm test`, 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, to-dos and email are sample data on your own Sprite too, unless you [add your Google Calendar](#add-your-google-calendar). Real to-dos and email aren't included yet. Rules come from the setup: three ready-made, and one you build from two lists. With your real calendar you can also type your own.
+**Not yet:** the calendar, to-dos and email are sample data on your own Sprite too, unless you [add your Google Calendar](#add-your-google-calendar). You can add real to-dos from Todoist next to it. Real email isn't included yet. Rules come from the setup: three ready-made, and one you build from two lists. With your real calendar you can also type your own.
 
 </details>
 
@@ -191,11 +191,11 @@ Optional, and only for your own private copy. The public demo never uses a real 
 - [Composio](https://composio.dev), a separate company, holds the access to your Google account. Google asks you to let it see and edit your calendars.
 - Changes are real. The elf edits your actual calendar, and Google may email the guests.
 - You choose how bold it is. **Watch** only suggests and changes nothing, so start there. **Helper** accepts invitations your rules allow and moves your own solo events without asking, and asks about the rest. **Trusted** can also decline invitations without asking.
-- With a real calendar, the elf does invitations, calendar clashes and code fixes. To-dos and "before you forget" aren't included yet, so those jobs are off, and no email is sent from your account.
+- With a real calendar, the elf does invitations, calendar clashes and code fixes. To-dos join in only if you [add Todoist](scripts/deploy/README.md#adding-your-todoist). "Before you forget" needs email, so it's off, and no email is sent from your account.
 - Composio may charge you. In December 2026 it had a free plan that needed no card. Check [its prices](https://composio.dev/pricing).
 - Keep the page private. Anyone who can open it can read your letters and press the buttons. The deploy stops if the page is public, so don't open it up afterwards either.
 
-**Who else sees your events:** Composio and Google, and Fly, which runs the Sprite. Claude isn't sent any events: plain code sorts invitations and clashes, and Claude gets only the code it fixes and any rules you type yourself. The connectors you add can see more:
+**Who else sees your events:** Composio and Google, and Fly, which runs the Sprite. Without Todoist, Claude isn't sent any events: plain code sorts invitations and clashes, and Claude gets only the code it fixes and any rules you type yourself. With Todoist, Claude also gets each to-do and the events that might prove it's done. The connectors you add can see more:
 
 - **Discord:** an urgent question can include the real event's title and time, for everyone in that channel. Anything that looks private is left out.
 - **Deepgram:** "Read it to me" sends it the letter's rhymes, the number of questions and your elf's name. Event titles are not read aloud.

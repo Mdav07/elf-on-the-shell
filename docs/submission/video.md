@@ -16,7 +16,7 @@ Check every shot against the final build. If a shot does not work, cut it and it
 | 0:32-0:40 | Return to the tab. Morning, new hiding spot, note open. | "Morning. New hiding spot, and a note about what it did." |
 | 0:40-0:49 | A "before you forget" item: the free trial now on the to-do list, with the email's own words open. | "A free trial was about to end. It found the date in my email and put it on my list in time." |
 | 0:49-0:57 | Event item beside the plain-English rule. | "It checked my events against rules I wrote in plain English." |
-| 0:57-1:07 | Two to-dos: one closed with evidence open, one shrunk. | "It closed this to-do because it found proof. This one had no proof, so it made it smaller instead." |
+| 0:57-1:07 | Two to-dos: one closed with evidence open, one given a first step. | "It closed this to-do because it found proof. This one had no proof, so it gave it a small first step instead." |
 | 1:07-1:15 | Calendar item, before and after. | "It fixed a calendar clash by moving my solo event. Anything with other people waits for my yes." |
 | 1:15-1:24 | The pull request that night opened, showing it is open. | "And it opened a real pull request for a small repo issue. It never merges. That's my job." |
 | 1:24-1:34 | Question card. Read it, answer it. | "When something needs permission, it leaves a card, and waits for my answer." |
