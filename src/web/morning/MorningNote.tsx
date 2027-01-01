@@ -3,9 +3,10 @@ import type { NightReport } from "../../shared/types";
 import { Elf } from "../elf";
 import { Button, Letter } from "../theme";
 import { Arrow, Mark, Postmark, Sticker } from "./Art";
+import { OutsideLink } from "./Details";
 import { Entry } from "./Entry";
 import { MoreButton, useMore } from "./More";
-import { askedActions, groupByArea, leftAlone, nightMood, signature, type LeftAlone } from "./note";
+import { askedActions, groupByArea, leftAlone, nightMood, readOnGitHub, signature, type LeftAlone } from "./note";
 import { QuestionCards } from "./QuestionCards";
 import "./morning.css";
 
@@ -95,6 +96,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
   const greeting = report.greeting.trim();
   const prankRhyme = mood === "failed" ? "" : report.prank.rhyme.trim();
   const rest = leftAlone(report);
+  const issues = readOnGitHub(report);
 
   return (
     <Letter className="m-letter" aria-label="The elf's morning letter">
@@ -116,6 +118,7 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
           // Open questions have their own tab.
           ...group.items.filter((a) => a.status !== "asked").map((a) => <Entry key={a.id} area={group.area} item={a} onUndo={onUndo} announce={setNews} />),
         ])}
+        {issues.length > 0 && <GitHubIssues items={issues} />}
         <li className="m-entry" data-status="prank">
           <Sticker kind="prank" />
           <p className="m-line">{prankRhyme && <span className="m-rhyme">{prankRhyme} </span>}<span className="m-plain">{report.prank.plain}</span></p>
@@ -125,6 +128,18 @@ function NightLetter({ report, onUndo, elfName }: Pick<MorningNoteProps, "report
       <p className="m-sign">{signature(mood === "failed" ? "Sorry again, your elf" : report.signOff, elfName)}</p>
       <p className="m-hidden" role="status">{news}</p>
     </Letter>
+  );
+}
+
+/** Proof the elf really read the repo: every issue links to GitHub, in plain sight. */
+function GitHubIssues({ items }: { items: LeftAlone[] }) {
+  const reasons = [...new Set(items.map((s) => s.reason))];
+  return (
+    <li className="m-entry" data-status="skipped">
+      <Sticker kind="code" />
+      <p className="m-line m-plain">Read {items.length === 1 ? "1 issue" : `${items.length} issues`} on GitHub.{reasons.length === 1 && ` ${reasons[0]}`}</p>
+      <ul className="m-links">{items.map((s, i) => <li key={i}><OutsideLink url={s.url}>{s.target}</OutsideLink>{reasons.length > 1 && ` ${s.reason}`}</li>)}</ul>
+    </li>
   );
 }
 

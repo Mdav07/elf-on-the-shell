@@ -1,5 +1,5 @@
 import { emailText } from "../../shared/messages";
-import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction } from "../../shared/types";
+import type { ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction, SkippedItem } from "../../shared/types";
 
 /** The letter is grouped by what changed. Chore IDs stay internal. */
 export type Area = "calendar" | "todos" | "party" | "code";
@@ -29,12 +29,18 @@ export function groupByArea(chores: ChoreReport[]): AreaGroup[] {
   });
 }
 
-export interface LeftAlone { target: string; reason: string }
+export type LeftAlone = SkippedItem;
+
+/** Real GitHub issues the elf read but didn't fix. They get their own line, so the reading can be checked. */
+export function readOnGitHub(report: NightReport): LeftAlone[] {
+  return report.chores.flatMap((c) => c.skipped).filter((s) => isGitHub(s.url));
+}
+export const isGitHub = (url: string | undefined): boolean => safeLink(url)?.host === "github.com";
 
 /** Skipped items, plus areas the elf checked without finding anything to do. */
 export function leftAlone(report: NightReport): LeftAlone[] {
   return report.chores.flatMap((c) => {
-    if (c.skipped.length) return c.skipped;
+    if (c.skipped.length) return c.skipped.filter((s) => !isGitHub(s.url));
     const quiet = c.status === "ok" && c.actions.length === 0 && c.plain.trim() !== "";
     return quiet ? [{ target: AREA_TITLES[AREA_OF[c.chore]], reason: c.plain }] : [];
   });

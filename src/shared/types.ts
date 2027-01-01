@@ -73,7 +73,7 @@ export interface ProposedAction {
   ask?: AskReason;
 }
 
-export interface SkippedItem { target: string; reason: string }
+export interface SkippedItem { target: string; reason: string; /** Where the real thing lives, if it has a web address. */ url?: string }
 export interface ChorePlan { actions: ProposedAction[]; skipped: SkippedItem[] }
 
 export type Verdict = "allow" | "ask" | "suggest" | "deny";
