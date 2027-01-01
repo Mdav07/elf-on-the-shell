@@ -11,7 +11,7 @@ Due before midnight Pacific, Friday January 1, 2027.
 - **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of invitations, to-dos, calendar clashes and things about to be forgotten, and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges. Deepgram reads the letter aloud.
+> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter, which it can read aloud with Deepgram, that asks before anything big. The public demo handles a made-up week of invitations, to-dos, calendar clashes and things about to be forgotten, and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges.
 
 **Connectors used:** GitHub, Anthropic (Claude) and Deepgram.
 
