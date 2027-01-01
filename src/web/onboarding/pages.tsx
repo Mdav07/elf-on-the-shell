@@ -30,14 +30,15 @@ export function MeetPage({ send, onTakeHome }: PageProps & { onTakeHome: () => v
 
 export const REPO_URL = "https://github.com/Mdav07/elf-on-the-shell";
 const COMMANDS = ["fly auth login", "ELF_REPO=you/your-repo scripts/deploy/deploy.sh"] as const;
-const ALL_COMMANDS = [`git clone ${REPO_URL}`, "cd elf-on-the-shell", ...COMMANDS].join("\n");
+/** Leaves out the deploy: pasted, it would run at once, before anything is plugged in and with a made-up repo name. */
+const FIRST_COMMANDS = [`git clone ${REPO_URL}`, "cd elf-on-the-shell", COMMANDS[0]].join("\n");
 
 /** How to run your own copy. Must stay true to "Get your own elf" in README.md. */
 export function TakeHomePage({ onBack, onTry }: { onBack: () => void; onTry: () => void }) {
   const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
   const link = (href: string, words: string) => <a href={href} target="_blank" rel="noopener noreferrer">{words}<span className="sr-only"> (opens in a new tab)</span></a>;
   const copy = async () => {
-    try { await navigator.clipboard.writeText(ALL_COMMANDS); setCopied("yes"); } catch { setCopied("failed"); }
+    try { await navigator.clipboard.writeText(FIRST_COMMANDS); setCopied("yes"); } catch { setCopied("failed"); }
   };
   return (
     <div className="ob-form">
@@ -50,7 +51,7 @@ export function TakeHomePage({ onBack, onTry }: { onBack: () => void; onTry: () 
             <li><span><b>Wake me.</b> <code>{COMMANDS[1]}</code></span></li>
           </ol>
           <p className="ob-home__more">
-            <Button tone="plain" onClick={() => void copy()}>{copied === "yes" ? "Copied!" : "Copy commands"}</Button>
+            <Button tone="plain" onClick={() => void copy()}>{copied === "yes" ? "Copied!" : "Copy steps 1 and 2"}</Button>
             {link(`${REPO_URL}#get-your-own-elf`, "Every step")}
           </p>
           <span role="status" className={copied === "failed" ? undefined : "sr-only"}>{copied === "yes" ? "Copied" : copied === "failed" ? "I couldn't copy. They're all in Every step." : ""}</span>
