@@ -86,7 +86,7 @@ flowchart LR
 
 Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
 
-**On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [these](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07). Each night closes the last one and opens a fresh one. If Claude can't be reached, simple built-in rules take over.
+**On the live demo today:** GitHub, Claude and Deepgram are connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [these](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07). Each night closes the last one and opens a fresh one. Deepgram reads the letter aloud when you press **Read it to me**. If Claude can't be reached, simple built-in rules take over.
 
 **What is sample data:** the calendar, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 

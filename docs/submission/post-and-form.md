@@ -11,11 +11,13 @@ Due before midnight Pacific, Friday January 1, 2027.
 - **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of invitations, to-dos, calendar clashes and things about to be forgotten, and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges.
+> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of invitations, to-dos, calendar clashes and things about to be forgotten, and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges. Deepgram reads the letter aloud.
 
-**Connectors used:** GitHub and Anthropic (Claude).
+**Connectors used:** GitHub, Anthropic (Claude) and Deepgram.
 
 Proven on December 31 at 7:08 PM Central, in a night on the public site running 6dc73d0: Claude judged the to-dos and wrote a fix for issue #1, the tests passed, and the elf opened a pull request through the GitHub connector. Each night closes the last one and may open a new one, so link to [the full list](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07), not to one number. They show Madhav's GitHub name, because the connector uses that account. Pull request #4 in that repo is from a stranger, not the elf.
+
+Deepgram was proven the same evening on the public site: `GET /api/letter/voice` returned a 38-second MP3 with real sound.
 
 **Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
 
