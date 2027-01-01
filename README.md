@@ -100,7 +100,7 @@ Everything lives on one Sprite. An automation can start the night on a schedule,
 | Deepgram | Reading the letter aloud in the elf's voice | Yes, on the live demo |
 | OpenRouter | Another way to reach Claude | Not yet, only with stand-ins |
 | Discord | Pinging about questions that can't wait until morning | Not yet, only with stand-ins |
-| Composio Tools | Your real Google Calendar, and Todoist if you add it, only on your own private copy | Not yet, only with stand-ins |
+| Composio Tools | Your real Google Calendar, and Todoist if you add it, only on your own private copy | Partly: our code works with a real account of each, but not yet from a Sprite |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
@@ -187,7 +187,7 @@ Optional, and only for your own private copy. The public demo never uses a real 
 
 **Know this first:**
 
-- We've tested this only with made-up calendars so far, not with a real account.
+- We've tried reading, moving and undoing on a real calendar, but not answering a real invitation, and not yet from a private Sprite.
 - [Composio](https://composio.dev), a separate company, holds the access to your Google account. Google asks you to let it see and edit your calendars.
 - Changes are real. The elf edits your actual calendar, and Google may email the guests.
 - You choose how bold it is. **Watch** only suggests and changes nothing, so start there. **Helper** accepts invitations your rules allow and moves your own solo events without asking, and asks about the rest. **Trusted** can also decline invitations without asking.

@@ -3,7 +3,7 @@
 Reviewed December 31, 2026, against `main` at f025546 plus `t3-review-fixes` (ea8119c).
 I read the code, sent hostile requests to a local server, and checked the Sprite read-only. Real connectors weren't set up yet.
 
-**Updated December 31, 2026 (evening, Central)** for 9cf0558 plus the later fix that makes every bill ask first (bed4148), with the repo and the demo public and GitHub and Claude connected. I read the new server code and ran the app locally. Discord and OpenRouter have not been tested live. Deepgram was connected later that evening.
+**Updated December 31, 2026 (evening, Central)** for 9cf0558 plus the later fix that makes every bill ask first (bed4148), with the repo and the demo public and GitHub and Claude connected. I read the new server code and ran the app locally. Discord and OpenRouter have not been tested live. Deepgram was connected later that evening. The Google Calendar and Todoist code was then run against one real account of each, through Composio but not through a Sprite, changing only two test events and one test to-do.
 
 **Result:** nothing found in the code or history that should be private. What is still open is under "Still to do".
 
