@@ -38,7 +38,14 @@ Claude answers through the Sprites connector, and the elf opens real pull reques
 - **To-dos:** closed two, turned "Sort all the family photos" into a small first step, and asked about one more.
 - **Code:** fixed the README typo from issue 1. The repo's tests passed in the sandbox, and the elf opened [pull request #5](https://github.com/Mdav07/holly-party-kit/pull/5): one file, one line. It left the merge to us.
 
-**Final night, on the launch build:** not run yet. <!-- Commit, time, what each part did, pull request link, cost. -->
+**January 1, 2027, 01:49 UTC, on 9cf0558**, the first night with the reminders job. It took 13 seconds, all five parts finished, and the server logged no errors.
+
+- **Invitations:** accepted one, asked about three.
+- **To-dos:** closed two, turned "Clean out the entire garage" into a smaller first step, and asked about one.
+- **Reminders:** added two, and asked about a bill and a late reply.
+- **Calendar:** moved one block, asked about one.
+- **Code:** fixed the README typo from issue 1 and opened [pull request #6](https://github.com/Mdav07/holly-party-kit/pull/6). Pull request #5 was closed first, because each night starts by closing the elf's old ones.
+- **Cost:** about $0.03. The Claude Console went from $0.09 to $0.12 and rounds to the cent, so the true figure is between $0.02 and $0.04.
 
 ## Fixed because of this check
 
@@ -58,6 +65,6 @@ One run on the sample data took 7 calls, about 8,400 tokens in and 760 out. The 
 | Opus 5.6 ($4 in, $20 out per million tokens) | about $0.05 | about $1 |
 | Sonnet 5.6 ($2 in, $10 out) | about $0.025 | about $0.50 |
 
-The code fix is the part that can grow: it may send up to 60 KB of files per try, for up to three tries a night. Preset rules use no calls. These figures have not been checked against the Claude Console yet.
+The code fix is the part that can grow: it may send up to 60 KB of files per try, for up to three tries a night. Preset rules use no calls. The 01:49 UTC live night cost about $0.03, under the estimate.
 
 **If every Claude call fails with a 400 error:** Opus 5.6 needs 30-day data retention, so it refuses organizations set to zero retention unless they are eligible. See [its documentation](https://platform.claude.com/docs/en/models/opus-5-6/overview).
