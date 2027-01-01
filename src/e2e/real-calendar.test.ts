@@ -136,3 +136,17 @@ test("the public house is unchanged, even with Composio connected", () => {
   expect(house.chores.map((c) => c.id)).toEqual(["invites", "todos", "reminders", "calendar"]);
   expect(house.connectors.calendar).not.toBe(google.calendar);
 });
+
+test("says so when Claude isn't connected and someone types a rule", async () => {
+  const { text } = RULE_PRESETS[1];
+  const without = open();
+  const response = await without.post("/api/rules/interpret", { text: "No plans on Sundays" });
+  expect(response.status).toBe(503);
+  expect(((await response.json()) as { error: string }).error).toContain("isn't connected");
+  expect((await without.post("/api/rules/interpret", { text })).status).toBe(200);
+
+  const failing = open({ ...REAL, CLAUDE_GATEWAY_URL: "http://gw/claude" });
+  const failed = await failing.post("/api/rules/interpret", { text: "No plans on Sundays" });
+  expect(failed.status).toBe(502);
+  expect(((await failed.json()) as { error: string }).error).toContain("try again");
+}, 20_000);

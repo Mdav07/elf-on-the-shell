@@ -72,6 +72,7 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
     config: { ...SAMPLE_SHEET, repo, repoTestCommand: env.ELF_REPO_TEST || "npm test", repoMaxFiles: 3, repoMaxChangedLines: 60 },
     houseUrl: env.HOUSE_URL || "http://localhost:8080",
     interpretRules: (text) => interpretRules(text, connectors.model),
+    canReadOwnWords: live.some((name) => name.startsWith("Claude")),
     demo: { sampleData: sample !== null, check: demo.check },
     prepare: demo.reset,
     // Only the owner can open a private house, so there they may use their own words.
