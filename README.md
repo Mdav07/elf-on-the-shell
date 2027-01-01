@@ -236,4 +236,4 @@ Letters the elf already wrote stay on your Sprite in `data/calendar.db`, with th
 
 ## Made for
 
-[Hack-mas 2026](https://fly.io/hackmas/), by Madhav and Audrey, with Claude Code. Free to reuse under the [MIT License](LICENSE). The Fredoka and Nunito fonts are under the [SIL Open Font License](src/web/theme/fonts).
+[Hack-mas 2026](https://fly.io/hackmas/), by [Madhav](https://github.com/Mdav07) and [Audrey](https://github.com/audreyeliza), with Claude Code. Free to reuse under the [MIT License](LICENSE). The Fredoka and Nunito fonts are under the [SIL Open Font License](src/web/theme/fonts).
