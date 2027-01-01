@@ -188,17 +188,22 @@ Optional, and only for your own private copy. The public demo never uses a real 
 
 - [Composio](https://composio.dev), a separate company, holds the access to your Google account. Google asks you to let it see and edit your calendars.
 - Changes are real. The elf edits your actual calendar, and Google may email the guests.
-- You choose how bold it is. **Watch** changes nothing until you approve it. **Helper** also accepts invitations your rules allow, and moves your own solo events, without asking. **Trusted** can decline invitations too. Start with Watch.
+- You choose how bold it is. **Watch** only suggests and changes nothing, so start there. **Helper** accepts invitations your rules allow and moves your own solo events without asking, and asks about the rest. **Trusted** can also decline invitations without asking.
 - With a real calendar, the elf does invitations, calendar clashes and code fixes. To-dos and "before you forget" aren't included yet, so those jobs are off, and no email is sent from your account.
 - Composio may charge you. In December 2026 it had a free plan that needed no card. Check [its prices](https://composio.dev/pricing).
-- Your page shows your plans, so keep it private. Never deploy this copy with `--public`.
+- Keep the page private. Anyone who can open it can read your letters and press the buttons. The deploy stops if the page is public, so don't open it up afterwards either.
+
+**Who else sees your events:** Composio and Google, and Fly, which runs the Sprite. Claude isn't sent any events: plain code sorts invitations and clashes, and Claude gets only the code it fixes and any rules you type yourself. The connectors you add can see more:
+
+- **Discord:** an urgent question can include the real event's title and time, for everyone in that channel. Anything that looks private is left out.
+- **Deepgram:** "Read it to me" sends it the letter's rhymes, the number of questions and your elf's name. Event titles are not read aloud.
 
 <details>
 <summary><b>The steps</b></summary>
 
 These follow Composio's and Fly's own guides. Steps marked † are ones we could not confirm there, so a button may be named differently.
 
-1. **Pick a name for your Sprite**, such as `my-elf`. Don't use `elf-house`. Every connector for this copy, GitHub and Claude included, needs **Name prefix** set to that exact name. A prefix also lets in longer names, so `my-elf` would let in `my-elf-2`.
+1. **Pick a name for your Sprite** that doesn't start with `elf`, such as `my-elf`. The deploy refuses names that could share connectors with a public `elf-house`. Every connector this copy uses, GitHub and Claude included, must be able to reach that name, so a prefix of `elf-` won't do. A prefix also lets in longer names: `my-elf` lets in `my-elf-2`.
 2. **Link Google Calendar.** In the [Composio dashboard](https://dashboard.composio.dev), choose **Platform** and your project, then:
    - Open **Auth Configs**, click **Create Auth Config**, pick **Google Calendar**, and create it. Keep Composio's own Google sign-in and the suggested access.
    - Click **Connect Account** and sign in with Google. Under **Accounts**, it should say **Active**.
@@ -208,15 +213,15 @@ These follow Composio's and Fly's own guides. Steps marked † are ones we could
    - **Tool execution (Legacy):** Write only
 
    A key's permissions can't be changed later, so make a new one if you slip. This key can still run any tool on any account in the project, so keep nothing else in that project.
-5. **Give the key to Fly.** In the [Fly dashboard](https://fly.io/dashboard), under **Sprites → Connectors**, add **Composio Tools** and paste the key there, never into a command or this repo.† Set its **Name prefix** to your Sprite's name.
+5. **Give the key to Fly.** In the [Fly dashboard](https://fly.io/dashboard), under **Sprites → Connectors**, add **Composio Tools** and paste the key there, never into a command or this repo.† Set its **Name prefix** to your Sprite's exact name.
 6. **Deploy** with the name, the account id and your time zone:
 
    ```sh
    SPRITE=my-elf GOOGLE_CALENDAR_ACCOUNT=ca_your_id ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
    ```
 
-   Use the same `SPRITE` for `scripts/deploy/schedule.sh`, and the same settings each time you deploy.
-7. **Check it's private.** Open the address in a private window. It should ask you to sign in to Fly.
+   The first run creates the Sprite. If it stops because Composio isn't connected, finish step 5 and run it again. Give the same settings on every deploy, and the same `SPRITE` for `schedule.sh` and `smoke.sh`.
+7. **Check it.** Run `SPRITE=my-elf scripts/deploy/smoke.sh`. It fails if the page is no longer private.
 
 **To disconnect:**
 
@@ -225,7 +230,7 @@ These follow Composio's and Fly's own guides. Steps marked † are ones we could
 3. Delete the key in Composio and the **Composio Tools** connector in Fly.†
 4. Deploy again without `GOOGLE_CALENDAR_ACCOUNT`. The elf goes back to the sample calendar.
 
-Letters the elf already wrote stay on your Sprite, with the names of your events. Deleting the Sprite removes them.
+Letters the elf already wrote stay on your Sprite in `data/calendar.db`, with the names of your events. Delete that file or the Sprite to remove them.
 
 </details>
 
