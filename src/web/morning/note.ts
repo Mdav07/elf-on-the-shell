@@ -2,14 +2,14 @@ import { emailText } from "../../shared/messages";
 import type { ActionKind, ActionPayload, ChoreId, ChoreReport, NightReport, ReportedAction, SkippedItem } from "../../shared/types";
 
 /** The letter is grouped by what changed. Chore IDs stay internal. */
-export type Area = "calendar" | "todos" | "party" | "code";
+export type Area = "calendar" | "todos" | "reminders" | "party" | "code";
 const AREA_OF: Record<ChoreId, Area> = {
-  invites: "calendar", calendar: "calendar", todos: "todos", signups: "party", code: "code",
+  invites: "calendar", calendar: "calendar", todos: "todos", reminders: "reminders", signups: "party", code: "code",
 };
 export const AREA_TITLES: Record<Area, string> = {
-  calendar: "Your calendar", todos: "Your to-dos", party: "The party sheet", code: "Your code",
+  calendar: "Your calendar", todos: "Your to-dos", reminders: "Before you forget", party: "The party sheet", code: "Your code",
 };
-const AREA_ORDER: readonly Area[] = ["calendar", "todos", "party", "code"];
+const AREA_ORDER: readonly Area[] = ["calendar", "todos", "reminders", "party", "code"];
 
 export interface AreaGroup {
   area: Area;
@@ -68,7 +68,7 @@ export function nightMood(report: NightReport): Mood {
 /** Notes the elf keeps after an undo. Each one means: ask before doing this. */
 export const LEARNED: Record<ActionKind, string> = {
   "sheet.suggest": "Writing on the party sheet", "calendar.admit": "Saying yes to an invitation", "calendar.decline": "Saying no to an invitation",
-  "calendar.move": "Moving your plans", "task.complete": "Ticking off a to-do", "task.shrink": "Making a to-do smaller",
+  "calendar.move": "Moving your plans", "task.complete": "Ticking off a to-do", "task.shrink": "Making a to-do smaller", "task.add": "Adding a reminder",
   "message.template": "Sending a nudge", "message.freeform": "Sending a message", "repo.open-pr": "Opening a pull request",
 };
 
@@ -79,17 +79,14 @@ export function questionRhyme(r: ReportedAction): string {
   return r.decision.rule === "learned" ? "You took one back, so I changed my tack." : r.action.rhyme.trim();
 }
 
-/** Jokes sit only on work that is really done, and never on anything sensitive. An item that was a question has a rhyme that still asks. */
-export function doneRhyme(r: ReportedAction): string {
-  return r.status === "done" && r.decision.verdict !== "ask" && !r.action.sensitive ? r.action.rhyme.trim() : "";
-}
+export { doneRhyme } from "../../shared/letter";
 
 /** "Signup!F7" or "'Party list'!F7" becomes "row 7". */
 export function friendlyCells(text: string): string {
   return text.replace(/(?:'[^']+'|[\p{L}\p{N}_]+)!\$?[A-Z]{1,3}\$?(\d+)\b/gu, "row $1");
 }
 const PAST: Record<string, string> = {
-  Accept: "Accepted", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Write: "Wrote", Email: "Emailed", Open: "Opened",
+  Accept: "Accepted", Add: "Added", Decline: "Declined", Move: "Moved", Mark: "Marked", Rename: "Renamed", Write: "Wrote", Email: "Emailed", Open: "Opened",
 };
 /** The same sentence once it has happened: "Move ..." becomes "Moved ...". */
 export function pastLine(action: ReportedAction["action"]): string {

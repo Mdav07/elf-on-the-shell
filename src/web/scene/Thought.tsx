@@ -4,6 +4,8 @@ import { palette as c } from "../theme/index.ts";
 
 /** Quick enough to see all of them in the shortest night. See SHORTEST_NIGHT_MS in App.tsx. */
 const STEP_MS = 800;
+/** The party sheet is left out, because the house no longer has one. */
+const ROUNDS = CHORE_IDS.filter((id) => id !== "signups");
 const thin = { stroke: c.ink, strokeWidth: 4 };
 
 /** Each picture fits a 60 x 60 box around (0, 0). */
@@ -31,6 +33,13 @@ const PICTURES: Record<ChoreId, ReactNode> = {
       <path d="M6 -11 H13 M6 4 H13 M-10 17 H10" stroke={c.inkSoft} strokeWidth={4} />
     </g>
   ),
+  reminders: (
+    <g>
+      <path d="M0 -27 V-20" {...thin} />
+      <path d="M-24 14 C-16 6 -20 -6 -15 -13 C-9 -23 9 -23 15 -13 C20 -6 16 6 24 14Z" fill={c.mustard} {...thin} />
+      <path d="M-7 18 C-6 27 6 27 7 18" fill={c.berry} {...thin} />
+    </g>
+  ),
   signups: (
     <g>
       <path d="M-26 4 H26 L19 20 Q18 23 14 23 H-14 Q-18 23 -19 20Z" fill={c.sky} {...thin} />
@@ -56,7 +65,7 @@ export function Thought({ x, y, busyWith }: { x: number; y: number; busyWith: Ch
     const timer = setInterval(() => setStep((n) => n + 1), STEP_MS);
     return () => clearInterval(timer);
   }, [busyWith]);
-  const id = busyWith ?? CHORE_IDS[step % CHORE_IDS.length]!;
+  const id = busyWith ?? ROUNDS[step % ROUNDS.length]!;
   return (
     <g transform={`translate(${x} ${y})`} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
       <circle cx={-44} cy={62} r={6} fill={c.white} {...thin} />

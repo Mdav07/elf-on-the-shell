@@ -157,3 +157,22 @@ test("pages can't be framed or load outside scripts", async () => {
   expect(headers.get("x-frame-options")).toBe("DENY");
   expect(headers.get("content-security-policy")).toMatch(/default-src 'self'.*frame-ancestors 'none'/);
 });
+
+test("the letter is read aloud once per version, and only when a voice is connected", async () => {
+  onboard();
+  expect((await house()).voice).toBe(false);
+  expect((await createApp(deps).request("/api/letter/voice")).status).toBe(404);
+  const spoken: string[] = [];
+  deps.connectors = { ...deps.connectors, voice: { async speak(text) { spoken.push(text); return new Uint8Array([1, 2]); } } };
+  const read = () => createApp(deps).request("/api/letter/voice");
+  expect((await house()).voice).toBe(true);
+  expect((await read()).status).toBe(404);
+  const evidence = [{ type: "email" as const, sourceId: "1", summary: "Sent", observedAt: "2026-12-20T00:00:00Z" }];
+  chore.decide = async () => ({ actions: [{ ...dentist, payload: { kind: "task.shrink", taskId: "form", title: "Sweep one shelf", notes: "" }, target: "Clean the garage", rhyme: "Done and dusted.", evidence }], skipped: [] });
+  const item = await finishNight();
+  if (item.status === "asked") throw new Error(`asked: ${item.decision.rule}`);
+  const both = await Promise.all([read(), read()]);
+  expect(both.map((r) => r.status)).toEqual([200, 200]);
+  expect((await read()).headers.get("content-type")).toBe("audio/mpeg");
+  expect(spoken).toHaveLength(1);
+});

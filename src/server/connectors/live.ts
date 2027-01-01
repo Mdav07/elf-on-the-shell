@@ -1,3 +1,4 @@
+import { createVoice } from "./deepgram.ts";
 import { createDiscord } from "./discord.ts";
 import { createGitHub } from "./github.ts";
 import { guardMail } from "./mail-guard.ts";
@@ -30,6 +31,10 @@ export function withLiveConnectors(base: Connectors, { env, repo }: { env: Env; 
     if (!env.DISCORD_CHANNEL_ID) throw new Error("Set DISCORD_CHANNEL_ID to use Discord");
     connectors.discord = createDiscord({ baseUrl: env.DISCORD_GATEWAY_URL, channelId: env.DISCORD_CHANNEL_ID });
     live.push("Discord");
+  }
+  if (env.DEEPGRAM_GATEWAY_URL) {
+    connectors.voice = createVoice({ baseUrl: env.DEEPGRAM_GATEWAY_URL, model: env.DEEPGRAM_MODEL || undefined });
+    live.push("Deepgram");
   }
   return { connectors, live };
 }

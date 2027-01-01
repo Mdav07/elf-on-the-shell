@@ -41,6 +41,7 @@ export const SPOT_NAMES: Record<Spot, string> = {
 /** What the elf is busy with right now. Never the internal chore name. */
 export const BUSY_WITH: Record<ChoreId, string> = {
   signups: "reading the party sheet",
+  reminders: "checking what you might forget",
   invites: "sorting your invitations",
   todos: "tidying your to-dos",
   calendar: "running through tomorrow's calendar",

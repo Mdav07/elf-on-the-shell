@@ -16,6 +16,7 @@ const POLICY: Record<ActionKind, { need: "solo" | "routine" | "ask"; chore?: Cho
   "calendar.move": { need: "solo", chore: "calendar" },
   "task.complete": { need: "solo", chore: "todos" },
   "task.shrink": { need: "solo", chore: "todos" },
+  "task.add": { need: "solo", chore: "reminders" },
   "repo.open-pr": { need: "solo", chore: "code" },
   "calendar.decline": { need: "routine", chore: "invites", templateId: "event-decline" },
   "message.template": { need: "routine", chore: "signups", templateId: "signup-nudge" },
@@ -86,6 +87,7 @@ function looksSensitive(action: ProposedAction): boolean {
 function payloadText(payload: ActionPayload): string[] {
   switch (payload.kind) {
     case "sheet.suggest": return payload.cells.map((c) => c.value);
+    case "task.add":
     case "task.shrink": return [payload.title, payload.notes];
     case "message.template": return Object.values(payload.params);
     default: return [];

@@ -15,13 +15,13 @@ test("poking the elf's own hiding spot gets a fib that doesn't name it", () => {
 const night = (...items: [ActionPayload["kind"], ActionStatus, sensitive?: boolean][]): NightReport => {
   const real = nightReport.chores.flatMap((c) => c.actions)[0]!;
   const actions = items.map(([kind, status, sensitive = false]) => ({ ...real, status, action: { ...real.action, sensitive, payload: { kind } as ActionPayload } }));
-  return { ...nightReport, chores: [{ chore: "signups", status: "ok", plain: "", rhyme: "", actions, skipped: [] }] };
+  return { ...nightReport, chores: [{ chore: "reminders", status: "ok", plain: "", rhyme: "", actions, skipped: [] }] };
 };
-test("the fridge only tells of party-food work that is really done", () => {
+test("the fridge only tells of reminders that is really done", () => {
   expect(fridgeNews(null)).toBeNull();
-  expect(fridgeNews(night(["sheet.suggest", "undone"], ["sheet.suggest", "failed"], ["message.template", "asked"], ["sheet.suggest", "suggested"], ["sheet.suggest", "denied"]))).toBeNull();
-  expect(fridgeNews(night(["sheet.suggest", "done", true]))).toBeNull();
-  expect(fridgeNews(night(["sheet.suggest", "done"], ["sheet.suggest", "undone"]))).toEqual({ kind: "note", many: false });
+  expect(fridgeNews(night(["task.add", "undone"], ["task.add", "failed"], ["message.template", "asked"], ["task.add", "suggested"], ["task.add", "denied"]))).toBeNull();
+  expect(fridgeNews(night(["task.add", "done", true]))).toBeNull();
+  expect(fridgeNews(night(["task.add", "done"], ["task.add", "undone"]))).toEqual({ kind: "note", many: false });
   expect(fridgeNews(night(["message.template", "done"], ["message.template", "done"]))).toEqual({ kind: "letter", many: true });
 });
 test("the fridge's news is short, and a prank or a hidden elf comes first", () => {
@@ -35,7 +35,7 @@ test("the fridge's news is short, and a prank or a hidden elf comes first", () =
 test("the planner counts only plans that really changed", () => {
   const plans = (...items: Parameters<typeof night>) => { const r = night(...items); return { ...r, chores: r.chores.map((c) => ({ ...c, chore: "calendar" as const })) }; };
   expect(plansDone(null)).toBe(0);
-  expect(plansDone(night(["sheet.suggest", "done"]))).toBe(0);
+  expect(plansDone(night(["task.add", "done"]))).toBe(0);
   expect(plansDone(plans(["calendar.move", "undone"], ["calendar.move", "asked"], ["calendar.move", "done", true]))).toBe(0);
   expect(plansDone(plans(["calendar.move", "done"], ["calendar.move", "done"]))).toBe(2);
   for (const n of [1, 2]) expect(pokeLine("planner", null, null, null, n).length).toBeLessThanOrEqual(56);

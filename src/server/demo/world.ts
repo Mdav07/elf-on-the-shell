@@ -54,6 +54,7 @@ export function sampleWorld(now: Date, timeZone: string, week = 0): FakeWorld {
     ({ id, title, notes: "", status: "open" as const, updated: at(changed, "10:00"), url: `/sample/task/${id}`, ...extra });
   const email = (id: string, sender: string, to: string, day: number, subject: string, body: string) =>
     ({ id, from: sender, to, date: at(day, "09:00"), subject, body, url: `/sample/email/${id}` });
+  const day = (n: number) => new Date(`${localDate(now, timeZone, n)}T00:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" });
   const holly = `Holly Winters <${SAMPLE_OWNER}>`;
 
   const weeks: Week[] = [{
@@ -87,6 +88,12 @@ export function sampleWorld(now: Date, timeZone: string, week = 0): FakeWorld {
       task("sled", "Thank Robin for the sled", -6),
     ],
     emails: [
+      // About to be forgotten: two reminders, one bill it must ask about, and a friend still waiting for an answer.
+      email("trial", "Snowflix <hello@snowflix.example.com>", holly, -12, "Welcome to Snowflix", `Enjoy your first two weeks! Your free trial ends on ${day(3)}, then it's $12 a month.`),
+      email("parcel-return", "Sleigh and Sole <care@sleighandsole.example.com>", holly, -9, "Your Sleigh and Sole delivery", `Not the right fit? You can return it until ${day(5)}.`),
+      email("bill", "North Pole Power <billing@northpolepower.example.com>", holly, -4, "Your North Pole Power statement", `Your bill of $38 is due on ${day(6)}.`),
+      email("friend-first", holly, "Merry <merry@example.com>", -15, "The cabin", "The photos of the cabin look so cozy!"),
+      email("friend-asks", "Merry <merry@example.com>", holly, -6, "Cabin weekend", "Hi Holly! Are you still in for the cabin weekend?"),
       email("form-sent", holly, "Ms. Frost <frost@example.com>", -12, "Housing form", "Hi Ms. Frost, the signed housing form is attached. Thank you! Holly"),
       email("wreath-ask", holly, "Pinecone Shop <orders@pinecone.example.com>", -7, "Wreath question", "Hi! Do you have the small wreath with red berries?"),
       email("wreath-order", "Pinecone Shop <orders@pinecone.example.com>", holly, -5, "Your wreath order is confirmed", "Thank you, Holly! We received your order for one small wreath with red berries. Order 1225."),
@@ -124,6 +131,12 @@ export function sampleWorld(now: Date, timeZone: string, week = 0): FakeWorld {
       task("scarf", "Thank Jack for the scarf", -6),
     ],
     emails: [
+      // About to be forgotten: two reminders, one bill it must ask about, and a friend still waiting for an answer.
+      email("trial", "Jingle Radio <hello@jingleradio.example.com>", holly, -12, "Welcome to Jingle Radio", `Enjoy your first two weeks! Your free trial ends on ${day(2)}, then it's $12 a month.`),
+      email("parcel-return", "Frosty Boots <care@frostyboots.example.com>", holly, -9, "Your Frosty Boots delivery", `Not the right fit? You can return it until ${day(6)}.`),
+      email("bill", "Icicle Internet <billing@icicleinternet.example.com>", holly, -4, "Your Icicle Internet statement", `Your bill of $38 is due on ${day(4)}.`),
+      email("friend-first", holly, "Noel <noel@example.com>", -15, "Book club", "I loved this month's book!"),
+      email("friend-asks", "Noel <noel@example.com>", holly, -6, "Book club pick", "Hi Holly! Which book should we read next?"),
       email("permission-sent", holly, "Coach Birch <birch@example.com>", -11, "Permission slip", "Hi Coach Birch, the signed permission slip is attached. Thank you! Holly"),
       email("candles-ask", holly, "Lantern Lane <orders@lantern.example.com>", -8, "Candle question", "Hi! Do you have candles that smell like pine?"),
       email("candles-order", "Lantern Lane <orders@lantern.example.com>", holly, -6, "Your candles order is confirmed", "Thank you, Holly! We received your order for four pine candles. Order 2412."),
@@ -160,6 +173,12 @@ export function sampleWorld(now: Date, timeZone: string, week = 0): FakeWorld {
       task("jam", "Thank Ivy for the jam", -5),
     ],
     emails: [
+      // About to be forgotten: two reminders, one bill it must ask about, and a friend still waiting for an answer.
+      email("trial", "Cocoa Club <hello@cocoaclub.example.com>", holly, -12, "Welcome to Cocoa Club", `Enjoy your first two weeks! Your free trial ends on ${day(4)}, then it's $12 a month.`),
+      email("parcel-return", "Mistletoe Sweaters <care@mistletoesweaters.example.com>", holly, -9, "Your Mistletoe Sweaters delivery", `Not the right fit? You can return it until ${day(3)}.`),
+      email("bill", "Polar Water <billing@polarwater.example.com>", holly, -4, "Your Polar Water statement", `Your bill of $38 is due on ${day(7)}.`),
+      email("friend-first", holly, "Robin <robin@example.com>", -15, "Skiing", "Your ski trip sounds like so much fun!"),
+      email("friend-asks", "Robin <robin@example.com>", holly, -6, "Spare skis", "Hi Holly! Do you want to borrow my spare skis?"),
       email("recipe-sent", holly, "Aunt Clove <clove@example.com>", -10, "Cake recipe", "Hi Aunt Clove, the cake recipe is attached. Enjoy! Holly"),
       email("mittens-ask", holly, "Woolly Works <orders@woolly.example.com>", -8, "Mittens question", "Hi! Do the red mittens come in small?"),
       email("mittens-order", "Woolly Works <orders@woolly.example.com>", holly, -6, "Your mittens order is confirmed", "Thank you, Holly! We received your order for one pair of red mittens. Order 3107."),

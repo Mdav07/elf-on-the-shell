@@ -1,7 +1,7 @@
 /** Shared contracts. Change only with a team post: every task builds on these. */
 import type { ElfProfile } from "./elf.ts";
 
-export const CHORE_IDS = ["signups", "invites", "todos", "calendar", "code"] as const;
+export const CHORE_IDS = ["invites", "todos", "reminders", "calendar", "code", "signups"] as const;
 /** Internal only: never show these IDs or the chore names to people. It is all just the elf. */
 export type ChoreId = (typeof CHORE_IDS)[number];
 
@@ -35,8 +35,9 @@ export type ActionPayload =
   | { kind: "calendar.move"; eventId: string; etag: string; start: string; end: string }
   | { kind: "task.complete"; taskId: string }
   | { kind: "task.shrink"; taskId: string; title: string; notes: string }
+  | { kind: "task.add"; title: string; notes: string; due: string }
   | { kind: "message.template"; templateId: "signup-nudge"; to: string; params: Record<string, string> }
-  | { kind: "message.freeform"; to: string; text: string }
+  | { kind: "message.freeform"; to: string; text: string; subject?: string }
   | { kind: "repo.open-pr"; repo: string; branch: string; title: string; body: string; files: FileChange[] };
 export type ActionKind = ActionPayload["kind"];
 
@@ -147,6 +148,8 @@ export interface HouseState {
   currentChore: ChoreId | null;
   /** Kinds of change the elf asks about first, because one was undone. */
   learned: ActionKind[];
+  /** True when the elf can read its letter aloud. */
+  voice?: boolean;
   demo: {
     nextRunAt: string | null;
     runsLeftToday: number;

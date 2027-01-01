@@ -99,7 +99,7 @@ export function App() {
       {house.demo.sampleData && shown === "room" && (
         <details className="page__sample">
           <summary><Tag color="sky">Sample data</Tag></summary>
-          <p>Holly is made up. So are her calendar, party sheet, to-dos and mail.</p>
+          <p>Holly is made up. So are her calendar, to-dos and mail.</p>
         </details>
       )}
       {shown === "room" && !running && (
@@ -127,6 +127,7 @@ export function App() {
           <MorningNote
             report={house.report}
             learned={house.learned}
+            voice={house.voice}
             isReplay={house.isReplay}
             onAnswer={(id, approve) => change(api.answer(id, approve))}
             onUndo={(id) => change(api.undo(id))}
