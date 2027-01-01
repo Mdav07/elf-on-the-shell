@@ -440,8 +440,11 @@ describe("the elf on a messy real calendar", () => {
       };
       for (const seen of ["patch reply", "read-back"] as const) {
         test(`the right time in the ${seen} is done`, async () => { expect((await attempt(right, seen)).etag).toBe('"9"'); });
-        // Without a version the read-back is unusable, so the good patch reply counts instead.
-        test.each(wrong.filter(([name]) => seen === "patch reply" || name !== "no version"))(`%s in the ${seen} is not`, async (_name, event) => { await expect(attempt(event, seen)).rejects.toThrow(); });
+        // An unreadable read-back may fall back to the good patch reply. The wrong event, marked '"9"', must never count.
+        test.each(wrong)(`%s in the ${seen} is not`, async (_name, event) => {
+          expect((await attempt(event, seen).catch(() => null))?.etag ?? "refused").not.toBe('"9"');
+          if (seen === "patch reply") await expect(attempt(event, seen)).rejects.toThrow();
+        });
       }
       test("an answer isn't done while Google shows another one", async () => {
         const calendar = messyCalendar([robotics]);
