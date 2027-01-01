@@ -81,7 +81,7 @@ flowchart LR
   gate --> connectors[Sprites connectors]
   connectors --> github[GitHub]
   connectors --> claude[Claude]
-  connectors -.-> discord[Discord]
+  connectors --> deepgram[Deepgram]
 ```
 
 Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
@@ -93,13 +93,14 @@ Everything lives on one Sprite. An automation can start the night on a schedule,
 <details>
 <summary><b>The connectors</b></summary>
 
-| Connector | What it's for |
-|---|---|
-| Claude, directly or through OpenRouter | Judging proof, reading rules and writing code fixes |
-| GitHub | Reading the chosen repo and opening pull requests |
-| Discord | Pinging about questions that can't wait until morning |
-| Deepgram | Reading the letter aloud in the elf's voice |
-| Composio Tools | Your real Google Calendar, only on your own private copy |
+| Connector | What it's for | Tried for real? |
+|---|---|---|
+| GitHub | Reading the chosen repo and opening pull requests | Yes, on the live demo |
+| Claude | Judging proof, reading rules and writing code fixes | Yes, on the live demo |
+| Deepgram | Reading the letter aloud in the elf's voice | Yes, on the live demo |
+| OpenRouter | Another way to reach Claude | Not yet, only with stand-ins |
+| Discord | Pinging about questions that can't wait until morning | Not yet, only with stand-ins |
+| Composio Tools | Your real Google Calendar, only on your own private copy | Not yet, only with stand-ins |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
@@ -111,7 +112,7 @@ Each one switches on when it's connected. The repo's tests run in a sandbox with
 |---|---|---|
 | A personal agent | Takes on your life admin overnight, decides what it may do alone, and asks about the rest | Press the moon, then open the letter |
 | Runs on a Sprite | The page, the server, the database and the night's work all live on one Sprite | [The live house](https://elf-house-casyg.sprites.app) is that Sprite |
-| Uses a connector | Reads a demo repo's real issues and opens a pull request through the GitHub connector, with the fix written by Claude through its own connector | The letter's **Done** tab, and [the pull requests it opened](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07) |
+| Uses a connector | Reads a demo repo's real issues and opens a pull request through the GitHub connector, with the fix written by Claude through its own connector. Deepgram reads the letter aloud through a third | The letter's **Done** tab, its **Read it to me** button, and [the pull requests it opened](https://github.com/Mdav07/holly-party-kit/pulls?q=is%3Apr+author%3AMdav07) |
 
 **Why a Sprite?** The elf needs a home, not a function call.
 
@@ -186,6 +187,7 @@ Optional, and only for your own private copy. The public demo never uses a real 
 
 **Know this first:**
 
+- We've tested this only with made-up calendars so far, not with a real account.
 - [Composio](https://composio.dev), a separate company, holds the access to your Google account. Google asks you to let it see and edit your calendars.
 - Changes are real. The elf edits your actual calendar, and Google may email the guests.
 - You choose how bold it is. **Watch** only suggests and changes nothing, so start there. **Helper** accepts invitations your rules allow and moves your own solo events without asking, and asks about the rest. **Trusted** can also decline invitations without asking.
