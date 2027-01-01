@@ -16,9 +16,8 @@ vi.mock("../server/connectors/live.ts", async (original) => {
   const real = await original<typeof import("../server/connectors/live.ts")>();
   return {
     withLiveConnectors: (base: Parameters<typeof real.withLiveConnectors>[0], options: Parameters<typeof real.withLiveConnectors>[1]) => {
-      const { COMPOSIO_GATEWAY_URL: url, GOOGLE_CALENDAR_ACCOUNT: account, ...env } = options.env;
-      const result = real.withLiveConnectors(base, { ...options, env });
-      if (url && account) { result.connectors.calendar = google.calendar as typeof result.connectors.calendar; result.live.push("Google Calendar"); }
+      const result = real.withLiveConnectors(base, options);
+      if (result.live.includes("Google Calendar")) result.connectors.calendar = google.calendar as typeof result.connectors.calendar;
       return result;
     },
   };
@@ -115,6 +114,7 @@ test("later nights and starting over leave the calendar alone, and a real change
 
 test("half a setup stops the server instead of showing sample data", () => {
   expect(() => open({ GOOGLE_CALENDAR_ACCOUNT: "ca_test", ELF_PRIVATE: "1" })).toThrow(/half set up/);
+  expect(() => open({ ...REAL, ELF_PRIVATE: "" })).toThrow(/private page/);
 });
 
 test("real and sample data never share a database", () => {
