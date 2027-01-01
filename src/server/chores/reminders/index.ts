@@ -11,6 +11,8 @@ const LOOK_AHEAD_DAYS = 21;
 /** A question this old is probably forgotten. */
 const QUIET_DAYS = 2;
 const MAX_REPLIES = 2;
+/** A bill can be worded like a return or a trial. Bills always ask. */
+const BILL_WORDS = /\b(bills?|invoices?|payments?|balance)\b/i;
 
 const TITLES: Record<Kind, (from: string) => string> = {
   trial: (from) => `Cancel the ${from} trial`, return: (from) => `Send back the ${from} order`, bill: (from) => `Pay the ${from} bill`,
@@ -63,7 +65,7 @@ function remind(mail: EmailHit, { kind, from, date, quote }: Deadline, ctx: Chor
     plain: `Add "${title}" to your to-dos for ${nice(due)}.`, rhyme: RHYMES[kind],
     reason: `The email says: "${quote}"`,
     evidence: [{ type: "email", sourceId: mail.id, url: mail.url, summary: mail.subject, observedAt: ctx.now().toISOString() }],
-    confidence: 0.9, reversible: true, contactsPeople: false, sensitive: kind === "bill", urgent: false,
+    confidence: 0.9, reversible: true, contactsPeople: false, sensitive: kind === "bill" || BILL_WORDS.test(quote), urgent: false,
   };
 }
 
