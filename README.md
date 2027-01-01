@@ -78,13 +78,13 @@ flowchart LR
   end
   gate --> connectors[Sprites connectors]
   connectors --> github[GitHub]
-  connectors -.-> claude[Claude]
+  connectors --> claude[Claude]
   connectors -.-> discord[Discord]
 ```
 
 Everything lives on one Sprite. An automation can start the night on a schedule, and a keep-awake lease stops the Sprite from sleeping halfway through. Services are reached through Sprites connectors, so no keys are kept on the Sprite or in this repo.
 
-**On the live demo today:** GitHub is connected and really reads a small demo repo. Claude isn't answering there yet, so simple built-in rules make the decisions, and the elf reads code issues but doesn't write fixes.
+**On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and saves its fix to a branch there. Opening the pull request doesn't work yet. If Claude can't be reached, simple built-in rules take over.
 
 **What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 

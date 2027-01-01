@@ -11,11 +11,11 @@ Due before midnight Pacific, Friday January 1, 2027.
 - **Demo:** <https://elf-house-casyg.sprites.app> (must be public)
 - **A sentence or two:**
 
-> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of party signups, invitations, to-dos and calendar clashes, and reads the issues and pull requests of a real demo GitHub repo through a Sprites connector.
+> Elf on the Shell is a small cartoon elf on a Fly.io Sprite that does your life admin while you sleep, only moves when you aren't looking, and leaves a rhyming letter that asks before anything big. The public demo handles a made-up week of party signups, invitations, to-dos and calendar clashes, and uses Claude and GitHub, through Sprites connectors, to fix a small issue on a branch of a real demo repo.
 
-**Connectors used:** GitHub.
+**Connectors used:** GitHub and Anthropic (Claude).
 
-Proven on December 31: the app on the Sprite read the demo repo's open issues and pull request list through the GitHub connector. Claude is connected but doesn't answer yet, so leave it out. Once it has answered on the Sprite, add Claude to the connectors. Once a real pull request is open, change the end of the description to: "and fixes small issues in a real demo GitHub repo by opening pull requests, which it never merges."
+Proven on December 31 at 6:24 PM Central, in a signed-out night on the public site: Claude judged the to-dos and wrote a fix for issue #1, the tests passed, and the elf saved the fix to a branch of the demo repo through the GitHub connector (commit 8fa2851). Opening the pull request failed, so don't claim pull requests yet. Pull request #4 there is from a stranger, not the elf. Once the elf has opened a real one, change the end of the description to: "and uses Claude and GitHub, through Sprites connectors, to fix small issues in a real demo repo by opening pull requests, which it never merges."
 
 **Anything else you'd like the judges to know:** "Built by a team of two, Madhav and Audrey." The form has only one name field, and the rules don't mention teams.
 
