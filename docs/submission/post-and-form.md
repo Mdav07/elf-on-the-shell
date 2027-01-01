@@ -37,7 +37,7 @@ For Bluesky, LinkedIn or Reddit, check how Fly.io is tagged there, and add:
 
 > It asks before anything big, and most of what it does can be undone. The demo uses made-up data, so poke everything. Especially the presents.
 
-Attach the demo video: `elf-demo-final.mp4` once both voices are in (the `demo-recorder` branch has the page that records each person and the script that joins them), or the silent captioned `elf-demo-2.mp4` from the `demo-video` branch, or three screenshots: the night scene, the elf hiding, and a question card.
+Attach the demo video: `elf-demo-final.mp4` once both voices are in (the `demo-recorder` branch has the page that records each person and the script that joins them), or the captioned `elf-demo-3.mp4`, where only the elf speaks, from the `demo-video` branch, or three screenshots: the night scene, the elf hiding, and a question card.
 
 ## Before sending
 

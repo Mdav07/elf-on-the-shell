@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://elf-house-casyg.sprites.app"><img src="https://img.shields.io/badge/VISIT-the_elf's_house-f6bd4b?style=for-the-badge&labelColor=4a2b2a" alt="Visit the elf's house"></a>
-  <a href="https://github.com/Mdav07/elf-on-the-shell/blob/demo-video/elf-demo.mp4"><img src="https://img.shields.io/badge/WATCH-the_1_minute_demo-d9566b?style=for-the-badge&labelColor=4a2b2a" alt="Watch the one-minute demo"></a>
+  <a href="https://github.com/Mdav07/elf-on-the-shell/blob/demo-video/elf-demo-3.mp4"><img src="https://img.shields.io/badge/WATCH-the_2_minute_demo-d9566b?style=for-the-badge&labelColor=4a2b2a" alt="Watch the two-minute demo"></a>
   <a href="#how-it-runs"><img src="https://img.shields.io/badge/LIVES_IN-a_Fly.io_Sprite-9ed2d6?style=for-the-badge&labelColor=4a2b2a" alt="Lives in a Fly.io Sprite"></a>
   <a href="https://fly.io/hackmas/"><img src="https://img.shields.io/badge/MADE_FOR-Hack--mas_2026-7fa650?style=for-the-badge&labelColor=4a2b2a" alt="Made for Hack-mas 2026"></a>
 </p>
