@@ -10,12 +10,14 @@ import { useTask } from "./useTask";
 export interface EntryProps {
   area: Area;
   item: ReportedAction;
+  /** The elf wrote this kind of change down, to ask first next time. */
+  noted: boolean;
   onUndo: (id: string) => Promise<void>;
   announce: (text: string) => void;
 }
 
 /** One line of the letter: what happened to one thing. The rest waits behind "More". */
-export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
+export function Entry({ area, item: reported, noted, onUndo, announce }: EntryProps) {
   const { state, run } = useTask();
   const more = useMore();
   const line = useRef<HTMLParagraphElement>(null);
@@ -60,6 +62,7 @@ export function Entry({ area, item: reported, onUndo, announce }: EntryProps) {
           </Button>
         )}
       </div>
+      {item.status === "undone" && noted && <p className="m-noted m-rhyme">Noted! Next time I'll ask you first.</p>}
       {done && conflict && <p className="m-problem"><b>Not undone.</b> This changed after I touched it, so I left it alone.</p>}
       {done && state.phase === "error" && <p className="m-problem"><b>I couldn't confirm the undo.</b> {state.message}</p>}
       {onGitHub && <p className="m-links"><OutsideLink url={item.resultUrl}>See it on GitHub</OutsideLink></p>}

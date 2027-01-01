@@ -90,7 +90,7 @@
 .m-entry[data-status="undone"] .m-plain { text-decoration: line-through; text-decoration-thickness: 2px; }
 .m-tools { display: flex; align-items: center; gap: 0.4rem; }
 .m-tools { grid-column: 3; }
-.m-entry > .m-problem, .m-entry > .m-panel { grid-column: 2 / -1; }
+.m-entry > .m-problem, .m-entry > .m-noted, .m-entry > .m-panel { grid-column: 2 / -1; }
 .m-more {
   flex: none;
   width: 44px;
@@ -104,7 +104,7 @@
 }
 .m-arrow { display: block; width: 26px; height: 26px; margin: auto; }
 .m-undo .m-arrow { display: none; }
-.m-undo { min-height: 40px; padding: 0.25em 1em; font-size: 1rem; }
+.m-undo, .m-forget { min-height: 44px; padding: 0.25em 1em; font-size: 1rem; }
 .m-final { color: var(--c-ink-soft); font-size: 1rem; }
 .m-panel { display: grid; justify-items: start; gap: 0.35rem; margin-bottom: 0.5rem; font-size: 1rem; }
 .m-panel[hidden] { display: none; }

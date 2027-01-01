@@ -32,11 +32,15 @@ const SENSITIVE = new RegExp(
 
 const ask = (rule: string, explanation: string): Decision => ({ verdict: "ask", rule, explanation });
 
-export interface GateFacts { trustLevel: TrustLevel; /** The only repo the elf may touch. */ repo: string }
+export interface GateFacts { trustLevel: TrustLevel; /** The only repo the elf may touch. */ repo: string; /** Kinds of change the user undid before. */ learned?: readonly ActionKind[] }
 
 /** The one gate every action passes through. Takes a chore's whole plan, so it can notice an unusually big one. */
 export function decideAll(actions: ProposedAction[], facts: GateFacts): Decision[] {
-  const decisions = actions.map((a) => decideOne(a, facts));
+  const decisions = actions.map((a) => {
+    const decision = decideOne(a, facts);
+    // Learning only ever turns a yes into a question, never the other way around.
+    return decision.verdict === "allow" && facts.learned?.includes(a.payload.kind) ? ask("learned", "You undid one of these before, so I'm asking first.") : decision;
+  });
   const changes = decisions.filter((d) => d.verdict === "allow").length;
   if (changes <= MAX_ACTIONS_PER_CHORE) return decisions;
   return decisions.map((d) => (d.verdict === "allow" ? ask("too-many", `That would be ${changes} changes like this in one night, far more than usual.`) : d));

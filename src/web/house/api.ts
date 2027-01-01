@@ -1,5 +1,5 @@
 import type { Api } from "../../shared/api.ts";
-import type { InviteRules, HouseState } from "../../shared/types.ts";
+import type { ActionKind, InviteRules, HouseState } from "../../shared/types.ts";
 
 /** The message is written for people and safe to show. */
 export class HouseError extends Error {
@@ -34,5 +34,6 @@ export const api = {
   interpretRules: (text: string) => request<InviteRules>("/api/rules/interpret", { text }),
   finishOnboarding: (choices: Api["POST /api/onboarding"]["body"]) => request<HouseState>("/api/onboarding", choices),
   answer: (id: string, approve: boolean) => request<HouseState>(`/api/questions/${encodeURIComponent(id)}`, { approve }),
+  forget: (kind: ActionKind) => request<HouseState>("/api/learned/forget", { kind }),
   undo: (id: string) => request<HouseState>(`/api/actions/${encodeURIComponent(id)}/undo`, {}),
 };
