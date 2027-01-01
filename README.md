@@ -22,7 +22,7 @@
 </tr>
 </table>
 
-<p align="center"><img src="docs/readme/night.gif" width="760" alt="The lights go out, the elf works through its jobs by lamplight, and in the morning it is hiding in the tree with a letter waiting"></p>
+<p align="center"><img src="docs/readme/night.gif" width="760" alt="The lights go out, the elf works through its jobs by lamplight, and in the morning it is hiding behind the presents, with a letter of questions waiting"></p>
 
 ## Visit in two minutes
 
