@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { gateway, type Fetch } from "./gateway.ts";
+import { composio, isObject, type ComposioAccount } from "./composio.ts";
 import { ConflictError, NotFoundError, type CalendarClient, type CalendarEvent, type ResponseStatus } from "./types.ts";
 
 /** Fixed, so a new version can't change what the elf's requests mean. */
@@ -23,9 +23,6 @@ const eventShape = z.object({
   eventType: z.string().default("default"), transparency: z.enum(["opaque", "transparent"]).default("opaque"),
 });
 const pageShape = z.object({ items: z.array(z.unknown()), nextPageToken: z.string().optional(), timeZone: z.string().optional() });
-const replyShape = z.object({ successful: z.boolean(), error: z.unknown(), data: z.unknown() });
-
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** Some tools put Google's answer straight in `data`, others one or two levels down. */
 function unwrap(data: unknown, key: string): unknown {
@@ -55,25 +52,8 @@ function toEvent(value: unknown, calendarZone = "UTC"): CalendarEvent {
 }
 
 /** The person's main Google calendar, reached through their own Composio account and the Sprites gateway. */
-export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: { baseUrl: string; accountId: string; fetch?: Fetch }): CalendarClient {
-  const call = gateway("Google Calendar", baseUrl, doFetch);
-
-  async function run(tool: string, args: Record<string, unknown>): Promise<unknown> {
-    const reply = replyShape.parse(await call("POST", `/api/v3.1/tools/execute/GOOGLECALENDAR_${tool}`, {
-      connected_account_id: accountId, version: TOOLS_VERSION, arguments: args,
-    }).catch((error: unknown) => {
-      // Here a 404 is about the connection or the tool. It says nothing about the event.
-      if (!(error instanceof NotFoundError)) throw error;
-      console.error(error.message);
-      throw new Error("Google Calendar isn't connected properly");
-    }));
-    if (reply.successful) return reply.data;
-    const why = (typeof reply.error === "string" ? reply.error : JSON.stringify(reply.error) ?? "").slice(0, 200);
-    if (/\b(404|410)\b|not ?found/i.test(why) && !/account|connect|tool/i.test(why)) throw new NotFoundError("That event no longer exists");
-    // Google's own words can hold private details, so they go to the log and not to the page.
-    console.error(`Google Calendar ${tool} failed: ${why}`);
-    throw new Error("Google Calendar couldn't do that just now");
-  }
+export function createGoogleCalendar({ baseUrl, accountId, fetch: doFetch }: ComposioAccount): CalendarClient {
+  const run = composio({ baseUrl, accountId, fetch: doFetch }, { name: "Google Calendar", prefix: "GOOGLECALENDAR", version: TOOLS_VERSION, gone: "That event no longer exists" });
 
   async function get(id: string): Promise<CalendarEvent> {
     return toEvent(unwrap(await run("EVENTS_GET", { calendar_id: "primary", event_id: id }), "id"));

@@ -39,7 +39,13 @@ Only for a private copy of your own, never for the public `elf-house`.
 
 The deploy stops if the page is public or if it can't tell. Keep it private afterwards: anyone who can open the page can read your letters. `smoke.sh` fails if the page is no longer private.
 
-The elf then looks only at invitations, tomorrow's clashes and your repo, if you connected one. It has no to-do list or mailbox. Letters are kept in `data/calendar.db`, apart from the sample data in `data/elf.db`. Give `GOOGLE_CALENDAR_ACCOUNT` on every deploy: without it, the house goes back to sample data, and your letters stay in their own file.
+The elf then looks only at invitations, tomorrow's clashes and your repo, if you connected one. It has no mailbox, and no to-do list unless you add Todoist below. Letters are kept in `data/calendar.db`, apart from the sample data in `data/elf.db`. Give `GOOGLE_CALENDAR_ACCOUNT` on every deploy: without it, the house goes back to sample data, and your letters stay in their own file.
+
+### Adding your Todoist
+
+Not tried with a real account yet. Link Todoist in the same Composio account, and add `TODOIST_ACCOUNT=ca_456` to the deploy command above. It works only next to your calendar, and like the calendar it's needed on every deploy.
+
+The elf can then finish a to-do when a past calendar event proves it's done, and rename a big one to a small first step. Both can be undone. It never adds or deletes a to-do, and it skips repeating ones, ones with open sub-tasks, and shared projects. To judge a to-do, it sends the title, notes and matching events to Claude.
 
 ## Going back to an earlier version
 
