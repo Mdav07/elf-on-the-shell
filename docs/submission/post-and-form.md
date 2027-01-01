@@ -29,7 +29,7 @@ For X (under 280 characters, counting any link as 23):
 >
 > It only moves when you aren't looking.
 >
-> Elf on the Shell lives on a @flydotio Sprite, tidies your to-dos and invitations overnight, and leaves you a rhyming letter. #Hackmas
+> Elf on the Shell lives on a @flydotio Sprite, tidies your to-dos overnight, and leaves a rhyming letter it reads aloud with Deepgram. #Hackmas
 >
 > https://elf-house-casyg.sprites.app
 
