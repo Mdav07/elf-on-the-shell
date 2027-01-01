@@ -77,6 +77,7 @@ test("only the real calendar is used, and nothing of Holly's is left", async () 
   expect(await evidence.searchFiles("essay")).toEqual([]);
   await expect(tasks.list()).rejects.toThrow(/no to-do list/);
   await expect(sheets.read("signups", "A1")).rejects.toThrow(/no sheet/);
+  expect(house.allowedRuleTexts).toBeNull();
   await moveIn();
   const morning = await night();
   expect(morning.demo.sampleData).toBe(false);
@@ -131,6 +132,7 @@ test("the public house is unchanged, even with Composio connected", () => {
   const { house } = open({ COMPOSIO_GATEWAY_URL: "http://gw/composio" });
   expect(house.live).toEqual([]);
   expect(house.demo.sampleData).toBe(true);
+  expect(house.allowedRuleTexts).not.toBeNull();
   expect(house.chores.map((c) => c.id)).toEqual(["invites", "todos", "reminders", "calendar"]);
   expect(house.connectors.calendar).not.toBe(google.calendar);
 });

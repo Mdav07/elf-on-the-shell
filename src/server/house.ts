@@ -74,7 +74,8 @@ export function openHouse(env: NodeJS.ProcessEnv = process.env): House {
     interpretRules: (text) => interpretRules(text, connectors.model),
     demo: { sampleData: sample !== null, check: demo.check },
     prepare: demo.reset,
-    allowedRuleTexts: [...RULE_PRESETS.map((p) => p.text), ...CUSTOM_RULES.keys()],
+    // Only the owner can open a private house, so there they may use their own words.
+    allowedRuleTexts: sample ? [...RULE_PRESETS.map((p) => p.text), ...CUSTOM_RULES.keys()] : null,
     keepAwake: env.ELF_ON_SPRITE === "1" ? async () => { await run("sprite-env", ["keep-awake", "--for", "45m"]); } : undefined,
   };
 }
