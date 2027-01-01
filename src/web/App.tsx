@@ -108,6 +108,7 @@ export function App() {
       <div ref={main} tabIndex={-1} role={shown === "room" ? "main" : undefined} className="page__main">
         {shown === "rules" && (
           <Onboarding
+            sampleData={house.demo.sampleData}
             current={met && house.settings.onboarded ? house.settings : undefined}
             onCancel={house.settings.onboarded ? leaveRules : undefined}
             interpretRules={api.interpretRules}

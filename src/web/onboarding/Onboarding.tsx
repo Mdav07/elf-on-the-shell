@@ -15,6 +15,8 @@ export interface OnboardingProps {
   interpretRules: (text: string) => Promise<InviteRules>;
   /** Saves the choices. Rejects like interpretRules. The parent decides what to show once it resolves. */
   onFinish: (choice: Api["POST /api/onboarding"]["body"]) => Promise<void>;
+  /** False in a copy with real accounts. Then the first page has one way in and calls nothing pretend. */
+  sampleData?: boolean;
   /** Off by default: in the public demo visitors may only combine preset rules. */
   allowFreeText?: boolean;
   /** Choices already saved, when someone comes back to change them. Read once, on opening. */
@@ -26,7 +28,7 @@ export interface OnboardingProps {
 const TIMEOUT_MS = 45_000;
 const messageOf = (error: unknown) => (error instanceof Error && error.message) || "I dropped my pencil! Please try again.";
 
-export function Onboarding({ interpretRules, onFinish, allowFreeText = false, current, onCancel }: OnboardingProps) {
+export function Onboarding({ interpretRules, onFinish, sampleData = true, allowFreeText = false, current, onCancel }: OnboardingProps) {
   const [flow, send] = useReducer(step, null, () => startFlow(current, allowFreeText));
   const looksAway = useLooksAway(flow.page === "meet");
   const saving = useRef(false);
@@ -88,7 +90,7 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
         {showElf && <Stage pose={pose} name={flow.page === "meet" ? undefined : flow.elf.name} door={flow.page === "rules"} pinned={rulesText(flow).split("\n").filter(Boolean).length} />}
         {saved ? <div className="ob-actions" />
           : home ? <TakeHomePage onBack={() => setTakingHome(false)} onTry={() => { setTakingHome(false); send({ type: "next" }); }} />
-          : flow.page === "meet" ? <MeetPage {...page} onTakeHome={() => setTakingHome(true)} />
+          : flow.page === "meet" ? <MeetPage {...page} sampleData={sampleData} onTakeHome={() => setTakingHome(true)} />
           : flow.page === "adopt" ? <AdoptPage {...page} />
           : flow.page === "trust" ? <TrustPage {...page} />
           : flow.page === "rules" ? <RulesPage {...page} allowFreeText={allowFreeText} onRead={readRules} />

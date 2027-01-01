@@ -99,6 +99,7 @@ Everything lives on one Sprite. An automation can start the night on a schedule,
 | GitHub | Reading the chosen repo and opening pull requests |
 | Discord | Pinging about questions that can't wait until morning |
 | Deepgram | Reading the letter aloud in the elf's voice |
+| Composio Tools | Your real Google Calendar, only on your own private copy |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
@@ -175,7 +176,56 @@ The elf only picks up issues labeled `elf`. It checks each fix with `npm test`, 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, to-dos and email are sample data for now, on your own Sprite too, and rules come from the setup: three ready-made, and one you build from two lists.
+**Not yet:** the calendar, to-dos and email are sample data on your own Sprite too, unless you [add your Google Calendar](#add-your-google-calendar). Real to-dos and email aren't included yet. Rules come from the setup: three ready-made, and one you build from two lists.
+
+</details>
+
+### Add your Google Calendar
+
+Optional, and only for your own private copy. The public demo never uses a real calendar.
+
+**Know this first:**
+
+- [Composio](https://composio.dev), a separate company, holds the access to your Google account. Google asks you to let it see and edit your calendars.
+- Changes are real. The elf edits your actual calendar, and Google may email the guests.
+- You choose how bold it is. **Watch** changes nothing until you approve it. **Helper** also accepts invitations your rules allow, and moves your own solo events, without asking. **Trusted** can decline invitations too. Start with Watch.
+- With a real calendar, the elf does invitations, calendar clashes and code fixes. To-dos and "before you forget" aren't included yet, so those jobs are off, and no email is sent from your account.
+- Composio may charge you. In December 2026 it had a free plan that needed no card. Check [its prices](https://composio.dev/pricing).
+- Your page shows your plans, so keep it private. Never deploy this copy with `--public`.
+
+<details>
+<summary><b>The steps</b></summary>
+
+These follow Composio's and Fly's own guides. Steps marked † are ones we could not confirm there, so a button may be named differently.
+
+1. **Pick a name for your Sprite**, such as `my-elf`. Don't use `elf-house`. Every connector for this copy, GitHub and Claude included, needs **Name prefix** set to that exact name. A prefix also lets in longer names, so `my-elf` would let in `my-elf-2`.
+2. **Link Google Calendar.** In the [Composio dashboard](https://dashboard.composio.dev), choose **Platform** and your project, then:
+   - Open **Auth Configs**, click **Create Auth Config**, pick **Google Calendar**, and create it. Keep Composio's own Google sign-in and the suggested access.
+   - Click **Connect Account** and sign in with Google. Under **Accounts**, it should say **Active**.
+3. **Copy the account id.** It starts with `ca_` and is shown with that account.† It is not a key, but don't post it. The one starting with `ac_` is the auth config, not the account.
+4. **Make a small key.** In the same project, open **Settings → API Keys → Create API Key**. Allow only these, and leave everything else on **No access**:
+   - **Tools:** Read only
+   - **Tool execution (Legacy):** Write only
+
+   A key's permissions can't be changed later, so make a new one if you slip. This key can still run any tool on any account in the project, so keep nothing else in that project.
+5. **Give the key to Fly.** In the [Fly dashboard](https://fly.io/dashboard), under **Sprites → Connectors**, add **Composio Tools** and paste the key there, never into a command or this repo.† Set its **Name prefix** to your Sprite's name.
+6. **Deploy** with the name, the account id and your time zone:
+
+   ```sh
+   SPRITE=my-elf GOOGLE_CALENDAR_ACCOUNT=ca_your_id ELF_REPO=you/your-repo ELF_TIME_ZONE=America/New_York scripts/deploy/deploy.sh
+   ```
+
+   Use the same `SPRITE` for `scripts/deploy/schedule.sh`, and the same settings each time you deploy.
+7. **Check it's private.** Open the address in a private window. It should ask you to sign in to Fly.
+
+**To disconnect:**
+
+1. In Composio, open the connected account and delete it with **Also revoke** selected. That tells Google to end the access.
+2. Check that Composio is gone from [your Google connections](https://myaccount.google.com/connections). If not, remove it there.
+3. Delete the key in Composio and the **Composio Tools** connector in Fly.†
+4. Deploy again without `GOOGLE_CALENDAR_ACCOUNT`. The elf goes back to the sample calendar.
+
+Letters the elf already wrote stay on your Sprite, with the names of your events. Deleting the Sprite removes them.
 
 </details>
 
