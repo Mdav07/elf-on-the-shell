@@ -58,7 +58,7 @@ export function TakeHomePage({ onBack, onTry }: { onBack: () => void; onTry: () 
             {link(`${REPO_URL}#get-your-own-elf`, "Every step")}
           </p>
           <span role="status" className={copied === "failed" ? undefined : "sr-only"}>{copied === "yes" ? "Copied" : copied === "failed" ? "I couldn't copy. They're all in Every step." : ""}</span>
-          <p className="ob-home__note">Optional: your {link(CALENDAR_STEPS_URL, "real Google Calendar")}. No to-dos or mail yet. Fly, Claude and Composio may charge you.</p>
+          <p className="ob-home__note">Optional: your {link(CALENDAR_STEPS_URL, "real Google Calendar")} and Todoist. No mail yet. Fly, Claude and Composio may charge you.</p>
         </Letter>
       </div>
       <Actions>
