@@ -21,7 +21,7 @@ describe("onboarding pages", () => {
     expect(html).toContain("Take me home<small>with your stuff");
     const home = renderToStaticMarkup(<TakeHomePage onBack={noop} onTry={noop} />);
     expect(home.match(/<li>/g)).toHaveLength(4);
-    expect(home).toContain("No to-dos or mail yet");
+    expect(home).toContain("and Todoist. No mail yet");
     expect(home).toContain("Composio may charge you");
     expect(home.match(/href="[^"]+"/g)).toEqual([`href="${REPO_URL}"`, 'href="https://fly.io/dashboard"', `href="${REPO_URL}#get-your-own-elf"`, `href="${REPO_URL}#add-your-google-calendar"`]);
   });
