@@ -43,7 +43,7 @@ clips.forEach((c, n) => {
   voices.push(`[a${n}]`);
 });
 // The video's own sound is the elf reading its letter.
-const own = probe(join(dir, T.video)).includes("audio"); if (own) { f.push("[0:a]aresample=48000,aformat=channel_layouts=stereo[own]"); voices.push("[own]"); }
+const own = probe(join(dir, T.video)).includes("audio"); if (own) { f.push("[0:a]aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo[own]"); voices.push("[own]"); }
 f.push(`${voices.join("")}amix=inputs=${voices.length}:normalize=0:duration=longest,alimiter=limit=0.84:level=0,apad[a]`, `[${v}]format=yuv420p[v]`);
 
 // Never leaves a broken file behind or replaces an earlier one.
