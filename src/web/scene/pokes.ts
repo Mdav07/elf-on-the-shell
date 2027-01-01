@@ -19,7 +19,7 @@ export const POKES = {
   window: { name: "The window", says: "A snowball! Duck! You're all out of luck." },
   // The Shell
   terminal: { name: "The terminal", says: "I typed a command. Now there's cookies on hand." },
-  rack: { name: "The server rack", says: "My servers run hot, so I bake on the lot." },
+  rack: { name: "The server rack", says: "I live in this Sprite. I keep it up all night." },
   redBauble: { name: "The red bauble", says: "You picked the red! It snows canes now instead." },
   greenBauble: { name: "The green bauble", says: "Whoa! Time stood still. The snow stopped at will." },
   cane: { name: "The candy cane", says: "There is no cane. It bends with my brain." },

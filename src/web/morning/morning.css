@@ -111,6 +111,7 @@
 .m-evidence { padding-left: 1.2rem; }
 .m-panel summary { width: fit-content; padding-block: 0.5rem; cursor: pointer; }
 .m-rest .m-panel { list-style: none; }
+.m-entry > .m-links { grid-column: 2 / -1; display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 1rem; overflow-wrap: anywhere; }
 .m-words { display: grid; gap: 0.3rem; width: fit-content; max-width: 100%; box-sizing: border-box; padding: 0.5rem 0.8rem; border-radius: 8px; background: var(--c-paper-deep); font-size: 1rem; }
 .m-words > div:not(:last-child) { display: flex; gap: 0.5rem; }
 .m-words dt { font-weight: 800; }

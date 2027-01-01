@@ -3,7 +3,7 @@ import { nightReport } from "../../../fixtures/night-report";
 import type { ActionStatus, NightReport, ReportedAction, Verdict } from "../../shared/types";
 import {
   answerOutcome, approvalNote, askedActions, doneRhyme, freshEvidence, friendlyCells, groupByArea, isConflict, leftAlone, nightDate, nightMood,
-  payloadDetails, plainLine, questionRhyme, safeLink, signature, statusText, undoNote, whyAsking,
+  payloadDetails, plainLine, questionRhyme, readOnGitHub, safeLink, signature, statusText, undoNote, whyAsking,
 } from "./note";
 
 const sample = nightReport.chores[0]!.actions[0]!;
@@ -30,6 +30,14 @@ describe("grouping", () => {
     expect(leftAlone(nightReport)).toEqual([{ target: "Return library books", reason: "No proof that it's done." }]);
     expect(leftAlone(night([{ ...part, plain: "Nothing needed doing." }]))).toEqual([{ target: "The party sheet", reason: "Nothing needed doing." }]);
     expect(leftAlone(night([{ ...part, status: "failed" }, { ...part, plain: " " }]))).toEqual([]);
+  });
+  it("gives real GitHub issues their own line instead of hiding them", () => {
+    const real = { target: "Issue #1: Typo", reason: "No fix.", url: "https://github.com/a/b/issues/1" };
+    const fake = { target: "Issue #2: Trap", reason: "No fix.", url: "https://github.com.example.com/a" };
+    const report = night([{ ...part, skipped: [real, fake] }]);
+    expect(readOnGitHub(report)).toEqual([real]);
+    expect(leftAlone(report)).toEqual([fake]);
+    expect(leftAlone(night([{ ...part, plain: "Nothing needed doing.", skipped: [real] }]))).toEqual([]);
   });
   it("asks only about items still waiting", () => {
     expect(askedActions(nightReport).map((a) => a.id)).toEqual(["q1"]);

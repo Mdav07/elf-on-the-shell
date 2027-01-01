@@ -101,6 +101,25 @@ Each one switches on when it's connected. The repo's tests run in a sandbox with
 
 </details>
 
+## How it fits Hack-mas
+
+| The brief | What the elf does | See it yourself |
+|---|---|---|
+| A personal agent | Takes on your life admin overnight, decides what it may do alone, and asks about the rest | Press the moon, then open the letter |
+| Runs on a Sprite | The page, the server, the database and the night's work all live on one Sprite | [The live house](https://elf-house-casyg.sprites.app) is that Sprite |
+| Uses a connector | Reads a demo repo's real issues and pull requests through the GitHub connector | The letter's **Done** tab, next to [the real issues](https://github.com/Mdav07/holly-party-kit/issues) |
+
+**Why a Sprite?** The elf needs a home, not a function call.
+
+| Sprites feature | Why the elf needs it |
+|---|---|
+| A disk that lasts | It remembers your rules, its letters and how to undo each change |
+| Sleep and wake | The house can sleep all day and wake when you visit |
+| Keep-awake lease | The Sprite doesn't doze off halfway through the night |
+| Connectors | Its keys stay outside the house, so a trick hidden in an email or issue has no key to steal |
+
+**What's different?** It's a housemate, not a dashboard: you build it, catch it hiding, and wake up to a letter. Under the rhymes, [plain code](src/server/gate/index.ts) decides what it may do.
+
 ## Get your own elf
 
 <details>

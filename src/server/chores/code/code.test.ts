@@ -235,7 +235,7 @@ describe("untrusted input", () => {
     vi.spyOn(connectors.model, "json").mockRejectedValue(new Error("offline"));
     const result = await plan();
     expect(result.actions).toEqual([]);
-    expect(result.skipped).toContainEqual({ target: expect.any(String), reason: "I read it, but I can't write fixes right now." });
+    expect(result.skipped).toContainEqual({ target: expect.any(String), reason: "I can't write fixes right now.", url: expect.stringContaining("http") });
     expect(world.prs).toEqual([]);
     expect(log).toHaveBeenCalled();
     log.mockRestore();
@@ -339,7 +339,7 @@ describe("later nights", () => {
     const { actions, skipped } = await planOn(on(ctx, "2027-01-01"));
     expect(actions).toEqual([]);
     expect(skipped).toEqual([
-      { target: "Issue #1: Greeting has a typo", reason: "A pull request for it is already waiting for your review." },
+      { target: "Issue #1: Greeting has a typo", reason: "A pull request for it is already waiting for your review.", url: "https://github.com/demo/repo/issues/1" },
       { target: "Another small fix", reason: "An earlier pull request is still waiting for your review." },
     ]);
     expect(run).not.toHaveBeenCalled();
