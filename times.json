@@ -1,6 +1,6 @@
 {
-  "video": "elf-demo-2.mp4",
-  "seconds": 118,
+  "video": "elf-demo-3.mp4",
+  "seconds": 139,
   "width": 1366,
   "height": 864,
   "captionStrip": 96,
@@ -45,18 +45,26 @@
     },
     {
       "start": 75,
+      "line": "It can read you the letter."
+    },
+    {
+      "start": 87,
       "line": "Its notes are yours to cross out."
     },
     {
-      "start": 84,
+      "start": 96,
       "line": "Its house has secrets."
     },
     {
-      "start": 93,
+      "start": 105,
       "line": "A real pull request, through Sprites connectors."
     },
     {
-      "start": 110,
+      "start": 122,
+      "line": "Take one home."
+    },
+    {
+      "start": 131,
       "line": "Elf on the Shell. Lives on a Fly.io Sprite."
     }
   ],
@@ -104,20 +112,35 @@
     {
       "start": 75,
       "who": "Madhav",
+      "line": "It can even read you the letter."
+    },
+    {
+      "start": 78,
+      "who": "Elf",
+      "line": "I tiptoed, I twirled, I tidied your world. Free now, but not long! I'll ring you a gong. It pinches your toes? Then back it goes!"
+    },
+    {
+      "start": 87,
+      "who": "Madhav",
       "line": "It writes what it learned in its planner. Change your mind? Cross it out."
     },
     {
-      "start": 84,
+      "start": 96,
       "who": "Audrey",
       "line": "And its house has secrets. It can hide in Santa's workshop, or right inside the Shell."
     },
     {
-      "start": 93,
+      "start": 105,
       "who": "Madhav",
       "line": "And some of its work is real. Claude wrote this fix, and the elf opened a real pull request. It all goes through Sprites connectors, so no keys live in its house."
     },
     {
-      "start": 110,
+      "start": 122,
+      "who": "Audrey",
+      "line": "Want one? Copy the project, plug in your own accounts, and take it home."
+    },
+    {
+      "start": 131,
       "who": "Audrey",
       "line": "Elf on the Shell. Built with Claude, and living on a Fly.io Sprite."
     }
