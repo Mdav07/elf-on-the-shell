@@ -1,9 +1,11 @@
 # Security and privacy review
 
 Reviewed December 31, 2026, against `main` at f025546 plus `t3-review-fixes` (ea8119c).
-I read the code, sent hostile requests to a local server, and checked the private Sprite read-only. Real GitHub, Claude and Discord connectors weren't set up yet, so they are not covered.
+I read the code, sent hostile requests to a local server, and checked the Sprite read-only. Real connectors weren't set up yet.
 
-**Result:** nothing found in the code or history that should stop the repo from going public. Before the demo goes public, set a spending cap and do the checks under "Before going public".
+**Updated December 31, 2026 (evening, Central)** for 9cf0558, with the repo and the demo public and GitHub and Claude connected. I read the new server code and ran the app locally. Discord, Deepgram and OpenRouter have not been tested live.
+
+**Result:** nothing found in the code or history that should be private. What is still open is under "Still to do".
 
 ## Fixed in this review
 
@@ -25,8 +27,11 @@ I read the code, sent hostile requests to a local server, and checked the privat
 - **GitHub:** the repo is checked in the gate, the chore and the connector. There is no merge function, and commits to the default branch are refused.
 - **Email:** only listed addresses can receive it. In the sample house, mail is saved and never sent.
 - **Links:** the morning letter opens only plain web addresses and our own sample pages. `javascript:` and disguised links stay as text.
-- **Live Sprite:** private, and strangers are sent to a sign-in page. The folder it shares with the repo's tests holds only Node.
+- **Live Sprite:** public. The private file addresses I tried all return "not found". The folder it shares with the repo's tests holds only Node.
 - **Discord:** posts go to one fixed channel and can't ping anyone.
+- **Reminders:** found by plain code, not Claude, so an email can't talk the elf into anything. Odd sender names are left out. Bills and replies to people always wait for a yes.
+- **Learning from undo:** it can only turn a yes into a question, never the other way around. Setup on the shared demo clears it.
+- **Reading aloud:** the page can't choose the words, and the newest reading is saved, so replays cost nothing.
 - **Repo tests:** they run with no network, no server settings and no view of the elf's files. If that sandbox is missing, nothing runs.
 
 ## Accepted for a shared demo
@@ -45,12 +50,11 @@ Opus 5.6 costs $4 per million input tokens and $20 per million output tokens. So
 
 The measured night is one run, described in the [model check](model.md). It went through the Claude Code command line, not the live connector, and the code fix can cost more on a larger repo. The upper limit is an estimate. Check the first live night in the Claude Console, then set the cap from it. `CLAUDE_MODEL=claude-sonnet-5-6` halves the price, and the model check found its answers slightly more cautious.
 
-## Before going public
+## Still to do
 
-1. Set a monthly spending cap on the Claude account. This is the only hard limit on cost.
-2. Done: `.plans/`, the planning notes, is no longer tracked. Older commits still hold it, with first names and no contact details.
-3. Choose a license. Without one, others can read the code but have no clear right to reuse it.
-4. Set a spending limit on the Sprite too; it has none now: `fly sprites spend-limit set elf-house <usd>`.
-5. Use a GitHub account that can reach only the demo repo, and use that repo for nothing else: each demo night closes every pull request on an `elf/` branch.
-6. Once the connectors are set up, run one real night and check its cost, its pull request and its Discord post.
-7. Keep the Fly organization name out of posts, screenshots and the video. It contains Madhav's email address.
+1. Set a spending limit on the Sprite. It had none at this update: `fly sprites spend-limit set elf-house <usd>`.
+2. Keep a spending cap on the Claude account. It is the only hard limit on what Claude can cost.
+3. Use the demo repo for nothing else: each demo night closes every open pull request on an `elf/` branch. The GitHub connector uses Madhav's own account, so give it access to that repo only, if GitHub allows it.
+4. Check the cost of a live night in the Claude Console.
+
+Done: MIT license added, planning notes no longer tracked, and a live night opened [a real pull request](https://github.com/Mdav07/holly-party-kit/pull/5).
