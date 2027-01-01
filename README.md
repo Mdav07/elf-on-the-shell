@@ -11,7 +11,7 @@
 
 <table>
 <tr>
-<td width="150" align="center" valign="top"><img src="docs/readme/signups.png" width="130" alt="A winking elf holding a bitten cookie"></td>
+<td width="150" align="center" valign="top"><img src="docs/readme/reminders.png" width="130" alt="A winking elf holding a bitten cookie"></td>
 <td valign="top">
 
 > *"You snored in your bed. I ate gingerbread."*
@@ -37,7 +37,7 @@ Go to [the elf's house](https://elf-house-casyg.sprites.app). No account needed,
 
 <table>
 <tr>
-<td align="center" valign="top" width="20%"><img src="docs/readme/signups.png" width="120" alt=""><br><b>Party sheet</b><br><sub>Spots two people bringing the same dish, or nobody bringing a main, and writes a swap idea in its own column.</sub></td>
+<td align="center" valign="top" width="20%"><img src="docs/readme/reminders.png" width="120" alt=""><br><b>Before you forget</b><br><sub>Finds free trials about to end, returns running out, bills due and friends still waiting for a reply.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/invites.png" width="120" alt=""><br><b>Invitations</b><br><sub>Answers them by your rules, in plain English, once you agree it understood them.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/todos.png" width="120" alt=""><br><b>To-dos</b><br><sub>Closes one only when it can quote the proof. A big one becomes a small first step.</sub></td>
 <td align="center" valign="top" width="20%"><img src="docs/readme/calendar.png" width="120" alt=""><br><b>Calendar</b><br><sub>Finds tomorrow's clashes and moves your own solo events out of the way.</sub></td>
@@ -88,16 +88,17 @@ Everything lives on one Sprite. An automation can start the night on a schedule,
 
 **On the live demo today:** GitHub and Claude are both connected. Claude judges the to-dos and writes the code fixes, and the elf reads a small demo repo's real issues and opens pull requests that fix them, like [this one](https://github.com/Mdav07/holly-party-kit/pull/5). If Claude can't be reached, simple built-in rules take over.
 
-**What is sample data:** the calendar, party sheet, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
+**What is sample data:** the calendar, to-dos and emails belong to Holly Winters, who is made up. They are stored on the Sprite, a different made-up week arrives each night, and no email is really sent.
 
 <details>
 <summary><b>The connectors</b></summary>
 
 | Connector | What it's for |
 |---|---|
-| Claude, directly or through OpenRouter | Judging proof, reading rules, spotting look-alike dishes and writing code fixes |
+| Claude, directly or through OpenRouter | Judging proof, reading rules and writing code fixes |
 | GitHub | Reading the chosen repo and opening pull requests |
 | Discord | Pinging about questions that can't wait until morning |
+| Deepgram | Reading the letter aloud in the elf's voice |
 
 Each one switches on when it's connected. The repo's tests run in a sandbox with no network, so they can't reach the connectors.
 
@@ -160,7 +161,7 @@ The elf only picks up issues labeled `elf`. Before each night it closes its old 
 
 The address stays private unless you add `--public`.
 
-**Not yet:** the calendar, party sheet, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
+**Not yet:** the calendar, to-dos and email are sample data for now, on your own Sprite too, and rules come from the four in the setup.
 
 </details>
 
