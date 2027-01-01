@@ -2,7 +2,7 @@ import { ConflictError, type GitHubClient } from "../connectors/types.ts";
 import type { Db } from "../db/index.ts";
 import type { DemoHouse } from "./house.ts";
 
-export { createSampleHouse, type DemoHouse, type SampleConnectors, type SampleHouse } from "./house.ts";
+export { claimForRealCalendar, createSampleHouse, type DemoHouse, type SampleConnectors, type SampleHouse } from "./house.ts";
 export { samplePages } from "./pages.ts";
 export { SAMPLE_OWNER, SAMPLE_SHEET, sampleWorld } from "./world.ts";
 
@@ -19,7 +19,8 @@ export interface DemoCheck { allowed: boolean; reason: "cooldown" | "cap" | null
 const DAY_MS = 86_400_000;
 
 export function createDemo({ db, house, github, repo, limits = DEFAULT_LIMITS, now = () => new Date() }: {
-  db: Db; house: DemoHouse; github?: GitHubClient; repo?: string; limits?: DemoLimits; now?: () => Date;
+  /** Null when the calendar is real: then a new night replaces nothing, and old changes can still be undone. */
+  db: Db; house: DemoHouse | null; github?: GitHubClient; repo?: string; limits?: DemoLimits; now?: () => Date;
 }) {
   /** Failed nights count too, since they also cost money. Doesn't cover a night in progress: that's the run lock's job. */
   function check(): DemoCheck {
@@ -71,6 +72,7 @@ export function createDemo({ db, house, github, repo, limits = DEFAULT_LIMITS, n
       // A night that crashed and carried on keeps what it already did, so its note stays true.
       if (db.prepare("SELECT 1 FROM actions WHERE run_id = ?").get(runId)) return;
       await closeOldPrs();
+      if (!house) return;
       // Old answers and undos refer to things that are about to be replaced.
       db.prepare("UPDATE actions SET status = 'denied', error = 'The house was reset before this was answered.' WHERE status = 'asked'").run();
       db.prepare("UPDATE actions SET undo = NULL").run();
