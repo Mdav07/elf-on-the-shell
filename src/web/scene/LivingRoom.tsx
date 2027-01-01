@@ -133,7 +133,7 @@ export function LivingRoom({ house, onMakeNight, onOpenNote, onOpenNotebook, sta
           {room === "home" && (night ? <NightShade /> : <RoomShade light={light} lamp={open.has("lamp")} tree={open.has("tree")} fire={hiding !== "fireplace" && !open.has("fire")} />)}
           {room === "home" && place.kind === "floor" && <g className="room__floor">
             {wrapElf(<FloorElf spot={place.spot} pose={place.pose} sheepish={found} />)}
-            {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} />}
+            {night && <Thought x={FLOOR_X[place.spot] + 78} y={408} busyWith={shown.currentChore} sampleData={house.demo.sampleData} />}
           </g>}
         </svg>
       </div>

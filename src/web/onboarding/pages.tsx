@@ -19,7 +19,9 @@ const onSubmit = (run: () => void) => (event: FormEvent) => {
 
 const Actions = ({ children }: { children: ReactNode }) => <div className="ob-actions">{children}</div>;
 
-export function MeetPage({ send, onTakeHome }: PageProps & { onTakeHome: () => void }) {
+/** A copy with real accounts is already home, and nothing in it is pretend. */
+export function MeetPage({ send, sampleData, onTakeHome }: PageProps & { sampleData: boolean; onTakeHome: () => void }) {
+  if (!sampleData) return <Actions><Button onClick={() => send({ type: "next" })}>Come on in</Button></Actions>;
   return (
     <Actions>
       <Button tone="plain" className="ob-choice" onClick={onTakeHome}>Take me home<small>with your stuff</small></Button>
@@ -29,6 +31,7 @@ export function MeetPage({ send, onTakeHome }: PageProps & { onTakeHome: () => v
 }
 
 export const REPO_URL = "https://github.com/Mdav07/elf-on-the-shell";
+export const CALENDAR_STEPS_URL = `${REPO_URL}#add-your-google-calendar`;
 const COMMANDS = ["fly auth login", "ELF_REPO=you/your-repo scripts/deploy/deploy.sh"] as const;
 /** Leaves out the deploy: pasted, it would run at once, before anything is plugged in and with a made-up repo name. */
 const FIRST_COMMANDS = [`git clone ${REPO_URL}`, "cd elf-on-the-shell", COMMANDS[0]].join("\n");
@@ -55,7 +58,7 @@ export function TakeHomePage({ onBack, onTry }: { onBack: () => void; onTry: () 
             {link(`${REPO_URL}#get-your-own-elf`, "Every step")}
           </p>
           <span role="status" className={copied === "failed" ? undefined : "sr-only"}>{copied === "yes" ? "Copied" : copied === "failed" ? "I couldn't copy. They're all in Every step." : ""}</span>
-          <p className="ob-home__note">Calendar, to-dos and mail stay pretend for now. Fly and Claude may charge you.</p>
+          <p className="ob-home__note">Optional: your {link(CALENDAR_STEPS_URL, "real Google Calendar")}. No to-dos or mail yet. Fly, Claude and Composio may charge you.</p>
         </Letter>
       </div>
       <Actions>
