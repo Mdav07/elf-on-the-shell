@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { CUSTOM_ANSWERS, CUSTOM_EVENTS, RULE_PRESETS } from "../../shared/rule-presets.ts";
 import { TRUST_LEVELS, type TrustLevel } from "../../shared/types.ts";
 import { ElfMaker } from "../adopt/index.ts";
@@ -19,8 +19,50 @@ const onSubmit = (run: () => void) => (event: FormEvent) => {
 
 const Actions = ({ children }: { children: ReactNode }) => <div className="ob-actions">{children}</div>;
 
-export function MeetPage({ send }: PageProps) {
-  return <Actions><Button onClick={() => send({ type: "next" })}>Come on in</Button></Actions>;
+export function MeetPage({ send, onTakeHome }: PageProps & { onTakeHome: () => void }) {
+  return (
+    <Actions>
+      <Button tone="plain" className="ob-choice" onClick={onTakeHome}>Take me home<small>with your stuff</small></Button>
+      <Button className="ob-choice" onClick={() => send({ type: "next" })}>Come on in<small>with pretend stuff</small></Button>
+    </Actions>
+  );
+}
+
+export const REPO_URL = "https://github.com/Mdav07/elf-on-the-shell";
+const COMMANDS = ["fly auth login", "ELF_REPO=you/your-repo scripts/deploy/deploy.sh"] as const;
+const ALL_COMMANDS = [`git clone ${REPO_URL}`, "cd elf-on-the-shell", ...COMMANDS].join("\n");
+
+/** How to run your own copy. Must stay true to "Get your own elf" in README.md. */
+export function TakeHomePage({ onBack, onTry }: { onBack: () => void; onTry: () => void }) {
+  const [copied, setCopied] = useState<"no" | "yes" | "failed">("no");
+  const link = (href: string, words: string) => <a href={href} target="_blank" rel="noopener noreferrer">{words}<span className="sr-only"> (opens in a new tab)</span></a>;
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(ALL_COMMANDS); setCopied("yes"); } catch { setCopied("failed"); }
+  };
+  return (
+    <div className="ob-form">
+      <div className="ob-body">
+        <Letter className="ob-letter ob-home" aria-label="How to get your own elf">
+          <ol>
+            <li><span><b>Copy</b> {link(REPO_URL, "my house")}.</span></li>
+            <li><span><b>Sign in</b> to Fly. <code>{COMMANDS[0]}</code></span></li>
+            <li><span><b>Plug in</b> {link("https://fly.io/dashboard", "your GitHub and Claude")}.</span></li>
+            <li><span><b>Wake me.</b> <code>{COMMANDS[1]}</code></span></li>
+          </ol>
+          <p className="ob-home__more">
+            <Button tone="plain" onClick={() => void copy()}>{copied === "yes" ? "Copied!" : "Copy commands"}</Button>
+            {link(`${REPO_URL}#get-your-own-elf`, "Every step")}
+          </p>
+          <span role="status" className={copied === "failed" ? undefined : "sr-only"}>{copied === "yes" ? "Copied" : copied === "failed" ? "I couldn't copy. They're all in Every step." : ""}</span>
+          <p className="ob-home__note">Calendar, to-dos and mail stay pretend for now. Fly and Claude may charge you.</p>
+        </Letter>
+      </div>
+      <Actions>
+        <Button tone="plain" onClick={onBack}>Back</Button>
+        <Button onClick={onTry}>Try here</Button>
+      </Actions>
+    </div>
+  );
 }
 
 export function AdoptPage({ flow, send }: PageProps) {

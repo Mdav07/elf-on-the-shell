@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { firstPage, type Flow } from "./flow.ts";
 import { Onboarding } from "./Onboarding.tsx";
-import { ConfirmPage, RulesPage, TrustPage } from "./pages.tsx";
+import { ConfirmPage, REPO_URL, RulesPage, TakeHomePage, TrustPage } from "./pages.tsx";
 
 const noop = () => {};
 const base = { send: noop };
@@ -14,6 +14,15 @@ describe("onboarding pages", () => {
     const html = renderToStaticMarkup(<Onboarding interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} />);
     expect(html).toContain('data-pose="caught"');
     expect(html).not.toContain("elf--animated");
+  });
+  it("offers both ways in, and says what stays pretend", () => {
+    const html = renderToStaticMarkup(<Onboarding interpretRules={async (text) => ({ text, interpretation: [] })} onFinish={async () => {}} />);
+    expect(html).toContain("Come on in<small>with pretend stuff");
+    expect(html).toContain("Take me home<small>with your stuff");
+    const home = renderToStaticMarkup(<TakeHomePage onBack={noop} onTry={noop} />);
+    expect(home.match(/<li>/g)).toHaveLength(4);
+    expect(home).toContain("Calendar, to-dos and mail stay pretend");
+    expect(home.match(/href="[^"]+"/g)).toEqual([`href="${REPO_URL}"`, 'href="https://fly.io/dashboard"', `href="${REPO_URL}#get-your-own-elf"`]);
   });
   it("preselects Helper with real radios and states what is always asked", () => {
     const html = renderToStaticMarkup(<TrustPage {...base} flow={firstPage} />);

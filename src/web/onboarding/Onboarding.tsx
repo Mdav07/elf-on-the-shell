@@ -5,7 +5,7 @@ import { ElfLookContext } from "../elf";
 import { Bubble } from "../theme";
 import { elfPose, PAGES, rulesText, startFlow, step, textToRead, withTimeout, type SavedChoices } from "./flow.ts";
 import { elfLine } from "./lines.ts";
-import { AdoptPage, ConfirmPage, MeetPage, RulesPage, TrustPage } from "./pages.tsx";
+import { AdoptPage, ConfirmPage, MeetPage, RulesPage, TakeHomePage, TrustPage } from "./pages.tsx";
 import { readableRules } from "./rules.ts";
 import { Stage } from "./Stage.tsx";
 import "./onboarding.css";
@@ -32,10 +32,12 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
   const saving = useRef(false);
   const screen = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const pose = elfPose(flow, looksAway);
+  const [takingHome, setTakingHome] = useState(false);
+  const home = takingHome && flow.page === "meet";
+  const pose = home ? "proud" : elfPose(flow, looksAway);
   const saved = flow.saving.status === "done";
 
-  const view = saved ? "done" : flow.page === "confirm" ? `confirm-${flow.reading?.status}` : flow.page;
+  const view = saved ? "done" : home ? "home" : flow.page === "confirm" ? `confirm-${flow.reading?.status}` : flow.page;
   const lastView = useRef(view);
   useEffect(() => {
     if (lastView.current === view) return;
@@ -70,9 +72,9 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
 
   const page = { flow, send };
   // Shop: the elf maker, which has its own elf. Solo: just the elf. Wall: things on the wall. Duo: the elf beside things on the wall.
-  const layout = view === "adopt" ? "shop" : view === "trust" ? "wall" : view === "rules" || view === "confirm-ready" ? "duo" : "solo";
+  const layout = view === "adopt" ? "shop" : view === "trust" ? "wall" : view === "home" || view === "rules" || view === "confirm-ready" ? "duo" : "solo";
   const showElf = layout === "solo" || layout === "duo";
-  const line = <h2 ref={heading} tabIndex={-1} key={view}>{elfLine(flow, pose)}</h2>;
+  const line = <h2 ref={heading} tabIndex={-1} key={view}>{home ? "Take me home!\nI pack light." : elfLine(flow, pose)}</h2>;
   return (
     <ElfLookContext value={flow.elf.look}>
     <section className="ob" ref={screen} aria-label="Meet the elf">
@@ -85,7 +87,8 @@ export function Onboarding({ interpretRules, onFinish, allowFreeText = false, cu
         <div className="ob-line">{showElf ? <Bubble>{line}</Bubble> : line}</div>
         {showElf && <Stage pose={pose} name={flow.page === "meet" ? undefined : flow.elf.name} door={flow.page === "rules"} pinned={rulesText(flow).split("\n").filter(Boolean).length} />}
         {saved ? <div className="ob-actions" />
-          : flow.page === "meet" ? <MeetPage {...page} />
+          : home ? <TakeHomePage onBack={() => setTakingHome(false)} onTry={() => { setTakingHome(false); send({ type: "next" }); }} />
+          : flow.page === "meet" ? <MeetPage {...page} onTakeHome={() => setTakingHome(true)} />
           : flow.page === "adopt" ? <AdoptPage {...page} />
           : flow.page === "trust" ? <TrustPage {...page} />
           : flow.page === "rules" ? <RulesPage {...page} allowFreeText={allowFreeText} onRead={readRules} />
